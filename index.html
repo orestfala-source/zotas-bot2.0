@@ -900,7 +900,10 @@
       </div>
       <!-- пост -->
       <div id="gwsPost">
-        <div class="text-xs mt-5 mb-2" style="color:var(--muted)" data-i18n="gwPreview"></div>
+        <div class="flex items-center justify-between gap-3 mt-5 mb-2 flex-wrap">
+          <span class="text-xs" style="color:var(--muted)" data-i18n="gwPreview"></span>
+          <div class="seg" id="gwsLang"><button data-l="uk">UK</button><button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="pl">PL</button></div>
+        </div>
         <div id="gwsBubble" class="tg-bubble"></div>
         <div id="gwsBtn" class="tg-btn"></div>
         <div class="grid grid-cols-2 gap-2 mt-4">
@@ -1386,11 +1389,11 @@ const EXTRA3 = {
     gwTitle: 'Розіграші', gwSub: 'Створи розіграш ключів: бот сам перевірить підписки, вибере переможців і надішле їм ключі.',
     gwName: 'Назва', gwNamePh: 'Напр.: 3 ключі «Назавжди»', gwDesc: 'Опис (необовʼязково)', gwDescPh: 'Пара слів для поста', gwPrizes: 'Призи', gwAddPrize: '+ Додати приз',
     gwChannels: 'Канали для підписки — по одному посиланню в рядку', gwChannelsHint: 'Додай {bot} адміністратором у кожен канал — так він зможе перевіряти підписку. Для приватного каналу встав посилання t.me/+… і через пробіл id каналу (-100…).',
-    gwEnds: 'Підсумки', gwLang: 'Мова поста', gwCreate: 'Створити розіграш', gwCreated: 'Розіграш створено ✓', gwErrName: 'Вкажи назву (від 3 символів)', gwErrDate: 'Вкажи дату підсумків',
+    gwEnds: 'Підсумки', gwLang: 'Мова поста (за замовч.)', gwCreate: 'Створити розіграш', gwCreated: 'Розіграш створено ✓', gwErrName: 'Вкажи назву (від 3 символів)', gwErrDate: 'Вкажи дату підсумків',
     gwListTitle: 'Усі розіграші', gwEmpty: 'Розіграшів ще не було.', gwEntries: 'учасн.', gwTimeUp: 'час вийшов',
     gwStActive: 'Активний', gwStDrawing: 'Підсумки…', gwStFinished: 'Завершено', gwStCancelled: 'Скасовано',
     gwBtnPost: 'Пост', gwBtnDraw: 'Підвести підсумки', gwBtnCancel: 'Скасувати', gwCancelQ: 'Скасувати розіграш «{title}»? Учасники не отримають призів.',
-    gwPreview: 'Так пост виглядатиме в Telegram', gwCopyText: 'Копіювати текст', gwCopyLink: 'Посилання на участь', gwPostTo: 'Опублікувати від імені бота (бот має бути адміном каналу)',
+    gwPreview: 'Так пост виглядатиме в Telegram · мова поста:', gwCopyText: 'Копіювати текст', gwCopyLink: 'Посилання на участь', gwPostTo: 'Опублікувати від імені бота (бот має бути адміном каналу)',
     gwPublish: 'Опублікувати', gwSendMe: 'Надіслати пост мені в Telegram (щоб переслати)', gwPosted: 'Опубліковано: {where} ✓',
     gwDrawInfo: 'Учасників: {n}. Буде вибрано до {w} переможців випадково. Підписку кожного переможця перевіримо ще раз — хто відписався, вибуває. Ключі створяться і прийдуть переможцям у бот.',
     gwAnnounce: 'Опублікувати підсумки в каналах, де був пост', gwDrawNow: '🎲 Вибрати переможців', gwDrawn: 'Підсумки підведено ✓', gwNoWinners: 'Немає учасників, які виконали умови.',
@@ -1403,11 +1406,11 @@ const EXTRA3 = {
     gwTitle: 'Розыгрыши', gwSub: 'Создай розыгрыш ключей: бот сам проверит подписки, выберет победителей и отправит им ключи.',
     gwName: 'Название', gwNamePh: 'Напр.: 3 ключа «Навсегда»', gwDesc: 'Описание (необязательно)', gwDescPh: 'Пара слов для поста', gwPrizes: 'Призы', gwAddPrize: '+ Добавить приз',
     gwChannels: 'Каналы для подписки — по одной ссылке в строке', gwChannelsHint: 'Добавь {bot} администратором в каждый канал — так он сможет проверять подписку. Для приватного канала вставь ссылку t.me/+… и через пробел id канала (-100…).',
-    gwEnds: 'Итоги', gwLang: 'Язык поста', gwCreate: 'Создать розыгрыш', gwCreated: 'Розыгрыш создан ✓', gwErrName: 'Укажи название (от 3 символов)', gwErrDate: 'Укажи дату итогов',
+    gwEnds: 'Итоги', gwLang: 'Язык поста (по умолч.)', gwCreate: 'Создать розыгрыш', gwCreated: 'Розыгрыш создан ✓', gwErrName: 'Укажи название (от 3 символов)', gwErrDate: 'Укажи дату итогов',
     gwListTitle: 'Все розыгрыши', gwEmpty: 'Розыгрышей ещё не было.', gwEntries: 'участн.', gwTimeUp: 'время вышло',
     gwStActive: 'Активен', gwStDrawing: 'Итоги…', gwStFinished: 'Завершён', gwStCancelled: 'Отменён',
     gwBtnPost: 'Пост', gwBtnDraw: 'Подвести итоги', gwBtnCancel: 'Отменить', gwCancelQ: 'Отменить розыгрыш «{title}»? Участники не получат призов.',
-    gwPreview: 'Так пост будет выглядеть в Telegram', gwCopyText: 'Копировать текст', gwCopyLink: 'Ссылка на участие', gwPostTo: 'Опубликовать от имени бота (бот должен быть админом канала)',
+    gwPreview: 'Так пост будет выглядеть в Telegram · язык поста:', gwCopyText: 'Копировать текст', gwCopyLink: 'Ссылка на участие', gwPostTo: 'Опубликовать от имени бота (бот должен быть админом канала)',
     gwPublish: 'Опубликовать', gwSendMe: 'Отправить пост мне в Telegram (чтобы переслать)', gwPosted: 'Опубликовано: {where} ✓',
     gwDrawInfo: 'Участников: {n}. Будет выбрано до {w} победителей случайно. Подписку каждого победителя проверим ещё раз — кто отписался, выбывает. Ключи создадутся и придут победителям в бот.',
     gwAnnounce: 'Опубликовать итоги в каналах, где был пост', gwDrawNow: '🎲 Выбрать победителей', gwDrawn: 'Итоги подведены ✓', gwNoWinners: 'Нет участников, выполнивших условия.',
@@ -1424,7 +1427,7 @@ const EXTRA3 = {
     gwListTitle: 'All giveaways', gwEmpty: 'No giveaways yet.', gwEntries: 'entries', gwTimeUp: 'time is up',
     gwStActive: 'Active', gwStDrawing: 'Drawing…', gwStFinished: 'Finished', gwStCancelled: 'Cancelled',
     gwBtnPost: 'Post', gwBtnDraw: 'Draw winners', gwBtnCancel: 'Cancel', gwCancelQ: 'Cancel the “{title}” giveaway? Entrants will get no prizes.',
-    gwPreview: 'How the post will look in Telegram', gwCopyText: 'Copy text', gwCopyLink: 'Entry link', gwPostTo: 'Publish as the bot (the bot must be a channel admin)',
+    gwPreview: 'How the post will look in Telegram · post language:', gwCopyText: 'Copy text', gwCopyLink: 'Entry link', gwPostTo: 'Publish as the bot (the bot must be a channel admin)',
     gwPublish: 'Publish', gwSendMe: 'Send the post to me in Telegram (to forward)', gwPosted: 'Published: {where} ✓',
     gwDrawInfo: 'Entries: {n}. Up to {w} winners will be picked at random. Each winner’s subscriptions are re-checked — unsubscribed users drop out. Keys are created and sent to winners in the bot.',
     gwAnnounce: 'Post results in the channels where the giveaway was posted', gwDrawNow: '🎲 Pick winners', gwDrawn: 'Winners picked ✓', gwNoWinners: 'No eligible entries.',
@@ -3002,19 +3005,28 @@ function askConfirm(text) {
     resolve(window.confirm(text));
   });
 }
+let gwPostLang = 'uk';
+async function gwLoadPost(post) {
+  document.querySelectorAll('#gwsLang button').forEach(b => b.classList.toggle('active', b.dataset.l === gwPostLang));
+  $('gwsBubble').style.opacity = '.5';
+  try {
+    gwPost = post || (await admPost('gw_message', { id: gwCurrent.id, lang: gwPostLang })).post;
+    $('gwsBubble').replaceChildren(tgHtml(gwPost.html));
+    $('gwsBtn').textContent = gwPost.button.text;
+  } catch (e) { $('gwsBubble').textContent = e.message; }
+  finally { $('gwsBubble').style.opacity = ''; }
+}
+document.querySelectorAll('#gwsLang button').forEach(b => b.onclick = () => { if (b.dataset.l !== gwPostLang) { gwPostLang = b.dataset.l; gwLoadPost(); } });
 async function openGwPost(g, post) {
   gwCurrent = g;
+  gwPostLang = g.lang || 'uk';
   $('gwsTitle').textContent = `#${g.id} · ${g.title}`;
   $('gwsPost').classList.remove('hidden'); $('gwsDraw').classList.add('hidden');
   $('gwsMsg').textContent = '';
   $('gwsSendMe').classList.toggle('hidden', !inTg);
   $('gwsBubble').textContent = '…'; $('gwsBtn').textContent = '';
   openSheet('gwSheet');
-  try {
-    gwPost = post || (await admPost('gw_message', { id: g.id })).post;
-    $('gwsBubble').replaceChildren(tgHtml(gwPost.html));
-    $('gwsBtn').textContent = gwPost.button.text;
-  } catch (e) { $('gwsBubble').textContent = e.message; }
+  await gwLoadPost(post);
 }
 $('gwsCopyText').onclick = () => gwPost && copy(gwPost.plain);
 $('gwsCopyLink').onclick = () => gwPost && gwPost.button.url && copy(gwPost.button.url);
@@ -3022,7 +3034,7 @@ async function gwPublish(target) {
   const m = $('gwsMsg');
   m.className = 'text-xs mt-3 min-h-4'; m.textContent = '…';
   try {
-    const d = await admPost('gw_post', { id: gwCurrent.id, target });
+    const d = await admPost('gw_post', { id: gwCurrent.id, target, lang: gwPostLang });
     m.style.color = 'var(--accent)'; m.textContent = tf('gwPosted', { where: d.posted_to });
   } catch (e) { m.style.color = '#FF8A80'; m.textContent = e.message; }
 }
