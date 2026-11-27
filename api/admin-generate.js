@@ -43,6 +43,12 @@ export default async function handler(req, res) {
 
   if (action === 'list') return list(body, res);
   if (action.startsWith('gw_')) return giveawayAdmin(action, body, res, issuer, user);
+  if (action === 'payouts') return payouts(res);
+  if (action === 'payout_mark') {
+    const { data, error } = await sb.rpc('zv_payout_mark', { p_id: Number(body.id) || 0, p_status: String(body.status || ''), p_by: issuer });
+    if (error) return dbFail(res, 'payout_mark', error);
+    return data && data.ok ? payouts(res) : res.status(400).json({ error: (data && data.error) || 'error' });
+  }
   if (action === 'bot_status' || action === 'bot_setup') {
     // вебхук ставимо на домен, з якого відкрита адмінка (там точно працює це API)
     const base = `https://${String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim()}`;
@@ -145,4 +151,22 @@ async function update(body, res, issuer) {
   }
   const { data: row } = await sb.from('licenses').select(LIST_FIELDS).eq('key_string', key).maybeSingle();
   res.json({ ok: true, row, by: issuer });
+}
+
+// Біржа: заявки авторів на виплату + хто що купував (щоб помітити накрутку)
+async function payouts(res) {
+  const [{ data: req, error }, { data: earn }, { data: sales }] = await Promise.all([
+    sb.from('zv_author_payouts').select('*').order('id', { ascending: false }).limit(50),
+    sb.from('zv_author_earnings').select('*').order('earned', { ascending: false }).limit(50),
+    sb.from('zv_author_purchases').select('owner, item_id, price, author, author_cut, created_at').order('created_at', { ascending: false }).limit(100),
+  ]);
+  if (error) return res.status(500).json({ error: 'Таблиць біржі немає — запусти market.sql у Supabase' });
+  const ids = [...new Set((sales || []).map(x => x.item_id))];
+  const titles = {};
+  if (ids.length) { const { data: it } = await sb.from('zv_author_items').select('id, title').in('id', ids); (it || []).forEach(i => { titles[i.id] = i.title; }); }
+  res.json({
+    requests: req || [],
+    earnings: earn || [],
+    sales: (sales || []).map(x => ({ ...x, title: titles[x.item_id] || `#${x.item_id}`, owner: String(x.owner).replace(/^(acc|tg):(.{6}).*$/, '$1:$2…') })),
+  });
 }

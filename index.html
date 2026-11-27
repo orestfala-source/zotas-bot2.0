@@ -323,6 +323,19 @@
     .item-cover .dots i.on { background: #fff; }
     .item-cover .kind { position: absolute; top: 10px; left: 10px; }
     .kind-pill { display: inline-flex; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #fff; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+    /* ===================== БІРЖА ===================== */
+    .price-pill { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; color: #3b2500;
+      background: linear-gradient(135deg, #fde68a, #FACC15); box-shadow: 0 6px 18px rgba(250,204,21,.3); }
+    .price-pill.free { color: #fff; background: rgba(48,209,88,.85); box-shadow: none; }
+    .earn-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+    @media (max-width: 560px) { .earn-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    .earn-grid div { border-radius: 14px; padding: 12px; background: rgba(0,0,0,.2); }
+    .earn-grid b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+    .earn-grid span { font-size: 11px; color: var(--muted2); font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips button { padding: 7px 12px; border-radius: 11px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+    .chips button.active { background: rgba(var(--accent-rgb), .3); box-shadow: inset 0 0 0 1px var(--accent); }
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -571,8 +584,18 @@
         </div>
         <div class="flex flex-col gap-2">
           <a href="#/pricing" class="btn-accent px-5 py-2.5 text-sm text-center" data-i18n="walSpend"></a>
+          <button id="walTopBtn" class="btn-ghost px-5 py-2.5 text-sm" data-i18n="walTopup"></button>
           <button id="walHistBtn" class="btn-ghost px-5 py-2.5 text-sm" data-i18n="walHistory"></button>
         </div>
+      </div>
+      <div id="walTopBox" class="hidden mt-5 pt-5" style="border-top:1px solid var(--hair)">
+        <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="walTopLabel"></div>
+        <div class="chips" id="walTopChips"><button data-v="100">100</button><button data-v="300" class="active">300</button><button data-v="500">500</button><button data-v="1000">1 000</button><button data-v="2000">2 000</button></div>
+        <div class="flex gap-2 mt-3">
+          <input id="walTopInput" type="number" min="50" max="50000" step="10" value="300" class="field" />
+          <button id="walTopPay" class="btn-accent px-5 text-sm shrink-0" data-i18n="walTopPay"></button>
+        </div>
+        <p id="walTopMsg" class="text-xs mt-2 min-h-4" style="color:var(--muted2)" data-i18n="walTopHint"></p>
       </div>
       <div id="walTx" class="hidden mt-5"></div>
     </div>
@@ -591,6 +614,13 @@
           <input id="auTitle" class="field" maxlength="60" data-i18n-ph="auTitlePh" />
           <input id="auMc" class="field" maxlength="8" placeholder="1.21.11" />
         </div>
+        <div>
+          <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="auPrice"></div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-2"><input id="auPriceInput" type="number" min="0" max="10000" step="10" value="0" class="field" style="width:130px" /><span class="font-bold" style="color:var(--muted)">ZC</span></div>
+            <span id="auPriceHint" class="text-xs" style="color:var(--muted2)"></span>
+          </div>
+        </div>
         <textarea id="auDesc" rows="3" maxlength="600" class="field resize-none" data-i18n-ph="auDescPh"></textarea>
         <div>
           <div class="text-xs mb-2" style="color:var(--muted)" id="auFileLabel"></div>
@@ -608,6 +638,21 @@
         <p id="auMsg" class="text-xs min-h-4"></p>
       </div>
       <div id="auList" class="space-y-2.5 mt-5"></div>
+
+      <div class="mt-7 pt-6" style="border-top:1px solid var(--hair)">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <h4 class="font-bold">💸 <span data-i18n="auEarnTitle"></span></h4>
+          <span class="text-xs" style="color:var(--muted2)" id="auEarnHint"></span>
+        </div>
+        <div class="earn-grid mt-4" id="auEarn"></div>
+        <div class="flex gap-2 mt-4 flex-wrap">
+          <input id="auPayAmount" type="number" min="100" step="10" class="field" style="max-width:150px" data-i18n-ph="auPayAmountPh" />
+          <input id="auPayContact" class="field flex-1" maxlength="120" data-i18n-ph="auPayContactPh" />
+          <button id="auPayBtn" class="btn-accent px-5 text-sm" data-i18n="auPayBtn"></button>
+        </div>
+        <p id="auPayMsg" class="text-xs mt-2 min-h-4 leading-relaxed" style="color:var(--muted2)"></p>
+        <div id="auPayouts" class="mt-2"></div>
+      </div>
     </div>
 
     <div id="ratingSection" class="glass p-6 sm:p-7 mt-4 hidden">
@@ -734,6 +779,19 @@
           <table class="tbl"><thead><tr><th data-i18n="thKey"></th><th data-i18n="thUser"></th><th data-i18n="thPlan"></th><th data-i18n="thStatus"></th><th data-i18n="thCreated"></th></tr></thead><tbody id="licRows"></tbody></table>
         </div>
       </div>
+      <!-- біржа: виплати авторам -->
+      <div id="payBlock" class="glass p-6 mt-4 hidden">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div><h3 class="font-bold text-lg">💸 <span data-i18n="apTitle"></span></h3><p class="text-sm mt-1" style="color:var(--muted)" data-i18n="apSub"></p></div>
+          <button id="apReload" class="btn-ghost px-3 py-1.5 text-xs" data-i18n="admRefresh"></button>
+        </div>
+        <div id="apRequests" class="space-y-2 mt-5"></div>
+        <div class="grid lg:grid-cols-2 gap-4 mt-6">
+          <div><h4 class="text-sm font-bold mb-2" data-i18n="apEarnings"></h4><div id="apEarnings" class="text-sm"></div></div>
+          <div><h4 class="text-sm font-bold mb-2" data-i18n="apSales"></h4><div id="apSales" class="text-sm"></div></div>
+        </div>
+      </div>
+
       <!-- розіграші -->
       <div id="gwBlock" class="glass p-6 mt-4 hidden">
         <div class="flex items-start justify-between gap-3 flex-wrap">
@@ -1467,7 +1525,7 @@ const EXTRA5 = {
     convertDone: 'Ключ зараховано: +{coins} ZC. Баланс: {balance} ZC ✓', convertNo: 'Скасовано — ключ не змінено', convertOther: 'Цей ключ привʼязаний до іншого акаунта',
     payCoins: 'Оплатити монетами · {price} ZC', payCoinsLow: 'Монет не вистачає: {price} ZC (є {balance})', payCoinsLowShort: 'Монет не вистачає',
     payCoinsQ: 'Купити «{plan}» за {price} ZC?',
-    auTitle: 'Студія автора', auSub: 'Твій промокод {promo}. Конфіги й ресурс-паки, які ти опублікуєш, зʼявляться на сайті і автоматично в лаунчері в усіх гравців із ключем.',
+    auTitle: 'Студія автора', auSub: 'Твій промокод {promo}. Публікуй конфіги й ресурс-паки на біржі: безкоштовні зʼявляться в лаунчері в усіх гравців, платні — у тих, хто купив. Тобі — 80 % від ціни.',
     auNew: '+ Додати', auKindConfig: 'Конфіг', auKindPack: 'Ресурс-пак', auTitlePh: 'Назва', auDescPh: 'Опис: що змінює, для чого підходить',
     auFileConfig: 'Файл конфігу (.json — пресет, експортований у лаунчері: Візуали → Пресети → Експорт)', auFilePack: 'Ресурс-пак (.zip, до 50 МБ)',
     auPickFile: 'Натисни або перетягни файл сюди', auFileKeep: 'Файл лишається той самий — обери новий, щоб замінити', auImages: 'Скріншоти (до 5) — перший буде обкладинкою',
@@ -1486,7 +1544,7 @@ const EXTRA5 = {
     convertDone: 'Ключ зачислен: +{coins} ZC. Баланс: {balance} ZC ✓', convertNo: 'Отменено — ключ не изменён', convertOther: 'Этот ключ привязан к другому аккаунту',
     payCoins: 'Оплатить монетами · {price} ZC', payCoinsLow: 'Монет не хватает: {price} ZC (есть {balance})', payCoinsLowShort: 'Монет не хватает',
     payCoinsQ: 'Купить «{plan}» за {price} ZC?',
-    auTitle: 'Студия автора', auSub: 'Твой промокод {promo}. Конфиги и ресурс-паки, которые ты опубликуешь, появятся на сайте и автоматически в лаунчере у всех игроков с ключом.',
+    auTitle: 'Студия автора', auSub: 'Твой промокод {promo}. Публикуй конфиги и ресурс-паки на бирже: бесплатные появятся в лаунчере у всех игроков, платные — у тех, кто купил. Тебе — 80 % от цены.',
     auNew: '+ Добавить', auKindConfig: 'Конфиг', auKindPack: 'Ресурс-пак', auTitlePh: 'Название', auDescPh: 'Описание: что меняет, для чего подходит',
     auFileConfig: 'Файл конфига (.json — пресет, экспортированный в лаунчере: Визуалы → Пресеты → Экспорт)', auFilePack: 'Ресурс-пак (.zip, до 50 МБ)',
     auPickFile: 'Нажми или перетащи файл сюда', auFileKeep: 'Файл остаётся прежним — выбери новый, чтобы заменить', auImages: 'Скриншоты (до 5) — первый станет обложкой',
@@ -1505,7 +1563,7 @@ const EXTRA5 = {
     convertDone: 'Key added: +{coins} ZC. Balance: {balance} ZC ✓', convertNo: 'Cancelled — the key was not changed', convertOther: 'This key belongs to another account',
     payCoins: 'Pay with coins · {price} ZC', payCoinsLow: 'Not enough coins: {price} ZC (you have {balance})', payCoinsLowShort: 'Not enough coins',
     payCoinsQ: 'Buy “{plan}” for {price} ZC?',
-    auTitle: 'Creator studio', auSub: 'Your promo code is {promo}. Configs and resource packs you publish appear on the site and automatically in the launcher for every player with a key.',
+    auTitle: 'Creator studio', auSub: 'Your promo code is {promo}. Publish configs and resource packs on the marketplace: free ones land in every player’s launcher, paid ones for those who buy. You get 80% of the price.',
     auNew: '+ Add', auKindConfig: 'Config', auKindPack: 'Resource pack', auTitlePh: 'Title', auDescPh: 'Description: what it changes, what it is for',
     auFileConfig: 'Config file (.json — a preset exported in the launcher: Visuals → Presets → Export)', auFilePack: 'Resource pack (.zip, up to 50 MB)',
     auPickFile: 'Click or drop a file here', auFileKeep: 'The file stays the same — pick a new one to replace it', auImages: 'Screenshots (up to 5) — the first one is the cover',
@@ -1518,6 +1576,58 @@ const EXTRA5 = {
   },
 };
 Object.keys(EXTRA5).forEach(l => Object.assign(I18N[l], EXTRA5[l]));
+
+const EXTRA6 = {
+  uk: {
+    walTopup: 'Поповнити', walTopLabel: 'Сума поповнення (1 ZC = 1 ₽)', walTopPay: 'Оплатити через CryptoBot', walTopHint: 'Від 50 до 50 000 ZC. Монети зарахуються одразу після оплати.',
+    walTopBad: 'Вкажи суму від 50 до 50 000', walTopWait: 'Чекаємо оплату… після неї монети зʼявляться самі.', walTopDone: 'Баланс поповнено: +{coins} ZC ✓', txTopup: 'Поповнення', txHwid: 'Скидання HWID', txItem: 'Покупка на біржі',
+    free: 'Безкоштовно', cfgBuy: 'Купити за {price} ZC', cfgLoginToBuy: 'Увійди, щоб купити', cfgOwned: 'Куплено — вже в твоєму лаунчері', cfgPaidNote: 'Після покупки зʼявиться в лаунчері автоматично',
+    buyQ: 'Купити «{title}» за {price} ZC?', buyDone: '«{title}» куплено ✓ Зʼявиться в лаунчері протягом 10 хвилин', buyLow: 'Монет не вистачає — поповни баланс', buyOwn: 'Свої публікації купувати не можна', buyAlready: 'Ти це вже купив',
+    auPrice: 'Ціна (0 — безкоштовно)', auPriceFree: 'Безкоштовно для всіх гравців', auPriceYou: 'Ти отримаєш 80 %: {you} ZC з кожного продажу', auSales: 'продажів: {n}',
+    auEarnTitle: 'Заробіток', auEarnHint: 'Подай заявку, і напиши в підтримку @{support} — тобі виплатять гроші', auEarned: 'зароблено', auPaidOut: 'виплачено', auPending: 'у заявках', auAvail: 'можна вивести',
+    auPayAmountPh: 'Сума, ZC', auPayContactPh: 'Куди виплатити (карта / крипто-гаманець / Telegram)', auPayBtn: 'Вивести', auPayMin: 'Мінімум 100 ZC', auPayLow: 'Доступно лише {n} ZC',
+    auPayDone: 'Заявку створено ✓ Тепер напиши в підтримку @{support}, щоб отримати виплату.',
+    apTitle: 'Виплати авторам', apSub: 'Автори отримують 80 % з продажів на біржі. Виплати гроші вручну і натисни «Виплачено».', apNone: 'Заявок немає.',
+    apPending: 'очікує', apPaid: 'виплачено', apRejected: 'відхилено', apMarkPaid: 'Виплачено', apReject: 'Відхилити', apPaidShort: 'виплачено',
+    apPaidQ: 'Позначити як виплачено? Переконайся, що гроші вже надіслано.', apRejectQ: 'Відхилити заявку? Сума повернеться автору в «можна вивести».',
+    apEarnings: 'Заробіток авторів', apSales: 'Останні продажі (хто купив)',
+    hwidBound: 'Привʼязаний до ПК', hwidReset: 'Скинути HWID', hwidResetQ: 'Скинути привʼязку ключа до ПК за {price} ZC (як підписка на 30 днів)? Ключ привʼяжеться до комп’ютера, де його першим запустять. Твій баланс: {balance} ZC.', hwidLow: 'Потрібно {price} ZC — поповни баланс',
+    hwidDone: 'HWID скинуто ✓ Монети списано. Запусти лаунчер на новому ПК', hwidSoon: 'Наступне скидання — {date}', hwidErr: 'Не вдалося скинути HWID',
+  },
+  ru: {
+    walTopup: 'Пополнить', walTopLabel: 'Сумма пополнения (1 ZC = 1 ₽)', walTopPay: 'Оплатить через CryptoBot', walTopHint: 'От 50 до 50 000 ZC. Монеты зачислятся сразу после оплаты.',
+    walTopBad: 'Укажи сумму от 50 до 50 000', walTopWait: 'Ждём оплату… после неё монеты появятся сами.', walTopDone: 'Баланс пополнен: +{coins} ZC ✓', txTopup: 'Пополнение', txHwid: 'Сброс HWID', txItem: 'Покупка на бирже',
+    free: 'Бесплатно', cfgBuy: 'Купить за {price} ZC', cfgLoginToBuy: 'Войди, чтобы купить', cfgOwned: 'Куплено — уже в твоём лаунчере', cfgPaidNote: 'После покупки появится в лаунчере автоматически',
+    buyQ: 'Купить «{title}» за {price} ZC?', buyDone: '«{title}» куплено ✓ Появится в лаунчере в течение 10 минут', buyLow: 'Монет не хватает — пополни баланс', buyOwn: 'Свои публикации покупать нельзя', buyAlready: 'Ты это уже купил',
+    auPrice: 'Цена (0 — бесплатно)', auPriceFree: 'Бесплатно для всех игроков', auPriceYou: 'Ты получишь 80 %: {you} ZC с каждой продажи', auSales: 'продаж: {n}',
+    auEarnTitle: 'Заработок', auEarnHint: 'Подай заявку и напиши в поддержку @{support} — тебе выплатят деньги', auEarned: 'заработано', auPaidOut: 'выплачено', auPending: 'в заявках', auAvail: 'можно вывести',
+    auPayAmountPh: 'Сумма, ZC', auPayContactPh: 'Куда выплатить (карта / крипто-кошелёк / Telegram)', auPayBtn: 'Вывести', auPayMin: 'Минимум 100 ZC', auPayLow: 'Доступно только {n} ZC',
+    auPayDone: 'Заявка создана ✓ Теперь напиши в поддержку @{support}, чтобы получить выплату.',
+    apTitle: 'Выплаты авторам', apSub: 'Авторы получают 80 % с продаж на бирже. Выплати деньги вручную и нажми «Выплачено».', apNone: 'Заявок нет.',
+    apPending: 'ожидает', apPaid: 'выплачено', apRejected: 'отклонено', apMarkPaid: 'Выплачено', apReject: 'Отклонить', apPaidShort: 'выплачено',
+    apPaidQ: 'Отметить как выплачено? Убедись, что деньги уже отправлены.', apRejectQ: 'Отклонить заявку? Сумма вернётся автору в «можно вывести».',
+    apEarnings: 'Заработок авторов', apSales: 'Последние продажи (кто купил)',
+    hwidBound: 'Привязан к ПК', hwidReset: 'Сбросить HWID', hwidResetQ: 'Сбросить привязку ключа к ПК за {price} ZC (как подписка на 30 дней)? Ключ привяжется к компьютеру, где его первым запустят. Твой баланс: {balance} ZC.', hwidLow: 'Нужно {price} ZC — пополни баланс',
+    hwidDone: 'HWID сброшен ✓ Монеты списаны. Запусти лаунчер на новом ПК', hwidSoon: 'Следующий сброс — {date}', hwidErr: 'Не удалось сбросить HWID',
+  },
+  en: {
+    walTopup: 'Top up', walTopLabel: 'Top-up amount (1 ZC = 1 ₽)', walTopPay: 'Pay via CryptoBot', walTopHint: '50 to 50,000 ZC. Coins arrive right after payment.',
+    walTopBad: 'Enter an amount from 50 to 50,000', walTopWait: 'Waiting for payment… coins will appear automatically.', walTopDone: 'Balance topped up: +{coins} ZC ✓', txTopup: 'Top-up', txHwid: 'HWID reset', txItem: 'Marketplace purchase',
+    free: 'Free', cfgBuy: 'Buy for {price} ZC', cfgLoginToBuy: 'Sign in to buy', cfgOwned: 'Owned — already in your launcher', cfgPaidNote: 'Appears in your launcher automatically after purchase',
+    buyQ: 'Buy “{title}” for {price} ZC?', buyDone: '“{title}” purchased ✓ It will appear in the launcher within 10 minutes', buyLow: 'Not enough coins — top up your balance', buyOwn: 'You cannot buy your own items', buyAlready: 'You already own this',
+    auPrice: 'Price (0 = free)', auPriceFree: 'Free for all players', auPriceYou: 'You get 80%: {you} ZC per sale', auSales: '{n} sales',
+    auEarnTitle: 'Earnings', auEarnHint: 'Submit a request and message support @{support} to get paid', auEarned: 'earned', auPaidOut: 'paid out', auPending: 'requested', auAvail: 'available',
+    auPayAmountPh: 'Amount, ZC', auPayContactPh: 'Where to pay (card / crypto wallet / Telegram)', auPayBtn: 'Withdraw', auPayMin: 'Minimum 100 ZC', auPayLow: 'Only {n} ZC available',
+    auPayDone: 'Request created ✓ Now message support @{support} to receive the payout.',
+    apTitle: 'Creator payouts', apSub: 'Creators get 80% of marketplace sales. Send the money manually, then press “Paid”.', apNone: 'No requests.',
+    apPending: 'pending', apPaid: 'paid', apRejected: 'rejected', apMarkPaid: 'Paid', apReject: 'Reject', apPaidShort: 'paid',
+    apPaidQ: 'Mark as paid? Make sure the money has been sent.', apRejectQ: 'Reject the request? The amount goes back to the creator’s available balance.',
+    apEarnings: 'Creator earnings', apSales: 'Recent sales (who bought)',
+    hwidBound: 'Bound to a PC', hwidReset: 'Reset HWID', hwidResetQ: 'Reset this key’s PC binding for {price} ZC (same as a 30-day plan)? It will bind to the first computer that runs it. Your balance: {balance} ZC.', hwidLow: 'You need {price} ZC — top up your balance',
+    hwidDone: 'HWID reset ✓ Start the launcher on the new PC', hwidSoon: 'Next reset available {date}', hwidErr: 'Could not reset HWID',
+  },
+};
+Object.keys(EXTRA6).forEach(l => Object.assign(I18N[l], EXTRA6[l]));
 const CFG_I18N = {"uk": {"navConfigs": "Конфіги", "cfgEyebrow": "Конфіги", "cfgTitle": "Конфіги й ресурс-паки від авторів", "cfgSub": "Готові налаштування від блогерів з промокодом Zontas. Скопіюй код і встав у клієнті: Configs → «Скачати за кодом».", "cfgEmpty": "Поки що ніхто не виклав конфіг.", "cfgCopy": "Скопіювати код", "cfgCopied": "Скопійовано!", "cfgBy": "автор"}, "ru": {"navConfigs": "Конфиги", "cfgEyebrow": "Конфиги", "cfgTitle": "Конфиги от авторов", "cfgSub": "Готовые настройки от блогеров с промокодом Zontas. Скопируй код и вставь в клиенте: Configs → «Скачать по коду».", "cfgEmpty": "Пока никто не выложил конфиг.", "cfgCopy": "Скопировать код", "cfgCopied": "Скопировано!", "cfgBy": "автор"}, "en": {"navConfigs": "Configs", "cfgEyebrow": "Configs", "cfgTitle": "Configs from creators", "cfgSub": "Ready-made setups from creators with a Zontas promo code. Copy the code and paste it in the client: Configs → “Download by code”.", "cfgEmpty": "No configs published yet.", "cfgCopy": "Copy code", "cfgCopied": "Copied!", "cfgBy": "by"}, "pl": {"navConfigs": "Konfigi", "cfgEyebrow": "Konfigi", "cfgTitle": "Konfigi od twórców", "cfgSub": "Gotowe ustawienia od twórców z kodem promocyjnym Zontas. Skopiuj kod i wklej w kliencie: Configs → „Pobierz po kodzie”.", "cfgEmpty": "Nikt jeszcze nie opublikował konfigu.", "cfgCopy": "Kopiuj kod", "cfgCopied": "Skopiowano!", "cfgBy": "autor"}};
 Object.keys(CFG_I18N).forEach(l => Object.assign(I18N[l], CFG_I18N[l]));
 
@@ -1789,6 +1899,12 @@ function pollInvoice(invoiceId) {
       const res = await postJson(`${API_BASE}/check-invoice`, buyerBody({ invoice_id: String(invoiceId) }));
       if (!res.ok) return;
       const data = await res.json();
+      if (data.status === 'paid' && data.topup) {
+        clearInterval(timer);
+        toast(tf('walTopDone', { coins: coinsFmt(data.coins) }));
+        $('walTopMsg').style.color = 'var(--accent)'; $('walTopMsg').textContent = tf('walTopDone', { coins: coinsFmt(data.coins) });
+        loadWallet(); return;
+      }
       if (data.status === 'paid' && data.license_key) {
         clearInterval(timer);
         $('keyOutput').textContent = data.license_key;
@@ -1844,7 +1960,7 @@ async function loadMyKeys() {
     const data = await res.json();
     keysVisible = true;
     $('myKeysSection').classList.remove('hidden');
-    loadWallet(); loadAuthor();
+    loadWallet(); loadAuthor(); loadMyItems().then(() => { if (lastConfigs) renderConfigs(lastConfigs); });
     renderMyKeys(data.keys || []);
   } catch { keysVisible = false; $('myKeysSection').classList.add('hidden'); }
 }
@@ -1870,6 +1986,8 @@ function tickCountdowns() {
 }
 setInterval(tickCountdowns, 1000);
 let myKeys = [];
+// ціна скидання HWID = підписка на 30 днів (у монетах)
+const hwidPrice = () => Number((PRICE_TABLE.RUB || {})[30]) || 150;
 function renderMyKeys(keys) {
   myKeys = keys; renderRatings();
   const list = $('myKeysList');
@@ -1889,9 +2007,24 @@ function renderMyKeys(keys) {
         </div>
         <div class="text-xs mt-2" style="color:var(--muted)">${k.channel === 'beta' ? t('tariffbeta') : tariffLabel(k.tariff_days)} · ${status}</div>
         ${live}
+        ${k.hwid_bound ? `<div class="flex items-center justify-between gap-2 mt-3 pt-3" style="border-top:1px solid var(--hair)">
+          <span class="text-xs" style="color:var(--muted)">🖥 ${esc(t('hwidBound'))}</span>
+          <button data-hwid="${esc(k.key)}" class="btn-ghost px-3 py-1.5 text-xs flex items-center gap-1.5">${esc(t('hwidReset'))} · <span class="coin" style="width:16px;height:16px;font-size:9px">Z</span>${coinsFmt(hwidPrice())}</button></div>` : ''}
       </div>`;
   }).join('');
   list.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
+  list.querySelectorAll('[data-hwid]').forEach(b => b.onclick = async () => {
+    if (!(await askConfirm(tf('hwidResetQ', { price: coinsFmt(hwidPrice()), balance: coinsFmt(wallet ? wallet.balance : 0) })))) return;
+    b.disabled = true;
+    try {
+      const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'hwid_reset', key: b.dataset.hwid }));
+      const d = await r.json();
+      if (r.ok) { toast(t('hwidDone')); loadMyKeys(); return; }
+      if (d.error === 'not_enough') { toast(tf('hwidLow', { price: coinsFmt(d.price || hwidPrice()) })); $('walTopBox').classList.remove('hidden'); $('walletCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      else toast(d.error === 'too_many_requests' ? t('tooMany') : t('hwidErr'));
+    } catch { toast(t('conn_error')); }
+    b.disabled = false;
+  });
   tickCountdowns();
 }
 
@@ -2320,9 +2453,9 @@ function renderWallet() {
   card.classList.toggle('hidden', !wallet);
   if (!wallet) return;
   $('walBalance').textContent = coinsFmt(wallet.balance);
-  const kinds = { redeem: 'txRedeem', purchase: 'txPurchase', refund: 'txRefund', merge: 'txMerge', admin: 'txAdmin' };
+  const kinds = { redeem: 'txRedeem', purchase: 'txPurchase', refund: 'txRefund', merge: 'txMerge', admin: 'txAdmin', topup: 'txTopup', item: 'txItem', hwid: 'txHwid' };
   $('walTx').innerHTML = (wallet.tx || []).length ? wallet.tx.map(x => `
-    <div class="tx-row"><span>${esc(t(kinds[x.kind] || 'txAdmin'))}${x.ref ? ` <span style="color:var(--muted2)">· ${esc(String(x.ref).replace(/^tariff:/, ''))}</span>` : ''}<br><span class="text-[11px]" style="color:var(--muted2)">${esc(new Date(x.created_at).toLocaleString(LOCALES[lang], { dateStyle: 'short', timeStyle: 'short' }))}</span></span>
+    <div class="tx-row"><span>${esc(t(kinds[x.kind] || 'txAdmin'))}${x.ref ? ` <span style="color:var(--muted2)">· ${esc(String(x.ref).replace(/^(tariff|item|invoice):/, '#').replace(/^#(\d)/, '#$1'))}</span>` : ''}<br><span class="text-[11px]" style="color:var(--muted2)">${esc(new Date(x.created_at).toLocaleString(LOCALES[lang], { dateStyle: 'short', timeStyle: 'short' }))}</span></span>
       <b class="${x.amount >= 0 ? 'plus' : 'minus'} num">${x.amount >= 0 ? '+' : '−'}${coinsFmt(Math.abs(x.amount))} ZC</b></div>`).join('')
     : `<p class="text-xs" style="color:var(--muted2)">${esc(t('walEmpty'))}</p>`;
 }
@@ -2363,15 +2496,36 @@ async function loadAuthor() {
   $('authorStudio').classList.toggle('hidden', !on);
   if (on) renderAuthor();
 }
+function auPriceHint() {
+  const p = Math.max(0, Math.min(10000, Math.floor(Number($('auPriceInput').value) || 0)));
+  $('auPriceHint').textContent = p ? tf('auPriceYou', { you: coinsFmt(Math.floor(p * 0.8)) }) : t('auPriceFree');
+}
+$('auPriceInput').oninput = auPriceHint;
+$('auPayBtn').onclick = async () => {
+  const m = $('auPayMsg'), amount = Math.floor(Number($('auPayAmount').value) || 0);
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'author_payout', amount, contact: $('auPayContact').value.trim() }));
+    const d = await r.json();
+    if (!r.ok) { m.style.color = '#FF8A80'; m.textContent = d.error === 'min_100' ? t('auPayMin') : d.error === 'not_enough' ? tf('auPayLow', { n: coinsFmt(d.available || 0) }) : t('auErrSave'); return; }
+    m.style.color = 'var(--accent)'; m.textContent = tf('auPayDone', { support: d.support });
+    $('auPayAmount').value = ''; loadAuthor();
+  } catch { m.style.color = '#FF8A80'; m.textContent = t('conn_error'); }
+};
 function renderAuthor() {
   $('auSub').textContent = tf('auSub', { promo: author.promo });
+  const e = author.earnings || { earned: 0, paid: 0, pending: 0, available: 0 };
+  $('auEarn').innerHTML = [['auEarned', e.earned], ['auPaidOut', e.paid], ['auPending', e.pending], ['auAvail', e.available]]
+    .map(([k, v]) => `<div><b>${coinsFmt(v)}</b><span>${esc(t(k))}</span></div>`).join('');
+  $('auEarnHint').textContent = tf('auEarnHint', { support: author.support || '' });
+  const st = { pending: 'apPending', paid: 'apPaid', rejected: 'apRejected' };
+  $('auPayouts').innerHTML = (author.payouts || []).map(p => `<div class="tx-row"><span>${esc(t(st[p.status]))} · ${esc(new Date(p.created_at).toLocaleDateString(LOCALES[lang]))}</span><b class="num">${coinsFmt(p.amount)} ZC</b></div>`).join('');
   const list = author.items || [];
   $('auList').innerHTML = list.length ? list.map((it, i) => `
     <div class="glass-soft p-3 flex items-center gap-3">
       <div class="w-16 h-11 rounded-lg overflow-hidden shrink-0" style="background:rgba(var(--accent-rgb),.25)">${(it.images || [])[0] ? `<img src="${esc(it.images[0])}" class="w-full h-full object-cover" alt="" />` : ''}</div>
       <div class="flex-1 min-w-0">
         <div class="font-semibold truncate">${esc(it.title)}</div>
-        <div class="text-[11.5px]" style="color:var(--muted2)">${esc(t(it.kind === 'config' ? 'auKindConfig' : 'auKindPack'))} · ↓ ${Number(it.downloads || 0)} · ${esc(t(it.status === 'published' ? 'auPublished' : 'auHidden'))}</div>
+        <div class="text-[11.5px]" style="color:var(--muted2)">${esc(t(it.kind === 'config' ? 'auKindConfig' : 'auKindPack'))} · ${it.price ? `${coinsFmt(it.price)} ZC · ${esc(tf('auSales', { n: it.sales || 0 }))}` : esc(t('free'))} · ↓ ${Number(it.downloads || 0)} · ${esc(t(it.status === 'published' ? 'auPublished' : 'auHidden'))}</div>
       </div>
       <button class="btn-ghost px-3 py-1.5 text-xs" data-ed="${i}">${esc(t('auEdit'))}</button>
       <button class="btn-ghost px-3 py-1.5 text-xs" data-tg="${i}">${esc(t(it.status === 'published' ? 'auHide' : 'auShow'))}</button>
@@ -2411,6 +2565,7 @@ function auOpen(item) {
   $('auTitle').value = item ? item.title : '';
   $('auDesc').value = item ? (item.description || '') : '';
   $('auMc').value = item ? (item.mc_version || '') : '1.21.11';
+  $('auPriceInput').value = item ? (item.price || 0) : 0; auPriceHint();
   auImages = item ? (item.images || []).map(u => ({ url: u, preview: u })) : [];
   auRenderThumbs(); auRenderFile();
   $('auSave').textContent = t(item ? 'auSaveChanges' : 'auPublish');
@@ -2489,7 +2644,7 @@ $('auSave').onclick = async () => {
     }
     const images = auImages.map(x => x.url || x.path).filter(Boolean);
     const payload = { action: 'author_save', id: auEdit ? auEdit.id : undefined, kind: auKind, title: $('auTitle').value.trim(),
-      description: $('auDesc').value.trim(), mc_version: $('auMc').value.trim(), images };
+      description: $('auDesc').value.trim(), mc_version: $('auMc').value.trim(), images, price: Math.floor(Number($('auPriceInput').value) || 0) };
     if (auConfigData) payload.data = auConfigData;
     if (packPath) payload.pack_path = packPath;
     const r = await postJson(`${API_BASE}/my-keys`, buyerBody(payload));
@@ -2514,7 +2669,7 @@ async function loadConfigs() {
         return res.ok ? await res.json() : null;
       } catch { return null; }
     };
-    const [legacy, items] = await Promise.all([rpc('get_public_configs'), rpc('get_author_catalog')]);
+    const [legacy, items] = await Promise.all([rpc('get_public_configs'), rpc('get_author_catalog'), loadMyItems()]);
     lastConfigs = [
       ...(Array.isArray(items) ? items : []),
       ...((legacy && Array.isArray(legacy.configs)) ? legacy.configs.map(c => ({ ...c, kind: 'code', author: c.owner, title: c.name })) : []),
@@ -2544,6 +2699,10 @@ function renderConfigs(list) {
           cover.append(dots);
         }
       }
+      const pp = document.createElement('span');
+      pp.className = 'price-pill' + (c.price ? '' : ' free');
+      pp.textContent = c.price ? `${coinsFmt(c.price)} ZC` : t('free');
+      cover.append(pp);
       const kind = document.createElement('span'); kind.className = 'kind kind-pill';
       kind.textContent = c.kind === 'resourcepack' ? `🧱 ${t('auKindPack')}` : `⚙️ ${t('auKindConfig')}`;
       cover.append(kind);
@@ -2580,15 +2739,24 @@ function renderConfigs(list) {
       };
       body.append(btn);
     } else {
+      const owned = !c.price || myItems.has(c.id);
       const auto = document.createElement('div');
-      auto.className = 'text-xs mt-auto flex items-center gap-1.5 accent font-semibold';
-      auto.textContent = `⚡ ${t('cfgAuto')}`;
+      auto.className = 'text-xs mt-auto flex items-center gap-1.5 font-semibold';
+      auto.style.color = owned ? 'var(--accent)' : 'var(--muted2)';
+      auto.textContent = owned ? `⚡ ${t(c.price ? 'cfgOwned' : 'cfgAuto')}` : `🔒 ${t('cfgPaidNote')}`;
       body.append(auto);
-      if (c.kind === 'resourcepack' && safeMedia(c.file_url)) {
-        const a = document.createElement('a');
-        a.className = 'btn-ghost px-4 py-2.5 text-sm font-semibold text-center';
-        a.href = c.file_url; a.rel = 'noopener'; a.target = '_blank';
+      if (!owned) {
+        const buy = document.createElement('button');
+        buy.className = 'btn-accent px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-2';
+        buy.innerHTML = `<span class="coin">Z</span><span></span>`;
+        buy.lastChild.textContent = canBuy() ? tf('cfgBuy', { price: coinsFmt(c.price) }) : t('cfgLoginToBuy');
+        buy.onclick = () => buyItem(c, buy);
+        body.append(buy);
+      } else if (c.kind === 'resourcepack') {
+        const a = document.createElement('button');
+        a.className = 'btn-ghost px-4 py-2.5 text-sm font-semibold';
         a.textContent = `⬇ ${t('cfgDownloadZip')}${c.file_size ? ` · ${(c.file_size / 1048576).toFixed(1)} MB` : ''}`;
+        a.onclick = () => (canBuy() ? downloadItem(c, a) : openAuth('in'));
         body.append(a);
       }
     }
@@ -2734,6 +2902,8 @@ function renderAnalytics(d) {
   $('adminTools').classList.toggle('hidden', !isAdminRole);
   $('licBlock').classList.toggle('hidden', !isAdminRole);
   $('gwBlock').classList.toggle('hidden', !isAdminRole);
+  $('payBlock').classList.toggle('hidden', !isAdminRole);
+  if (isAdminRole) loadPayouts();
   if (isAdminRole && !gwLoaded) { gwLoaded = true; gwInitForm(); loadGiveaways(); loadBotStatus(); }
 
   $('admCurrency').innerHTML = Object.keys(PRICE_TABLE).map(c => `<button data-c="${c}" class="${c === admCurrency ? 'active' : ''}">${c}</button>`).join('');
@@ -3080,6 +3250,86 @@ async function loadBotStatus(setup) {
   } catch (e) { $('botPillText').textContent = e.message; pill.style.color = '#FF8A80'; }
 }
 $('botSetupBtn').onclick = () => loadBotStatus(true);
+
+
+/* ============ ПОПОВНЕННЯ МОНЕТ (CryptoBot) ============ */
+$('walTopBtn').onclick = () => $('walTopBox').classList.toggle('hidden');
+document.querySelectorAll('#walTopChips button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#walTopChips button').forEach(x => x.classList.toggle('active', x === b));
+  $('walTopInput').value = b.dataset.v;
+});
+$('walTopPay').onclick = async () => {
+  const v = Math.floor(Number($('walTopInput').value)), m = $('walTopMsg'), b = $('walTopPay');
+  if (!(v >= 50 && v <= 50000)) { m.style.color = '#FF8A80'; m.textContent = t('walTopBad'); return; }
+  b.classList.add('loading');
+  try {
+    const r = await postJson(`${API_BASE}/create-invoice`, buyerBody({ topup: v }));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error === 'too_many_requests' ? t('tooMany') : t('pay_error'));
+    if (tg && inTg) tg.openTelegramLink(d.pay_url); else window.open(d.pay_url, '_blank');
+    m.style.color = 'var(--muted)'; m.textContent = t('walTopWait');
+    pollInvoice(d.invoice_id);
+  } catch (e) { m.style.color = '#FF8A80'; m.textContent = e.message; }
+  finally { b.classList.remove('loading'); }
+};
+
+/* ============ БІРЖА: покупки ============ */
+let myItems = new Set();
+async function loadMyItems() {
+  if (!canBuy()) { myItems = new Set(); return; }
+  try { const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'my_items' })); if (r.ok) myItems = new Set((await r.json()).items || []); } catch {}
+}
+async function buyItem(c, btn) {
+  if (!canBuy()) return openAuth('in');
+  if (!(await askConfirm(tf('buyQ', { title: c.title, price: coinsFmt(c.price) })))) return;
+  btn.disabled = true;
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'item_buy', id: c.id }));
+    const d = await r.json();
+    if (!r.ok) {
+      const map = { not_enough: 'buyLow', own_item: 'buyOwn', already_bought: 'buyAlready', too_many_requests: 'tooMany' };
+      toast(t(map[d.error] || 'pay_error'));
+      if (d.error === 'not_enough') { location.hash = '#/cabinet'; setTimeout(() => $('walTopBox').classList.remove('hidden'), 400); }
+      return;
+    }
+    myItems.add(c.id); toast(tf('buyDone', { title: c.title })); loadWallet(); renderConfigs(lastConfigs || []);
+  } catch { toast(t('conn_error')); }
+  finally { btn.disabled = false; }
+}
+async function downloadItem(c, btn) {
+  btn.disabled = true;
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'pack_download', id: c.id }));
+    const d = await r.json();
+    if (!r.ok) throw 0;
+    if (tg && inTg) tg.openLink(d.url); else window.open(d.url, '_blank');
+  } catch { toast(t('conn_error')); }
+  finally { btn.disabled = false; }
+}
+
+/* ============ ВИПЛАТИ (адмінка) ============ */
+async function loadPayouts(after) {
+  try {
+    const d = after || await admPost('payouts');
+    const st = { pending: ['wait', 'apPending'], paid: ['ok', 'apPaid'], rejected: ['bad', 'apRejected'] };
+    $('apRequests').innerHTML = (d.requests || []).length ? d.requests.map(p => `
+      <div class="glass-soft px-4 py-3 flex items-center gap-3 flex-wrap">
+        <div class="flex-1 min-w-0"><b>@${esc(p.author)}</b> · <span class="num font-bold">${coinsFmt(p.amount)} ZC</span>
+          <div class="text-xs" style="color:var(--muted2)">${esc(p.contact || '')} · ${esc(new Date(p.created_at).toLocaleString(LOCALES[lang], { dateStyle: 'short', timeStyle: 'short' }))}${p.done_by ? ' · ' + esc(p.done_by) : ''}</div></div>
+        <span class="pill ${st[p.status][0]}">${esc(t(st[p.status][1]))}</span>
+        ${p.status === 'pending' ? `<button class="btn-accent px-3 py-1.5 text-xs" data-pm="${Number(p.id)}" data-s="paid">${esc(t('apMarkPaid'))}</button>
+          <button class="btn-ghost btn-danger px-3 py-1.5 text-xs" data-pm="${Number(p.id)}" data-s="rejected">${esc(t('apReject'))}</button>` : ''}
+      </div>`).join('') : `<p class="text-sm" style="color:var(--muted2)">${esc(t('apNone'))}</p>`;
+    $('apRequests').querySelectorAll('[data-pm]').forEach(b => b.onclick = async () => {
+      const q = b.dataset.s === 'paid' ? 'apPaidQ' : 'apRejectQ';
+      if (!(await askConfirm(t(q)))) return;
+      try { loadPayouts(await admPost('payout_mark', { id: +b.dataset.pm, status: b.dataset.s })); toast(t('opDone')); } catch (e) { toast(e.message); }
+    });
+    $('apEarnings').innerHTML = (d.earnings || []).length ? d.earnings.map(e => `<div class="flex justify-between py-1.5" style="border-bottom:1px solid var(--hair)"><span>@${esc(e.author)}</span><span class="num">${coinsFmt(e.earned)} / ${esc(t('apPaidShort'))} ${coinsFmt(e.paid)}</span></div>`).join('') : `<p style="color:var(--muted2)">—</p>`;
+    $('apSales').innerHTML = (d.sales || []).length ? d.sales.slice(0, 30).map(x => `<div class="flex justify-between gap-2 py-1.5" style="border-bottom:1px solid var(--hair)"><span class="truncate">${esc(x.title)} · @${esc(x.author)} <span style="color:var(--muted2)">← ${esc(x.owner)}</span></span><span class="num shrink-0">${coinsFmt(x.price)}</span></div>`).join('') : `<p style="color:var(--muted2)">—</p>`;
+  } catch (e) { $('apRequests').innerHTML = `<p class="text-sm" style="color:#FF8A80">${esc(e.message)}</p>`; }
+}
+$('apReload').onclick = () => loadPayouts();
 
 /* ============ PRICES ============ */
 async function loadPrices() {

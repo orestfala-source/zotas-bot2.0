@@ -164,14 +164,14 @@ revoke all on function public.zv_author_downloaded(text, text, bigint) from publ
 grant execute on function public.zv_author_downloaded(text, text, bigint) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- 3. СХОВИЩА: читання публічне, запис — ТІЛЬКИ через підписані посилання від сервера
+-- 3. СХОВИЩА: картинки публічні, паки ПРИВАТНІ (див. market.sql); запис — ТІЛЬКИ через підписані посилання від сервера
 -- ---------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('author-media', 'author-media', true, 2097152, array['image/webp', 'image/png', 'image/jpeg'])
 on conflict (id) do update set public = true, file_size_limit = 2097152, allowed_mime_types = array['image/webp', 'image/png', 'image/jpeg'];
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('author-packs', 'author-packs', true, 52428800, array['application/zip', 'application/x-zip-compressed', 'application/octet-stream'])
-on conflict (id) do update set public = true, file_size_limit = 52428800,
+values ('author-packs', 'author-packs', false, 52428800, array['application/zip', 'application/x-zip-compressed', 'application/octet-stream'])
+on conflict (id) do update set public = false, file_size_limit = 52428800,
   allowed_mime_types = array['application/zip', 'application/x-zip-compressed', 'application/octet-stream'];
 
 NOTIFY pgrst, 'reload schema';

@@ -4,12 +4,18 @@ import { finalizePending } from '../lib/payments.js';
 import { dbFail, limited } from '../lib/security.js';
 import { walletInfo, buyWithCoins, mergeWallets } from '../lib/wallet.js';
 import { authorAction } from '../lib/authors.js';
+import { marketAction, launcherPackUrl } from '../lib/market.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 // Возвращает оплаченные ключи текущего Telegram-аккаунта, которые ещё не истекли
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
+  // лаунчер (ключ + ПК, без акаунта): тимчасове посилання на куплений / безкоштовний ресурс-пак
+  if (req.body?.action === 'pack_url') {
+    if (await limited(req, res, 'pack-url', 120, 3600)) return;
+    try { return await launcherPackUrl(req.body, res); } catch (e) { return dbFail(res, 'pack_url', e); }
+  }
   const buyer = await resolveBuyer(req.body);
   if (!buyer) return res.status(401).json({ error: 'need_login' });
 
@@ -23,6 +29,10 @@ export default async function handler(req, res) {
         if (await limited(req, res, 'wallet-buy', 10, 600)) return;
         const r = await buyWithCoins(buyer, req.body.tariffId, req.body.promo);
         return r.error ? res.status(400).json(r) : res.json(r);
+      }
+      if (['item_buy', 'my_items', 'pack_download', 'hwid_reset'].includes(action)) {
+        if (action !== 'my_items' && await limited(req, res, 'market', 60, 3600)) return;
+        return await marketAction(action, req.body, buyer, res);
       }
       if (action.startsWith('author_')) {
         if (action !== 'author_me' && await limited(req, res, 'author', 60, 3600)) return;
@@ -46,7 +56,7 @@ export default async function handler(req, res) {
 
   let q;
   if (buyer.kind === 'account') {
-    q = accountKeysQuery(sb.from('licenses').select('key_string, tariff_days, activated_at, expires_at, created_at, channel'), buyer)
+    q = accountKeysQuery(sb.from('licenses').select('*'), buyer)
       .eq('status', 'active').order('created_at', { ascending: false });
   } else {
   const user = buyer.tg;
@@ -58,7 +68,7 @@ export default async function handler(req, res) {
 
   q = sb
     .from('licenses')
-    .select('key_string, tariff_days, activated_at, expires_at, created_at, channel')
+    .select('*')
     .eq('tg_id', user.id)
     .eq('status', 'active')
     .in('source', ['payment', 'giveaway', 'coins'])
@@ -67,7 +77,7 @@ export default async function handler(req, res) {
   let { data, error } = await q;
   // Telegram + акаунт сайту одночасно — показуємо ключі з обох
   if (!error && buyer.kind === 'tg' && buyer.uid) {
-    const { data: more } = await accountKeysQuery(sb.from('licenses').select('key_string, tariff_days, activated_at, expires_at, created_at, channel'), buyer).eq('status', 'active');
+    const { data: more } = await accountKeysQuery(sb.from('licenses').select('*'), buyer).eq('status', 'active');
     const seen = new Set((data || []).map(k => k.key_string));
     data = [...(data || []), ...(more || []).filter(k => !seen.has(k.key_string))];
   }
@@ -109,6 +119,8 @@ export default async function handler(req, res) {
       expires_at: k.expires_at,
       forever: Number(k.tariff_days) === 0,
       channel: k.channel || 'stable',
+      hwid_bound: !!k.zv_hwid,
+      hwid_reset_at: k.hwid_reset_at || null,
     }));
 
   res.json({ keys });

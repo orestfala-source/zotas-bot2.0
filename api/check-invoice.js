@@ -24,8 +24,9 @@ export default async function handler(req, res) {
   if (inv.status !== 'paid') return res.json({ status: inv.status });
 
   try {
-    const key = await finalizeInvoice(inv);
-    res.json({ status: 'paid', license_key: key });
+    const r = await finalizeInvoice(inv);
+    if (r && r.topup) return res.json({ status: 'paid', topup: true, coins: r.coins });
+    res.json({ status: 'paid', license_key: r });
   } catch (e) {
     console.error('[check-invoice]', e);
     res.status(500).json({ error: 'server_error' });

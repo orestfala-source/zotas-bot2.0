@@ -15,6 +15,27 @@ export default async function handler(req, res) {
   if (!buyer) return res.status(401).json({ error: 'need_login' });
   const user = buyer.kind === 'tg' ? buyer.tg : {};
 
+  // ---------- поповнення балансу монет: сума на вибір (1 ZC = 1 ₽), оплата через CryptoBot ----------
+  if (req.body?.topup !== undefined) {
+    const coins = Math.floor(Number(req.body.topup));
+    if (!Number.isFinite(coins) || coins < 50 || coins > 50000) return res.status(400).json({ error: 'bad_amount' });
+    const owner = buyer.uid ? `acc:${buyer.uid}` : `tg:${user.id}`;
+    const r = await fetch('https://pay.crypt.bot/api/createInvoice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Crypto-Pay-API-Token': process.env.CRYPTOBOT_TOKEN },
+      body: JSON.stringify({
+        currency_type: 'fiat', fiat: 'RUB', amount: String(coins),
+        description: `Zontas Visuals — поповнення ${coins} ZC`,
+        payload: JSON.stringify({ type: 'topup', coins, owner, uid: buyer.uid || null, tg_id: user.id ?? null }),
+        expires_in: 1800,
+      }),
+    });
+    const json = await r.json();
+    if (!json.ok) { console.error('[topup]', json.error); return res.status(502).json({ error: 'CryptoBot error' }); }
+    await rememberInvoice(json.result.invoice_id, buyer);
+    return res.json({ invoice_id: json.result.invoice_id, pay_url: json.result.bot_invoice_url, coins });
+  }
+
   const currency = Object.hasOwn(PRICE_TABLE, String(reqCurrency)) ? String(reqCurrency) : 'RUB';
   const table = PRICE_TABLE[currency];
   // hasOwn, а не `in`: інакше tariffId="constructor" / "toString" проходить перевірку
