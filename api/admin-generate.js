@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-import { resolveUser, isAdmin, issueAdminToken } from '../lib/telegram.js';
+import { isAdmin, issueAdminToken } from '../lib/telegram.js';
+import { resolveStaff } from '../lib/account.js';
 import { generateKey } from '../lib/keys.js';
 import { rateLimit, clientIp, dbFail } from '../lib/security.js';
 import { giveawayAdmin, botStatus, botSetup } from '../lib/giveaway.js';
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
     return res.json({ token });
   }
 
-  const user = resolveUser(body);
+  const user = await resolveStaff(body);
   if (!isAdmin(user)) return res.status(403).json({ error: 'Нет доступа' });
   const issuer = user.username || String(user.id);
 

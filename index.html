@@ -125,6 +125,10 @@
       letter-spacing: .02em; color: #fff; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .2s; }
     .acc-avatar:hover .acc-edit, .acc-avatar:focus-visible .acc-edit { opacity: 1; }
     .acc-avatar.busy { opacity: .6; pointer-events: none; }
+    .acc-pen { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      color: var(--muted); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); transition: color .2s, background .2s; }
+    .acc-pen:hover { color: #fff; background: rgba(var(--accent-rgb), .25); }
+    .acc-pen.hidden { display: none; }
     .acc-uid { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
       font-variant-numeric: tabular-nums; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); cursor: pointer; }
     .acc-uid:hover { border-color: var(--accent); }
@@ -512,11 +516,26 @@
         </button>
         <input id="accAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
         <div class="flex-1 min-w-0">
-          <h3 id="accName" class="text-lg font-bold truncate" data-i18n="accTitle"></h3>
+          <div class="flex items-center gap-2 min-w-0">
+            <h3 id="accName" class="text-lg font-bold truncate" data-i18n="accTitle"></h3>
+            <button id="accRename" type="button" class="acc-pen hidden" aria-label="Rename">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+              <span data-i18n="accRename"></span>
+            </button>
+          </div>
           <p id="accText" class="text-sm mt-0.5 truncate" style="color:var(--muted)"></p>
           <span id="accUid" class="acc-uid hidden"></span>
         </div>
         <button id="accAction" class="btn-ghost px-4 py-2.5 text-sm shrink-0"></button>
+      </div>
+      <div id="renameBox" class="hidden mt-5 pt-5" style="border-top:1px solid var(--hair)">
+        <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="renameLabel"></div>
+        <div class="flex gap-2">
+          <input id="renameInput" class="field" maxlength="16" autocomplete="off" spellcheck="false" />
+          <button id="renameSave" class="btn-accent px-5 text-sm shrink-0" data-i18n="renameSave"></button>
+          <button id="renameCancel" class="btn-ghost px-4 text-sm shrink-0" aria-label="Cancel">✕</button>
+        </div>
+        <p id="renameMsg" class="text-xs mt-2 min-h-4" style="color:var(--muted2)" data-i18n="renameHint"></p>
       </div>
     </div>
 
@@ -1247,7 +1266,7 @@ const EXTRA2 = {
     gameChess: 'Шахи', gameCards: 'Карти', arenaEmpty: 'Поки ніхто не зіграв жодного рейтингового матчу. Стань першим!', arenaErr: 'Не вдалося завантажити таблицю лідерів',
     lbGames: '{n} ігор', lbWinrate: '{n}% перемог',
     rateTitle: 'Мій рейтинг', rateHint: 'Рейтинг живе на ключі: він переходить разом із ним.', rateToArena: 'Таблиця лідерів',
-    rateGames: 'ігор', rateWins: 'перемог', ratePeak: 'пік', rateNext: 'До {tier}: {n}', rateMax: 'Максимальний ранг 🔥', rateNoGames: 'Ще без рейтингових матчів',
+    rateGames: 'ігор', rateWins: 'перемог', ratePeak: 'пік', rateNext: 'До {tier}: {n}', rateMax: 'Максимальний ранг 🔥', rateNoGames: 'Ще без рейтингових матчів', rateOther: 'поразок і нічиїх', rateNoNick: 'Зіграй шахи або карти в лаунчері з цим ключем — і рейтинг зʼявиться тут.',
     daysLeft: 'дн.', keyEndsIn: 'Залишилось {time}', keyEndsSoon: 'Скоро закінчиться',
     cmdkPh: 'Куди перейти? Наприклад: тарифи, тема, ключ…', cmdkNav: 'Розділ', cmdkTheme: 'Тема', cmdkLang: 'Мова', cmdkAct: 'Дія', cmdkEmpty: 'Нічого не знайдено',
     cmdkHome: 'Головна', cmdkCopyUid: 'Скопіювати мій UID', cmdkDownload: 'Завантажити лаунчер', cmdkActivate: 'Активувати ключ',
@@ -1258,7 +1277,7 @@ const EXTRA2 = {
     gameChess: 'Шахматы', gameCards: 'Карты', arenaEmpty: 'Пока никто не сыграл ни одного рейтингового матча. Стань первым!', arenaErr: 'Не удалось загрузить таблицу лидеров',
     lbGames: '{n} игр', lbWinrate: '{n}% побед',
     rateTitle: 'Мой рейтинг', rateHint: 'Рейтинг живёт на ключе: он переходит вместе с ним.', rateToArena: 'Таблица лидеров',
-    rateGames: 'игр', rateWins: 'побед', ratePeak: 'пик', rateNext: 'До {tier}: {n}', rateMax: 'Максимальный ранг 🔥', rateNoGames: 'Ещё без рейтинговых матчей',
+    rateGames: 'игр', rateWins: 'побед', ratePeak: 'пик', rateNext: 'До {tier}: {n}', rateMax: 'Максимальный ранг 🔥', rateNoGames: 'Ещё без рейтинговых матчей', rateOther: 'поражений и ничьих', rateNoNick: 'Сыграй в шахматы или карты в лаунчере с этим ключом — и рейтинг появится здесь.',
     daysLeft: 'дн.', keyEndsIn: 'Осталось {time}', keyEndsSoon: 'Скоро закончится',
     cmdkPh: 'Куда перейти? Например: тарифы, тема, ключ…', cmdkNav: 'Раздел', cmdkTheme: 'Тема', cmdkLang: 'Язык', cmdkAct: 'Действие', cmdkEmpty: 'Ничего не найдено',
     cmdkHome: 'Главная', cmdkCopyUid: 'Скопировать мой UID', cmdkDownload: 'Скачать лаунчер', cmdkActivate: 'Активировать ключ',
@@ -1269,7 +1288,7 @@ const EXTRA2 = {
     gameChess: 'Chess', gameCards: 'Cards', arenaEmpty: 'No ranked matches yet. Be the first!', arenaErr: 'Could not load the leaderboard',
     lbGames: '{n} games', lbWinrate: '{n}% wins',
     rateTitle: 'My rating', rateHint: 'Your rating lives on the key and moves with it.', rateToArena: 'Leaderboard',
-    rateGames: 'games', rateWins: 'wins', ratePeak: 'peak', rateNext: 'To {tier}: {n}', rateMax: 'Highest rank 🔥', rateNoGames: 'No ranked matches yet',
+    rateGames: 'games', rateWins: 'wins', ratePeak: 'peak', rateNext: 'To {tier}: {n}', rateMax: 'Highest rank 🔥', rateNoGames: 'No ranked matches yet', rateOther: 'losses & draws', rateNoNick: 'Play chess or cards in the launcher with this key and your rating will show up here.',
     daysLeft: 'd', keyEndsIn: '{time} left', keyEndsSoon: 'Ending soon',
     cmdkPh: 'Where to? e.g. pricing, theme, key…', cmdkNav: 'Section', cmdkTheme: 'Theme', cmdkLang: 'Language', cmdkAct: 'Action', cmdkEmpty: 'Nothing found',
     cmdkHome: 'Home', cmdkCopyUid: 'Copy my UID', cmdkDownload: 'Download launcher', cmdkActivate: 'Activate a key',
@@ -1280,7 +1299,7 @@ const EXTRA2 = {
     gameChess: 'Szachy', gameCards: 'Karty', arenaEmpty: 'Nikt jeszcze nie zagrał meczu rankingowego. Bądź pierwszy!', arenaErr: 'Nie udało się wczytać tabeli liderów',
     lbGames: '{n} gier', lbWinrate: '{n}% wygranych',
     rateTitle: 'Mój ranking', rateHint: 'Ranking jest przypisany do klucza i przechodzi razem z nim.', rateToArena: 'Tabela liderów',
-    rateGames: 'gier', rateWins: 'wygranych', ratePeak: 'szczyt', rateNext: 'Do {tier}: {n}', rateMax: 'Najwyższa ranga 🔥', rateNoGames: 'Brak meczów rankingowych',
+    rateGames: 'gier', rateWins: 'wygranych', ratePeak: 'szczyt', rateNext: 'Do {tier}: {n}', rateMax: 'Najwyższa ranga 🔥', rateNoGames: 'Brak meczów rankingowych', rateOther: 'porażek i remisów', rateNoNick: 'Zagraj w szachy lub karty w launcherze z tym kluczem, a ranking pojawi się tutaj.',
     daysLeft: 'dni', keyEndsIn: 'Zostało {time}', keyEndsSoon: 'Wkrótce wygaśnie',
     cmdkPh: 'Dokąd? np. cennik, motyw, klucz…', cmdkNav: 'Sekcja', cmdkTheme: 'Motyw', cmdkLang: 'Język', cmdkAct: 'Akcja', cmdkEmpty: 'Nic nie znaleziono',
     cmdkHome: 'Strona główna', cmdkCopyUid: 'Skopiuj mój UID', cmdkDownload: 'Pobierz launcher', cmdkActivate: 'Aktywuj klucz',
@@ -1343,6 +1362,26 @@ const EXTRA3 = {
   },
 };
 Object.keys(EXTRA3).forEach(l => Object.assign(I18N[l], EXTRA3[l]));
+
+const EXTRA4 = {
+  uk: { accRename: 'Змінити імʼя', renameLabel: 'Нове імʼя (логін для входу)', renameSave: 'Зберегти', renameHint: '3–16 символів: латиниця, цифри, _. Змінювати можна раз на 7 днів.',
+    renameBad: 'Тільки латиниця, цифри і _, від 3 до 16 символів', renameTaken: 'Це імʼя вже зайняте', renameSoon: 'Імʼя можна змінювати раз на 7 днів', renameReserved: 'Це імʼя зарезервоване',
+    renameErr: 'Не вдалося змінити імʼя', renameNoSql: 'Спершу запусти username.sql у Supabase', renameDone: 'Тепер ти {name} ✓',
+    admLoginSub: 'Увійди в акаунт Zontas, до якого привʼязаний DEV-ключ, або введи пароль адміністратора. Адміни з Telegram входять автоматично.' },
+  ru: { accRename: 'Сменить имя', renameLabel: 'Новое имя (логин для входа)', renameSave: 'Сохранить', renameHint: '3–16 символов: латиница, цифры, _. Менять можно раз в 7 дней.',
+    renameBad: 'Только латиница, цифры и _, от 3 до 16 символов', renameTaken: 'Это имя уже занято', renameSoon: 'Имя можно менять раз в 7 дней', renameReserved: 'Это имя зарезервировано',
+    renameErr: 'Не удалось сменить имя', renameNoSql: 'Сначала запусти username.sql в Supabase', renameDone: 'Теперь ты {name} ✓',
+    admLoginSub: 'Войди в аккаунт Zontas, к которому привязан DEV-ключ, или введи пароль администратора. Админы из Telegram входят автоматически.' },
+  en: { accRename: 'Change name', renameLabel: 'New name (your login)', renameSave: 'Save', renameHint: '3–16 characters: latin letters, digits, _. Can be changed once every 7 days.',
+    renameBad: 'Latin letters, digits and _ only, 3 to 16 characters', renameTaken: 'This name is taken', renameSoon: 'You can change your name once every 7 days', renameReserved: 'This name is reserved',
+    renameErr: 'Could not change the name', renameNoSql: 'Run username.sql in Supabase first', renameDone: 'You are now {name} ✓',
+    admLoginSub: 'Sign in to the Zontas account that has a DEV key, or enter the admin password. Telegram admins are signed in automatically.' },
+  pl: { accRename: 'Zmień nazwę', renameLabel: 'Nowa nazwa (login)', renameSave: 'Zapisz', renameHint: '3–16 znaków: litery łacińskie, cyfry, _. Zmiana raz na 7 dni.',
+    renameBad: 'Tylko litery łacińskie, cyfry i _, od 3 do 16 znaków', renameTaken: 'Ta nazwa jest zajęta', renameSoon: 'Nazwę można zmieniać raz na 7 dni', renameReserved: 'Ta nazwa jest zarezerwowana',
+    renameErr: 'Nie udało się zmienić nazwy', renameNoSql: 'Najpierw uruchom username.sql w Supabase', renameDone: 'Teraz jesteś {name} ✓',
+    admLoginSub: 'Zaloguj się na konto Zontas z kluczem DEV lub wpisz hasło administratora. Administratorzy z Telegrama logują się automatycznie.' },
+};
+Object.keys(EXTRA4).forEach(l => Object.assign(I18N[l], EXTRA4[l]));
 const CFG_I18N = {"uk": {"navConfigs": "Конфіги", "cfgEyebrow": "Конфіги", "cfgTitle": "Конфіги від авторів", "cfgSub": "Готові налаштування від блогерів з промокодом Zontas. Скопіюй код і встав у клієнті: Configs → «Скачати за кодом».", "cfgEmpty": "Поки що ніхто не виклав конфіг.", "cfgCopy": "Скопіювати код", "cfgCopied": "Скопійовано!", "cfgBy": "автор"}, "ru": {"navConfigs": "Конфиги", "cfgEyebrow": "Конфиги", "cfgTitle": "Конфиги от авторов", "cfgSub": "Готовые настройки от блогеров с промокодом Zontas. Скопируй код и вставь в клиенте: Configs → «Скачать по коду».", "cfgEmpty": "Пока никто не выложил конфиг.", "cfgCopy": "Скопировать код", "cfgCopied": "Скопировано!", "cfgBy": "автор"}, "en": {"navConfigs": "Configs", "cfgEyebrow": "Configs", "cfgTitle": "Configs from creators", "cfgSub": "Ready-made setups from creators with a Zontas promo code. Copy the code and paste it in the client: Configs → “Download by code”.", "cfgEmpty": "No configs published yet.", "cfgCopy": "Copy code", "cfgCopied": "Copied!", "cfgBy": "by"}, "pl": {"navConfigs": "Konfigi", "cfgEyebrow": "Konfigi", "cfgTitle": "Konfigi od twórców", "cfgSub": "Gotowe ustawienia od twórców z kodem promocyjnym Zontas. Skopiuj kod i wklej w kliencie: Configs → „Pobierz po kodzie”.", "cfgEmpty": "Nikt jeszcze nie opublikował konfigu.", "cfgCopy": "Kopiuj kod", "cfgCopied": "Skopiowano!", "cfgBy": "autor"}};
 Object.keys(CFG_I18N).forEach(l => Object.assign(I18N[l], CFG_I18N[l]));
 
@@ -1373,7 +1412,7 @@ const t = (key) => I18N[lang][key] ?? I18N.en[key] ?? I18N.uk[key] ?? key;
 const tf = (key, params = {}) => t(key).replace(/\{(\w+)\}/g, (_, k) => params[k] ?? '');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const postJson = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-const authBody = (extra = {}) => ({ initData: tg?.initData || '', adminToken, ...extra });
+const authBody = (extra = {}) => ({ initData: tg?.initData || '', adminToken, accessToken: (typeof session !== 'undefined' && session?.access_token) || '', ...extra });
 
 /* ============ АКАУНТ: пошта + пароль (Supabase Auth) ============ */
 const SB_URL = 'https://gczypvqctklayezlvdss.supabase.co';
@@ -1705,13 +1744,14 @@ function renderMyKeys(keys) {
 }
 
 /* ============ РЕЙТИНГ: шахи / карти (привʼязаний до ключа) ============ */
+// рейтинг у лаунчері стартує зі 100 (боти: 80 / 100 / 140)
 const TIERS = [
-  { min: 0,    name: 'Bronze',   c: '#D08C5B' },
-  { min: 1000, name: 'Silver',   c: '#C7D2DE' },
-  { min: 1200, name: 'Gold',     c: '#FACC15' },
-  { min: 1400, name: 'Platinum', c: '#5EEAD4' },
-  { min: 1600, name: 'Diamond',  c: '#7DD3FC' },
-  { min: 1800, name: 'Zontas',   c: '#E879F9' },
+  { min: 0,   name: 'Bronze',   c: '#D08C5B' },
+  { min: 100, name: 'Silver',   c: '#C7D2DE' },
+  { min: 140, name: 'Gold',     c: '#FACC15' },
+  { min: 180, name: 'Platinum', c: '#5EEAD4' },
+  { min: 240, name: 'Diamond',  c: '#7DD3FC' },
+  { min: 320, name: 'Zontas',   c: '#E879F9' },
 ];
 const tierOf = (r) => { let i = 0; TIERS.forEach((x, j) => { if (r >= x.min) i = j; }); return i; };
 const tierBadge = (r) => { const x = TIERS[tierOf(r)]; return `<span class="tier" style="--tc:${x.c}"><i></i>${x.name}</span>`; };
@@ -1745,11 +1785,11 @@ function renderRatings() {
         <div class="mini-stats">
           <div><b>${g.games}</b><span>${esc(t('rateGames'))}</span></div>
           <div><b>${wr}%</b><span>${esc(t('rateWins'))}</span></div>
-          <div><b>${g.peak}</b><span>${esc(t('ratePeak'))}</span></div>
+          <div><b>${g.games - g.wins}</b><span>${esc(t('rateOther'))}</span></div>
         </div>
       </div>`;
   };
-  $('rateTiles').innerHTML = tile('chess', '♞') + tile('cards', '🂡');
+  $('rateTiles').innerHTML = tile('chess', '♞') + tile('cards', '🂡') + (k.rating.nick ? '' : `<p class="text-xs sm:col-span-2" style="color:var(--muted2)">${esc(t('rateNoNick'))}</p>`);
   requestAnimationFrame(() => requestAnimationFrame(() => $('rateTiles').querySelectorAll('[data-w]').forEach(b => { b.style.width = b.dataset.w + '%'; })));
 }
 
@@ -2050,6 +2090,8 @@ function renderAccount() {
   $('accAvatarEdit').classList.toggle('hidden', !session);
   if (av && $('accAvatarImg').getAttribute('src') !== av) $('accAvatarImg').src = av;
   $('accName').textContent = session && profile && profile.username ? profile.username : t('accTitle');
+  $('accRename').classList.toggle('hidden', !(session && profile));
+  if (!session) $('renameBox').classList.add('hidden');
   $('accUid').classList.toggle('hidden', !(session && profile && profile.uid != null));
   if (session && profile && profile.uid != null) $('accUid').textContent = `UID ${profile.uid}`;
   const card = $('accCard');
@@ -2067,14 +2109,46 @@ function renderAccount() {
   $('cabTgNote').classList.toggle('hidden', canBuy());
 }
 if (sbc) {
-  sbc.auth.getSession().then(({ data }) => { session = data.session; renderAccount(); if (session) { loadMyKeys(); loadProfile(); } });
+  sbc.auth.getSession().then(({ data }) => { session = data.session; renderAccount(); if (session) { loadMyKeys(); loadProfile(); if (location.hash === '#/admin') openAdmin(); } });
   sbc.auth.onAuthStateChange((event, sess) => {
     session = sess;
     renderAccount();
     if (event === 'PASSWORD_RECOVERY') { recovery = true; location.hash = '#/cabinet'; openAuth('reset'); }
-    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') { loadMyKeys(); loadProfile(); }
+    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') { loadMyKeys(); loadProfile(); if (location.hash === '#/admin') openAdmin(); }
   });
 }
+
+
+/* ============ ЗМІНА ІМЕНІ ============ */
+$('accRename').onclick = () => {
+  const box = $('renameBox');
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden')) {
+    $('renameInput').value = (profile && profile.username) || '';
+    $('renameMsg').style.color = 'var(--muted2)'; $('renameMsg').textContent = t('renameHint');
+    setTimeout(() => { $('renameInput').focus(); $('renameInput').select(); }, 50);
+  }
+};
+$('renameCancel').onclick = () => $('renameBox').classList.add('hidden');
+$('renameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('renameSave').click(); if (e.key === 'Escape') $('renameCancel').click(); });
+$('renameSave').onclick = async () => {
+  const name = $('renameInput').value.trim(), msg = $('renameMsg'), btn = $('renameSave');
+  const fail = (k) => { msg.style.color = '#FF8A80'; msg.textContent = t(k); };
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) return fail('renameBad');
+  btn.classList.add('loading');
+  try {
+    const { data, error } = await sbc.rpc('zv_set_username', { p_login: name });
+    if (error) {
+      const m = String(error.message || '');
+      return fail(m.includes('taken') ? 'renameTaken' : m.includes('too_soon') ? 'renameSoon' : m.includes('reserved') ? 'renameReserved' : m.includes('bad_username') ? 'renameBad' : m.includes('does not exist') || m.includes('Could not find') ? 'renameNoSql' : 'renameErr');
+    }
+    profile = { ...(profile || {}), username: data.username };
+    try { await sbc.auth.refreshSession(); } catch {}
+    $('renameBox').classList.add('hidden');
+    renderAccount(); toast(tf('renameDone', { name: data.username }));
+  } catch { fail('renameErr'); }
+  finally { btn.classList.remove('loading'); }
+};
 
 /* ============ REVIEWS ============ */
 

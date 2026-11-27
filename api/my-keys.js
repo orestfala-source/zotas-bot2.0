@@ -55,20 +55,28 @@ export default async function handler(req, res) {
   const now = Date.now();
   const alive = (data || []).filter(k => !k.expires_at || new Date(k.expires_at).getTime() > now);
 
-  // рейтинг шахи / карти привʼязаний до ключа (таблиця zv_ratings, див. ratings.sql)
-  const ratings = {};
+  // рейтинг шахи / карти: лаунчер закріплює нік за ключем (licenses.nickname),
+  // а рахує рейтинг у zv_chess_rating / zv_card_rating
+  const nickOf = {}, chess = {}, cards = {};
   if (alive.length) {
     try {
-      const { data: rr } = await sb.from('zv_ratings').select('*').in('key_string', alive.map(k => k.key_string));
-      (rr || []).forEach(r => { ratings[r.key_string] = r; });
+      const { data: nn } = await sb.from('licenses').select('key_string, nickname').in('key_string', alive.map(k => k.key_string));
+      (nn || []).forEach(r => { if (r.nickname) nickOf[r.key_string] = r.nickname; });
+      const nicks = [...new Set(Object.values(nickOf))];
+      if (nicks.length) {
+        const [c1, c2] = await Promise.all([
+          sb.from('zv_chess_rating').select('nick, rating, games, wins').in('nick', nicks),
+          sb.from('zv_card_rating').select('nick, rating, games, wins').in('nick', nicks),
+        ]);
+        (c1.data || []).forEach(r => { chess[r.nick] = r; });
+        (c2.data || []).forEach(r => { cards[r.nick] = r; });
+      }
     } catch (e) { console.warn('[my-keys] ratings', e); }
   }
+  const one = (r) => ({ rating: r?.rating ?? 100, games: r?.games ?? 0, wins: r?.wins ?? 0 });
   const ratingOf = (key) => {
-    const r = ratings[key];
-    return {
-      chess: { rating: r?.chess ?? 1000, games: r?.chess_games ?? 0, wins: r?.chess_wins ?? 0, peak: r?.chess_peak ?? 1000 },
-      cards: { rating: r?.cards ?? 1000, games: r?.cards_games ?? 0, wins: r?.cards_wins ?? 0, peak: r?.cards_peak ?? 1000 },
-    };
+    const nick = nickOf[key];
+    return { nick: nick || null, chess: one(nick && chess[nick]), cards: one(nick && cards[nick]) };
   };
 
   const keys = alive

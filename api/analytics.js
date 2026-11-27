@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-import { resolveUser, isAdmin } from '../lib/telegram.js';
+import { isAdmin } from '../lib/telegram.js';
+import { resolveStaff } from '../lib/account.js';
 import { PRICE_TABLE } from '../lib/pricing.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -39,7 +40,7 @@ function summarize(rows) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
-  const user = resolveUser(req.body);
+  const user = await resolveStaff(req.body);
   if (!user) return res.status(401).json({ error: 'Нет доступа' });
 
   const currency = PRICE_TABLE[req.body?.currency] ? req.body.currency : 'RUB';
