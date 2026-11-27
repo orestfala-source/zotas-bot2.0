@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-import { accountFromToken } from '../lib/account.js';
+import { accountFromToken, resolveBuyer } from '../lib/account.js';
+import { hasOtherActiveKey, keyValue, redeemKey, mergeWallets } from '../lib/wallet.js';
 import { limited } from '../lib/security.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -20,6 +21,22 @@ export default async function handler(req, res) {
   if (!lic || lic.status !== 'active') return res.json({ valid: false, reason: 'not_found' });
 
   const now = new Date();
+
+  // У тебе вже є інший активний ключ, а цей ще не активований → він стає монетами ZC.
+  // Без входу (Telegram або акаунт) зарахувати нікуди — тоді звичайна активація.
+  if (!lic.activated_at && !lic.zv_hwid && lic.channel !== 'dev') {
+    const buyer = await resolveBuyer(req.body);
+    if (buyer && await hasOtherActiveKey(buyer, key)) {
+      const coins = keyValue(lic);
+      if (coins > 0) {
+        if (!req.body?.convert) return res.json({ valid: false, reason: 'has_active', coins });
+        await mergeWallets(buyer);
+        const r = await redeemKey(lic, buyer);
+        if (!r || !r.ok) return res.json({ valid: false, reason: (r && r.error) || 'convert_failed' });
+        return res.json({ valid: false, converted: true, coins: r.amount, balance: r.balance });
+      }
+    }
+  }
 
   // Таймер запускается при первой активации, а не при покупке
   if (!lic.activated_at) {

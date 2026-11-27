@@ -300,6 +300,29 @@
     .tg-btn { margin-top: 4px; border-radius: 10px; padding: 10px; text-align: center; font-weight: 600; font-size: 14px; color: #fff; background: rgba(31,42,56,.92); }
     .chk { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
     .chk input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+    /* ===================== МОНЕТИ ===================== */
+    .coin { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 900; color: #3b2500;
+      background: radial-gradient(circle at 35% 30%, #fff6c8, #FACC15 45%, #d99a06); box-shadow: inset 0 -2px 0 rgba(0,0,0,.18), 0 0 14px rgba(250,204,21,.35); }
+    .bal { font-size: clamp(34px, 6vw, 46px); font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+    .tx-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 8px 2px; border-top: 1px solid var(--hair); }
+    .tx-row b.plus { color: #30D158; } .tx-row b.minus { color: #FF8A80; }
+    /* ===================== СТУДІЯ АВТОРА / КАТАЛОГ ===================== */
+    .drop { display: grid; place-items: center; text-align: center; gap: 6px; padding: 18px; border-radius: 16px; cursor: pointer; font-size: 13px; color: var(--muted);
+      border: 1.5px dashed rgba(255,255,255,.18); background: rgba(0,0,0,.18); transition: border-color .2s, background .2s; }
+    .drop:hover, .drop.over { border-color: var(--accent); background: rgba(var(--accent-rgb), .08); color: #fff; }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .thumbs .th { position: relative; width: 84px; height: 60px; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.3); }
+    .thumbs .th img { width: 100%; height: 100%; object-fit: cover; }
+    .thumbs .th button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 99px; font-size: 11px; background: rgba(0,0,0,.65); color: #fff; }
+    .item-card { overflow: hidden; display: flex; flex-direction: column; }
+    .item-cover { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, rgba(var(--accent-rgb), .35), rgba(255,255,255,.04)); overflow: hidden; }
+    .item-cover img { width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
+    .item-cover .dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; }
+    .item-cover .dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.45); cursor: pointer; }
+    .item-cover .dots i.on { background: #fff; }
+    .item-cover .kind { position: absolute; top: 10px; left: 10px; }
+    .kind-pill { display: inline-flex; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #fff; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -539,6 +562,54 @@
       </div>
     </div>
 
+    <div id="walletCard" class="glass p-6 sm:p-7 mt-4 hidden">
+      <div class="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <div class="text-sm font-semibold" style="color:var(--muted)" data-i18n="walTitle"></div>
+          <div class="flex items-center gap-2.5 mt-2"><span class="coin">Z</span><span id="walBalance" class="bal">0</span><span class="text-sm font-bold" style="color:var(--muted)">ZC</span></div>
+          <p class="text-xs mt-3 max-w-md leading-relaxed" style="color:var(--muted2)" data-i18n="walHint"></p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <a href="#/pricing" class="btn-accent px-5 py-2.5 text-sm text-center" data-i18n="walSpend"></a>
+          <button id="walHistBtn" class="btn-ghost px-5 py-2.5 text-sm" data-i18n="walHistory"></button>
+        </div>
+      </div>
+      <div id="walTx" class="hidden mt-5"></div>
+    </div>
+
+    <div id="authorStudio" class="glass p-6 sm:p-7 mt-4 hidden">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h3 class="text-lg font-bold">🎨 <span data-i18n="auTitle"></span></h3>
+          <p class="text-xs mt-1 max-w-lg leading-relaxed" style="color:var(--muted)" id="auSub"></p>
+        </div>
+        <button id="auNewBtn" class="btn-accent px-4 py-2.5 text-sm" data-i18n="auNew"></button>
+      </div>
+      <div id="auForm" class="hidden mt-6 space-y-4">
+        <div class="seg" id="auKind"><button data-k="config" class="active" data-i18n="auKindConfig"></button><button data-k="resourcepack" data-i18n="auKindPack"></button></div>
+        <div class="grid sm:grid-cols-[1fr_140px] gap-3">
+          <input id="auTitle" class="field" maxlength="60" data-i18n-ph="auTitlePh" />
+          <input id="auMc" class="field" maxlength="8" placeholder="1.21.11" />
+        </div>
+        <textarea id="auDesc" rows="3" maxlength="600" class="field resize-none" data-i18n-ph="auDescPh"></textarea>
+        <div>
+          <div class="text-xs mb-2" style="color:var(--muted)" id="auFileLabel"></div>
+          <label class="drop" id="auFileDrop"><input id="auFile" type="file" class="hidden" /><span id="auFileName"></span></label>
+        </div>
+        <div>
+          <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="auImages"></div>
+          <div class="thumbs" id="auThumbs"></div>
+          <label class="drop mt-2" id="auImgDrop"><input id="auImgs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" /><span data-i18n="auAddImages"></span></label>
+        </div>
+        <div class="flex gap-2">
+          <button id="auSave" class="btn-accent flex-1 py-3.5" data-i18n="auPublish"></button>
+          <button id="auCancel" class="btn-ghost px-5" data-i18n="gwBtnCancel"></button>
+        </div>
+        <p id="auMsg" class="text-xs min-h-4"></p>
+      </div>
+      <div id="auList" class="space-y-2.5 mt-5"></div>
+    </div>
+
     <div id="ratingSection" class="glass p-6 sm:p-7 mt-4 hidden">
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <div>
@@ -761,6 +832,7 @@
         </div>
       </div>
       <button id="cryptoBtn" class="btn-accent w-full py-4 mt-6" data-i18n="payCrypto"></button>
+      <button id="coinsBtn" class="btn-ghost w-full py-4 mt-2.5 hidden flex items-center justify-center gap-2"><span class="coin">Z</span><span id="coinsLabel"></span></button>
       <button id="funpayBtn" class="btn-ghost w-full py-4 mt-2.5" data-i18n="payFunpay"></button>
       <p id="payTgNote" class="text-xs mt-3 text-center hidden" style="color:var(--muted2)" data-i18n="payTgNote"></p>
       <div id="resultBox" class="hidden mt-6 pt-5" style="border-top:1px solid var(--hair)">
@@ -1382,7 +1454,68 @@ const EXTRA4 = {
     admLoginSub: 'Zaloguj się na konto Zontas z kluczem DEV lub wpisz hasło administratora. Administratorzy z Telegrama logują się automatycznie.' },
 };
 Object.keys(EXTRA4).forEach(l => Object.assign(I18N[l], EXTRA4[l]));
-const CFG_I18N = {"uk": {"navConfigs": "Конфіги", "cfgEyebrow": "Конфіги", "cfgTitle": "Конфіги від авторів", "cfgSub": "Готові налаштування від блогерів з промокодом Zontas. Скопіюй код і встав у клієнті: Configs → «Скачати за кодом».", "cfgEmpty": "Поки що ніхто не виклав конфіг.", "cfgCopy": "Скопіювати код", "cfgCopied": "Скопійовано!", "cfgBy": "автор"}, "ru": {"navConfigs": "Конфиги", "cfgEyebrow": "Конфиги", "cfgTitle": "Конфиги от авторов", "cfgSub": "Готовые настройки от блогеров с промокодом Zontas. Скопируй код и вставь в клиенте: Configs → «Скачать по коду».", "cfgEmpty": "Пока никто не выложил конфиг.", "cfgCopy": "Скопировать код", "cfgCopied": "Скопировано!", "cfgBy": "автор"}, "en": {"navConfigs": "Configs", "cfgEyebrow": "Configs", "cfgTitle": "Configs from creators", "cfgSub": "Ready-made setups from creators with a Zontas promo code. Copy the code and paste it in the client: Configs → “Download by code”.", "cfgEmpty": "No configs published yet.", "cfgCopy": "Copy code", "cfgCopied": "Copied!", "cfgBy": "by"}, "pl": {"navConfigs": "Konfigi", "cfgEyebrow": "Konfigi", "cfgTitle": "Konfigi od twórców", "cfgSub": "Gotowe ustawienia od twórców z kodem promocyjnym Zontas. Skopiuj kod i wklej w kliencie: Configs → „Pobierz po kodzie”.", "cfgEmpty": "Nikt jeszcze nie opublikował konfigu.", "cfgCopy": "Kopiuj kod", "cfgCopied": "Skopiowano!", "cfgBy": "autor"}};
+
+const EXTRA5 = {
+  uk: {
+    walTitle: 'Монети Zontas', walHint: 'Активуєш ключ, коли вже маєш активний — він не згорає, а стає монетами за своєю ціною (1 ZC = 1 ₽). Витрачаються тільки тут, на сайті.',
+    walSpend: 'Купити ключ за монети', walHistory: 'Історія', walEmpty: 'Поки що операцій немає.',
+    txRedeem: 'Ключ → монети', txPurchase: 'Покупка', txRefund: 'Повернення', txMerge: 'Перенесено з Telegram', txAdmin: 'Нарахування',
+    convertQ: 'У тебе вже є активний ключ. Зарахувати цей ключ на баланс? +{coins} ZC. Ключ після цього стане недійсним.',
+    convertDone: 'Ключ зараховано: +{coins} ZC. Баланс: {balance} ZC ✓', convertNo: 'Скасовано — ключ не змінено', convertOther: 'Цей ключ привʼязаний до іншого акаунта',
+    payCoins: 'Оплатити монетами · {price} ZC', payCoinsLow: 'Монет не вистачає: {price} ZC (є {balance})', payCoinsLowShort: 'Монет не вистачає',
+    payCoinsQ: 'Купити «{plan}» за {price} ZC?',
+    auTitle: 'Студія автора', auSub: 'Твій промокод {promo}. Конфіги й ресурс-паки, які ти опублікуєш, зʼявляться на сайті і автоматично в лаунчері в усіх гравців із ключем.',
+    auNew: '+ Додати', auKindConfig: 'Конфіг', auKindPack: 'Ресурс-пак', auTitlePh: 'Назва', auDescPh: 'Опис: що змінює, для чого підходить',
+    auFileConfig: 'Файл конфігу (.json — пресет, експортований у лаунчері: Візуали → Пресети → Експорт)', auFilePack: 'Ресурс-пак (.zip, до 50 МБ)',
+    auPickFile: 'Натисни або перетягни файл сюди', auFileKeep: 'Файл лишається той самий — обери новий, щоб замінити', auImages: 'Скріншоти (до 5) — перший буде обкладинкою',
+    auAddImages: '+ Додати картинки', auPublish: 'Опублікувати', auSaveChanges: 'Зберегти зміни', auUploading: 'Завантаження…', auSaved: 'Опубліковано ✓',
+    auPublished: 'опубліковано', auHidden: 'приховано', auEdit: 'Змінити', auHide: 'Сховати', auShow: 'Показати', auEmpty: 'Ще нічого не опубліковано.',
+    auRemoveQ: 'Видалити «{title}»? Воно зникне з сайту і з лаунчерів.', auErrTitle: 'Вкажи назву (від 3 символів)', auErrConfig: 'Додай файл конфігу (.json)', auErrPack: 'Додай ресурс-пак (.zip)',
+    auBadConfig: 'Це не пресет Zontas. Експортуй пресет у лаунчері і завантаж його .json', auBadPack: 'Потрібен .zip ресурс-пака', auPackBig: 'Ресурс-пак завеликий (до 50 МБ)', auBadImage: 'Картинка не підходить (png/jpg/webp до 2 МБ)',
+    auNotAuthor: 'Студія доступна власникам промокоду', auLimit: 'Максимум 50 публікацій', auErrSave: 'Не вдалося зберегти, спробуй ще раз',
+    cfgAuto: 'Зʼявиться в лаунчері автоматично', cfgSub: 'Від авторів із промокодом Zontas. Конфіги й ресурс-паки самі підтягуються в лаунчер, щойно в тебе є ключ.', cfgDownloadZip: 'Завантажити .zip',
+  },
+  ru: {
+    walTitle: 'Монеты Zontas', walHint: 'Активируешь ключ, когда уже есть активный — он не сгорает, а превращается в монеты по своей цене (1 ZC = 1 ₽). Тратятся только здесь, на сайте.',
+    walSpend: 'Купить ключ за монеты', walHistory: 'История', walEmpty: 'Пока операций нет.',
+    txRedeem: 'Ключ → монеты', txPurchase: 'Покупка', txRefund: 'Возврат', txMerge: 'Перенесено из Telegram', txAdmin: 'Начисление',
+    convertQ: 'У тебя уже есть активный ключ. Зачислить этот ключ на баланс? +{coins} ZC. Ключ после этого станет недействительным.',
+    convertDone: 'Ключ зачислен: +{coins} ZC. Баланс: {balance} ZC ✓', convertNo: 'Отменено — ключ не изменён', convertOther: 'Этот ключ привязан к другому аккаунту',
+    payCoins: 'Оплатить монетами · {price} ZC', payCoinsLow: 'Монет не хватает: {price} ZC (есть {balance})', payCoinsLowShort: 'Монет не хватает',
+    payCoinsQ: 'Купить «{plan}» за {price} ZC?',
+    auTitle: 'Студия автора', auSub: 'Твой промокод {promo}. Конфиги и ресурс-паки, которые ты опубликуешь, появятся на сайте и автоматически в лаунчере у всех игроков с ключом.',
+    auNew: '+ Добавить', auKindConfig: 'Конфиг', auKindPack: 'Ресурс-пак', auTitlePh: 'Название', auDescPh: 'Описание: что меняет, для чего подходит',
+    auFileConfig: 'Файл конфига (.json — пресет, экспортированный в лаунчере: Визуалы → Пресеты → Экспорт)', auFilePack: 'Ресурс-пак (.zip, до 50 МБ)',
+    auPickFile: 'Нажми или перетащи файл сюда', auFileKeep: 'Файл остаётся прежним — выбери новый, чтобы заменить', auImages: 'Скриншоты (до 5) — первый станет обложкой',
+    auAddImages: '+ Добавить картинки', auPublish: 'Опубликовать', auSaveChanges: 'Сохранить изменения', auUploading: 'Загрузка…', auSaved: 'Опубликовано ✓',
+    auPublished: 'опубликовано', auHidden: 'скрыто', auEdit: 'Изменить', auHide: 'Скрыть', auShow: 'Показать', auEmpty: 'Пока ничего не опубликовано.',
+    auRemoveQ: 'Удалить «{title}»? Оно исчезнет с сайта и из лаунчеров.', auErrTitle: 'Укажи название (от 3 символов)', auErrConfig: 'Добавь файл конфига (.json)', auErrPack: 'Добавь ресурс-пак (.zip)',
+    auBadConfig: 'Это не пресет Zontas. Экспортируй пресет в лаунчере и загрузи его .json', auBadPack: 'Нужен .zip ресурс-пака', auPackBig: 'Ресурс-пак слишком большой (до 50 МБ)', auBadImage: 'Картинка не подходит (png/jpg/webp до 2 МБ)',
+    auNotAuthor: 'Студия доступна владельцам промокода', auLimit: 'Максимум 50 публикаций', auErrSave: 'Не удалось сохранить, попробуй ещё раз',
+    cfgAuto: 'Появится в лаунчере автоматически', cfgSub: 'От авторов с промокодом Zontas. Конфиги и ресурс-паки сами подтягиваются в лаунчер, как только у тебя есть ключ.', cfgDownloadZip: 'Скачать .zip',
+  },
+  en: {
+    walTitle: 'Zontas coins', walHint: 'Activate a key while you already have an active one and it turns into coins worth its price (1 ZC = 1 ₽). Coins can only be spent here on the site.',
+    walSpend: 'Buy a key with coins', walHistory: 'History', walEmpty: 'No transactions yet.',
+    txRedeem: 'Key → coins', txPurchase: 'Purchase', txRefund: 'Refund', txMerge: 'Moved from Telegram', txAdmin: 'Credit',
+    convertQ: 'You already have an active key. Add this key to your balance? +{coins} ZC. The key will stop working after that.',
+    convertDone: 'Key added: +{coins} ZC. Balance: {balance} ZC ✓', convertNo: 'Cancelled — the key was not changed', convertOther: 'This key belongs to another account',
+    payCoins: 'Pay with coins · {price} ZC', payCoinsLow: 'Not enough coins: {price} ZC (you have {balance})', payCoinsLowShort: 'Not enough coins',
+    payCoinsQ: 'Buy “{plan}” for {price} ZC?',
+    auTitle: 'Creator studio', auSub: 'Your promo code is {promo}. Configs and resource packs you publish appear on the site and automatically in the launcher for every player with a key.',
+    auNew: '+ Add', auKindConfig: 'Config', auKindPack: 'Resource pack', auTitlePh: 'Title', auDescPh: 'Description: what it changes, what it is for',
+    auFileConfig: 'Config file (.json — a preset exported in the launcher: Visuals → Presets → Export)', auFilePack: 'Resource pack (.zip, up to 50 MB)',
+    auPickFile: 'Click or drop a file here', auFileKeep: 'The file stays the same — pick a new one to replace it', auImages: 'Screenshots (up to 5) — the first one is the cover',
+    auAddImages: '+ Add images', auPublish: 'Publish', auSaveChanges: 'Save changes', auUploading: 'Uploading…', auSaved: 'Published ✓',
+    auPublished: 'published', auHidden: 'hidden', auEdit: 'Edit', auHide: 'Hide', auShow: 'Show', auEmpty: 'Nothing published yet.',
+    auRemoveQ: 'Delete “{title}”? It will disappear from the site and launchers.', auErrTitle: 'Enter a title (3+ characters)', auErrConfig: 'Add a config file (.json)', auErrPack: 'Add a resource pack (.zip)',
+    auBadConfig: 'This is not a Zontas preset. Export a preset in the launcher and upload its .json', auBadPack: 'A resource pack .zip is required', auPackBig: 'Resource pack is too big (50 MB max)', auBadImage: 'Image not supported (png/jpg/webp up to 2 MB)',
+    auNotAuthor: 'The studio is for promo code owners', auLimit: '50 items maximum', auErrSave: 'Could not save, try again',
+    cfgAuto: 'Appears in the launcher automatically', cfgSub: 'From creators with a Zontas promo code. Configs and resource packs land in the launcher automatically once you have a key.', cfgDownloadZip: 'Download .zip',
+  },
+};
+Object.keys(EXTRA5).forEach(l => Object.assign(I18N[l], EXTRA5[l]));
+const CFG_I18N = {"uk": {"navConfigs": "Конфіги", "cfgEyebrow": "Конфіги", "cfgTitle": "Конфіги й ресурс-паки від авторів", "cfgSub": "Готові налаштування від блогерів з промокодом Zontas. Скопіюй код і встав у клієнті: Configs → «Скачати за кодом».", "cfgEmpty": "Поки що ніхто не виклав конфіг.", "cfgCopy": "Скопіювати код", "cfgCopied": "Скопійовано!", "cfgBy": "автор"}, "ru": {"navConfigs": "Конфиги", "cfgEyebrow": "Конфиги", "cfgTitle": "Конфиги от авторов", "cfgSub": "Готовые настройки от блогеров с промокодом Zontas. Скопируй код и вставь в клиенте: Configs → «Скачать по коду».", "cfgEmpty": "Пока никто не выложил конфиг.", "cfgCopy": "Скопировать код", "cfgCopied": "Скопировано!", "cfgBy": "автор"}, "en": {"navConfigs": "Configs", "cfgEyebrow": "Configs", "cfgTitle": "Configs from creators", "cfgSub": "Ready-made setups from creators with a Zontas promo code. Copy the code and paste it in the client: Configs → “Download by code”.", "cfgEmpty": "No configs published yet.", "cfgCopy": "Copy code", "cfgCopied": "Copied!", "cfgBy": "by"}, "pl": {"navConfigs": "Konfigi", "cfgEyebrow": "Konfigi", "cfgTitle": "Konfigi od twórców", "cfgSub": "Gotowe ustawienia od twórców z kodem promocyjnym Zontas. Skopiuj kod i wklej w kliencie: Configs → „Pobierz po kodzie”.", "cfgEmpty": "Nikt jeszcze nie opublikował konfigu.", "cfgCopy": "Kopiuj kod", "cfgCopied": "Skopiowano!", "cfgBy": "autor"}};
 Object.keys(CFG_I18N).forEach(l => Object.assign(I18N[l], CFG_I18N[l]));
 
 /* ============ STATE ============ */
@@ -1522,6 +1655,7 @@ function renderPrice() {
     $('oldPrice').classList.add('hidden');
     $('finalPrice').textContent = money(base, currency);
   }
+  renderCoinsBtn();
 }
 
 /* ============ SHEETS ============ */
@@ -1558,6 +1692,8 @@ function applyLang() {
   renderThemeGrid();
   renderArena();
   renderRatings();
+  if (wallet) { renderWallet(); renderCoinsBtn(); }
+  if (author && author.author) renderAuthor();
   if (gwLoaded) { renderGiveaways(); [...$('gwPrizes').querySelectorAll('select')].forEach(sel => [...sel.options].forEach(o => { o.textContent = gwPrizeLabel(o.value); })); }
   loadReviews();
   loadConfigs();
@@ -1671,14 +1807,26 @@ $('activateBtn').onclick = async () => {
   const key = $('activateInput').value.trim().toUpperCase();
   if (!key) return showMsg('activateMsg', 'activate_empty', 'text-red-400');
   try {
-    const res = await postJson(`${API_BASE}/activate`, buyerBody({ key }));
-    const data = await res.json();
+    let res = await postJson(`${API_BASE}/activate`, buyerBody({ key }));
+    let data = await res.json();
+    if (data.reason === 'has_active') {
+      const ok = await askConfirm(tf('convertQ', { coins: data.coins }));
+      if (!ok) return showMsg('activateMsg', 'convertNo', 'text-neutral-400');
+      res = await postJson(`${API_BASE}/activate`, buyerBody({ key, convert: true }));
+      data = await res.json();
+    }
+    if (data.converted) {
+      $('activateInput').value = '';
+      showMsg('activateMsg', 'convertDone', 'accent', { coins: data.coins, balance: data.balance });
+      toast(tf('convertDone', { coins: data.coins, balance: data.balance }));
+      loadWallet(); return;
+    }
     if (data.valid) {
       if (session) loadMyKeys();
       if (data.forever) showMsg('activateMsg', 'activate_forever', 'accent');
       else showMsg('activateMsg', 'activate_until', 'accent', { date: dateStr(data.expires_at) });
     } else {
-      const map = { not_found: 'reason_not_found', expired: 'reason_expired', no_key: 'activate_empty', too_many_requests: 'tooMany' };
+      const map = { not_found: 'reason_not_found', expired: 'reason_expired', no_key: 'activate_empty', too_many_requests: 'tooMany', other_account: 'convertOther', already_activated: 'reason_not_found' };
       showMsg('activateMsg', map[data.reason] || 'activate_error', 'text-red-400');
     }
   } catch { showMsg('activateMsg', 'conn_error', 'text-red-400'); }
@@ -1693,6 +1841,7 @@ async function loadMyKeys() {
     const data = await res.json();
     keysVisible = true;
     $('myKeysSection').classList.remove('hidden');
+    loadWallet(); loadAuthor();
     renderMyKeys(data.keys || []);
   } catch { keysVisible = false; $('myKeysSection').classList.add('hidden'); }
 }
@@ -2150,20 +2299,227 @@ $('renameSave').onclick = async () => {
   finally { btn.classList.remove('loading'); }
 };
 
+
+/* ============ МОНЕТИ ZC ============ */
+let wallet = null;
+async function loadWallet() {
+  if (!canBuy()) { wallet = null; $('walletCard').classList.add('hidden'); renderCoinsBtn(); return; }
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'wallet' }));
+    if (!r.ok) throw 0;
+    wallet = await r.json();
+  } catch { wallet = null; }
+  renderWallet(); renderCoinsBtn();
+}
+const coinsFmt = (n) => new Intl.NumberFormat(LOCALES[lang]).format(Number(n) || 0);
+function renderWallet() {
+  const card = $('walletCard');
+  card.classList.toggle('hidden', !wallet);
+  if (!wallet) return;
+  $('walBalance').textContent = coinsFmt(wallet.balance);
+  const kinds = { redeem: 'txRedeem', purchase: 'txPurchase', refund: 'txRefund', merge: 'txMerge', admin: 'txAdmin' };
+  $('walTx').innerHTML = (wallet.tx || []).length ? wallet.tx.map(x => `
+    <div class="tx-row"><span>${esc(t(kinds[x.kind] || 'txAdmin'))}${x.ref ? ` <span style="color:var(--muted2)">· ${esc(String(x.ref).replace(/^tariff:/, ''))}</span>` : ''}<br><span class="text-[11px]" style="color:var(--muted2)">${esc(new Date(x.created_at).toLocaleString(LOCALES[lang], { dateStyle: 'short', timeStyle: 'short' }))}</span></span>
+      <b class="${x.amount >= 0 ? 'plus' : 'minus'} num">${x.amount >= 0 ? '+' : '−'}${coinsFmt(Math.abs(x.amount))} ZC</b></div>`).join('')
+    : `<p class="text-xs" style="color:var(--muted2)">${esc(t('walEmpty'))}</p>`;
+}
+$('walHistBtn').onclick = () => $('walTx').classList.toggle('hidden');
+const coinPrice = () => Math.max(1, Math.round((PRICE_TABLE.RUB[selectedTariff.id] || 0) * (1 - (discount || 0) / 100)));
+function renderCoinsBtn() {
+  const b = $('coinsBtn'); if (!b) return;
+  const show = !!wallet && canBuy();
+  b.classList.toggle('hidden', !show);
+  if (!show) return;
+  const price = coinPrice();
+  b.disabled = wallet.balance < price;
+  $('coinsLabel').textContent = tf(wallet.balance < price ? 'payCoinsLow' : 'payCoins', { price: coinsFmt(price), balance: coinsFmt(wallet.balance) });
+}
+$('coinsBtn').onclick = async () => {
+  const b = $('coinsBtn');
+  if (!(await askConfirm(tf('payCoinsQ', { price: coinsFmt(coinPrice()), plan: tariffLabel(selectedTariff.id) })))) return;
+  b.disabled = true;
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'wallet_buy', tariffId: selectedTariff.id, promo: appliedPromo }));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error === 'not_enough' ? t('payCoinsLowShort') : (d.error === 'too_many_requests' ? t('tooMany') : t('pay_error')));
+    $('keyOutput').textContent = d.key; $('resultBox').classList.remove('hidden');
+    toast(t('paid')); loadMyKeys();
+  } catch (e) { toast(e.message || t('pay_error')); }
+  finally { renderCoinsBtn(); }
+};
+
+/* ============ СТУДІЯ АВТОРА ============ */
+let author = null, auKind = 'config', auEdit = null, auImages = [], auFile = null, auConfigData = null;
+async function loadAuthor() {
+  if (!canBuy()) { author = null; $('authorStudio').classList.add('hidden'); return; }
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'author_me' }));
+    author = r.ok ? await r.json() : null;
+  } catch { author = null; }
+  const on = !!(author && author.author);
+  $('authorStudio').classList.toggle('hidden', !on);
+  if (on) renderAuthor();
+}
+function renderAuthor() {
+  $('auSub').textContent = tf('auSub', { promo: author.promo });
+  const list = author.items || [];
+  $('auList').innerHTML = list.length ? list.map((it, i) => `
+    <div class="glass-soft p-3 flex items-center gap-3">
+      <div class="w-16 h-11 rounded-lg overflow-hidden shrink-0" style="background:rgba(var(--accent-rgb),.25)">${(it.images || [])[0] ? `<img src="${esc(it.images[0])}" class="w-full h-full object-cover" alt="" />` : ''}</div>
+      <div class="flex-1 min-w-0">
+        <div class="font-semibold truncate">${esc(it.title)}</div>
+        <div class="text-[11.5px]" style="color:var(--muted2)">${esc(t(it.kind === 'config' ? 'auKindConfig' : 'auKindPack'))} · ↓ ${Number(it.downloads || 0)} · ${esc(t(it.status === 'published' ? 'auPublished' : 'auHidden'))}</div>
+      </div>
+      <button class="btn-ghost px-3 py-1.5 text-xs" data-ed="${i}">${esc(t('auEdit'))}</button>
+      <button class="btn-ghost px-3 py-1.5 text-xs" data-tg="${i}">${esc(t(it.status === 'published' ? 'auHide' : 'auShow'))}</button>
+      <button class="btn-ghost btn-danger px-2.5 py-1.5 text-xs" data-rm="${i}">✕</button>
+    </div>`).join('') : `<p class="text-sm" style="color:var(--muted2)">${esc(t('auEmpty'))}</p>`;
+  const act = async (i, status) => {
+    try {
+      const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'author_status', id: list[i].id, status }));
+      if (!r.ok) throw 0; toast(t('opDone')); loadAuthor(); lastConfigs = null; loadConfigs();
+    } catch { toast(t('conn_error')); }
+  };
+  $('auList').querySelectorAll('[data-tg]').forEach(b => b.onclick = () => act(+b.dataset.tg, list[+b.dataset.tg].status === 'published' ? 'hidden' : 'published'));
+  $('auList').querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { if (await askConfirm(tf('auRemoveQ', { title: list[+b.dataset.rm].title }))) act(+b.dataset.rm, 'removed'); });
+  $('auList').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => auOpen(list[+b.dataset.ed]));
+}
+function auSetKind(k) {
+  auKind = k;
+  document.querySelectorAll('#auKind button').forEach(b => b.classList.toggle('active', b.dataset.k === k));
+  $('auFileLabel').textContent = t(k === 'config' ? 'auFileConfig' : 'auFilePack');
+  $('auFile').accept = k === 'config' ? '.json,application/json' : '.zip,application/zip';
+  $('auMc').classList.toggle('hidden', k === 'config');
+  auFile = null; auConfigData = null; auRenderFile();
+}
+function auRenderFile() {
+  $('auFileName').textContent = auFile ? `📎 ${auFile.name} (${(auFile.size / 1048576).toFixed(1)} MB)` : (auEdit ? t('auFileKeep') : t('auPickFile'));
+}
+function auRenderThumbs() {
+  $('auThumbs').innerHTML = auImages.map((im, i) => `<div class="th"><img src="${esc(im.preview)}" alt="" /><button data-x="${i}">✕</button></div>`).join('');
+  $('auThumbs').querySelectorAll('[data-x]').forEach(b => b.onclick = (e) => { e.preventDefault(); auImages.splice(+b.dataset.x, 1); auRenderThumbs(); });
+}
+function auOpen(item) {
+  auEdit = item || null;
+  $('auForm').classList.remove('hidden');
+  $('auMsg').textContent = '';
+  auSetKind(item ? item.kind : 'config');
+  document.querySelectorAll('#auKind button').forEach(b => b.disabled = !!item);
+  $('auTitle').value = item ? item.title : '';
+  $('auDesc').value = item ? (item.description || '') : '';
+  $('auMc').value = item ? (item.mc_version || '') : '1.21.11';
+  auImages = item ? (item.images || []).map(u => ({ url: u, preview: u })) : [];
+  auRenderThumbs(); auRenderFile();
+  $('auSave').textContent = t(item ? 'auSaveChanges' : 'auPublish');
+  $('auForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+$('auNewBtn').onclick = () => auOpen(null);
+$('auCancel').onclick = () => { $('auForm').classList.add('hidden'); auEdit = null; };
+document.querySelectorAll('#auKind button').forEach(b => b.onclick = () => auSetKind(b.dataset.k));
+$('auFile').onchange = async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const m = $('auMsg'); m.textContent = '';
+  if (auKind === 'config') {
+    try {
+      const j = JSON.parse(await f.text());
+      if (!j || j.format !== 'zontas-preset' || typeof j.modules !== 'object') throw 0;
+      auConfigData = j; auFile = f;
+    } catch { m.style.color = '#FF8A80'; m.textContent = t('auBadConfig'); return; }
+  } else {
+    if (!/\.zip$/i.test(f.name)) { m.style.color = '#FF8A80'; m.textContent = t('auBadPack'); return; }
+    if (f.size > 50 * 1048576) { m.style.color = '#FF8A80'; m.textContent = t('auPackBig'); return; }
+    auFile = f;
+  }
+  auRenderFile();
+};
+// картинки стискаємо в браузері: до 1600 px, webp — щоб влізти в 2 МБ і швидко вантажитись
+function shrinkImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('encode')), 'image/webp', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+    img.src = url;
+  });
+}
+$('auImgs').onchange = async (e) => {
+  const files = [...(e.target.files || [])]; e.target.value = '';
+  for (const f of files) {
+    if (auImages.length >= 5) break;
+    try { const blob = await shrinkImage(f); auImages.push({ blob, preview: URL.createObjectURL(blob) }); } catch {}
+  }
+  auRenderThumbs();
+};
+['auFileDrop', 'auImgDrop'].forEach(id => {
+  const el = $(id), input = el.querySelector('input');
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); const dt = new DataTransfer(); [...e.dataTransfer.files].forEach(f => dt.items.add(f)); input.files = dt.files; input.dispatchEvent(new Event('change')); });
+});
+$('auSave').onclick = async () => {
+  const m = $('auMsg'), btn = $('auSave');
+  const fail = (k) => { m.style.color = '#FF8A80'; m.textContent = t(k); };
+  if ($('auTitle').value.trim().length < 3) return fail('auErrTitle');
+  if (!auEdit && !auFile) return fail(auKind === 'config' ? 'auErrConfig' : 'auErrPack');
+  btn.classList.add('loading'); m.style.color = 'var(--muted)'; m.textContent = t('auUploading');
+  try {
+    const newImgs = auImages.filter(x => x.blob);
+    const want = newImgs.map(x => ({ kind: 'image', type: 'image/webp', size: x.blob.size }));
+    if (auKind === 'resourcepack' && auFile) want.push({ kind: 'pack', size: auFile.size, type: 'application/zip' });
+    let ups = [];
+    if (want.length) {
+      const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'author_upload', files: want }));
+      const d = await r.json(); if (!r.ok) throw new Error(d.error);
+      ups = d.uploads;
+    }
+    let ii = 0, packPath = null;
+    for (const u of ups) {
+      const body = u.kind === 'pack' ? auFile : newImgs[ii++].blob;
+      const { error } = await sbc.storage.from(u.bucket).uploadToSignedUrl(u.path, u.token, body, { contentType: u.kind === 'pack' ? 'application/zip' : 'image/webp' });
+      if (error) throw new Error('upload');
+      if (u.kind === 'pack') packPath = u.path; else newImgs[ii - 1].path = u.path;
+    }
+    const images = auImages.map(x => x.url || x.path).filter(Boolean);
+    const payload = { action: 'author_save', id: auEdit ? auEdit.id : undefined, kind: auKind, title: $('auTitle').value.trim(),
+      description: $('auDesc').value.trim(), mc_version: $('auMc').value.trim(), images };
+    if (auConfigData) payload.data = auConfigData;
+    if (packPath) payload.pack_path = packPath;
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody(payload));
+    const d = await r.json(); if (!r.ok) throw new Error(d.error);
+    toast(t('auSaved')); $('auForm').classList.add('hidden'); auEdit = null;
+    loadAuthor(); lastConfigs = null; loadConfigs();
+  } catch (e) {
+    const map = { bad_config: 'auBadConfig', bad_pack: 'auBadPack', pack_too_big: 'auPackBig', bad_image: 'auBadImage', not_author: 'auNotAuthor', limit: 'auLimit', too_many_requests: 'tooMany' };
+    fail(map[e.message] || 'auErrSave');
+  } finally { btn.classList.remove('loading'); }
+};
+
 /* ============ REVIEWS ============ */
 
 /* ============ КОНФИГИ АВТОРОВ ============ */
 let lastConfigs = null;
 async function loadConfigs() {
   if (lastConfigs === null) {
-    try {
-      const res = await fetch(`${SB_URL}/rest/v1/rpc/get_public_configs`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' });
-      const data = res.ok ? await res.json() : {};
-      lastConfigs = Array.isArray(data.configs) ? data.configs : [];
-    } catch (_) { lastConfigs = []; }
+    const rpc = async (fn) => {
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' });
+        return res.ok ? await res.json() : null;
+      } catch { return null; }
+    };
+    const [legacy, items] = await Promise.all([rpc('get_public_configs'), rpc('get_author_catalog')]);
+    lastConfigs = [
+      ...(Array.isArray(items) ? items : []),
+      ...((legacy && Array.isArray(legacy.configs)) ? legacy.configs.map(c => ({ ...c, kind: 'code', author: c.owner, title: c.name })) : []),
+    ];
   }
   renderConfigs(lastConfigs);
 }
+const safeMedia = (u) => typeof u === 'string' && u.startsWith(`${SB_URL}/storage/v1/object/public/author-`) ? u : '';
 function renderConfigs(list) {
   const grid = $('cfgGrid');
   if (!grid) return;
@@ -2171,12 +2527,32 @@ function renderConfigs(list) {
   if (!list.length) { grid.innerHTML = `<p class="text-sm px-2" style="color:var(--muted2)">${t('cfgEmpty')}</p>`; return; }
   list.forEach(c => {
     const card = document.createElement('div');
-    card.className = 'glass p-6 flex flex-col gap-3';
+    card.className = 'glass item-card';
+    const imgs = (c.images || []).map(safeMedia).filter(Boolean);
+    if (c.kind !== 'code') {
+      const cover = document.createElement('div');
+      cover.className = 'item-cover';
+      if (imgs.length) {
+        const im = document.createElement('img'); im.src = imgs[0]; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
+        cover.append(im);
+        if (imgs.length > 1) {
+          const dots = document.createElement('div'); dots.className = 'dots';
+          imgs.forEach((u, i) => { const d = document.createElement('i'); if (!i) d.className = 'on'; d.onclick = () => { im.src = u; dots.querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', j === i)); }; dots.append(d); });
+          cover.append(dots);
+        }
+      }
+      const kind = document.createElement('span'); kind.className = 'kind kind-pill';
+      kind.textContent = c.kind === 'resourcepack' ? `🧱 ${t('auKindPack')}` : `⚙️ ${t('auKindConfig')}`;
+      cover.append(kind);
+      card.append(cover);
+    }
+    const body = document.createElement('div');
+    body.className = 'p-6 flex flex-col gap-3 flex-1';
     const head = document.createElement('div');
     head.className = 'flex items-center justify-between gap-3';
     const name = document.createElement('div');
     name.className = 'text-lg font-bold truncate';
-    name.textContent = c.name;
+    name.textContent = c.title || c.name;
     const dl = document.createElement('div');
     dl.className = 'text-xs whitespace-nowrap';
     dl.style.color = 'var(--muted2)';
@@ -2185,19 +2561,35 @@ function renderConfigs(list) {
     const meta = document.createElement('div');
     meta.className = 'text-xs';
     meta.style.color = 'var(--muted)';
-    meta.textContent = `${t('cfgBy')} ${c.owner}` + (c.promo ? ` · ${c.promo}` : '');
+    meta.textContent = `${t('cfgBy')} ${c.author ? '@' + String(c.author).replace(/^@/, '') : ''}` + (c.promo ? ` · ${c.promo}` : '') + (c.mc_version ? ` · MC ${c.mc_version}` : '');
     const desc = document.createElement('p');
     desc.className = 'text-sm leading-relaxed';
     desc.textContent = c.description || '';
-    const btn = document.createElement('button');
-    btn.className = 'btn-ghost px-4 py-2.5 mt-auto text-sm font-semibold';
-    btn.textContent = `${t('cfgCopy')} · ${c.code}`;
-    btn.onclick = async () => {
-      try { await navigator.clipboard.writeText(c.code); } catch (_) {}
-      btn.textContent = t('cfgCopied');
-      setTimeout(() => { btn.textContent = `${t('cfgCopy')} · ${c.code}`; }, 1500);
-    };
-    card.append(head, meta, desc, btn);
+    body.append(head, meta, desc);
+    if (c.kind === 'code') {
+      const btn = document.createElement('button');
+      btn.className = 'btn-ghost px-4 py-2.5 mt-auto text-sm font-semibold';
+      btn.textContent = `${t('cfgCopy')} · ${c.code}`;
+      btn.onclick = async () => {
+        try { await navigator.clipboard.writeText(c.code); } catch (_) {}
+        btn.textContent = t('cfgCopied');
+        setTimeout(() => { btn.textContent = `${t('cfgCopy')} · ${c.code}`; }, 1500);
+      };
+      body.append(btn);
+    } else {
+      const auto = document.createElement('div');
+      auto.className = 'text-xs mt-auto flex items-center gap-1.5 accent font-semibold';
+      auto.textContent = `⚡ ${t('cfgAuto')}`;
+      body.append(auto);
+      if (c.kind === 'resourcepack' && safeMedia(c.file_url)) {
+        const a = document.createElement('a');
+        a.className = 'btn-ghost px-4 py-2.5 text-sm font-semibold text-center';
+        a.href = c.file_url; a.rel = 'noopener'; a.target = '_blank';
+        a.textContent = `⬇ ${t('cfgDownloadZip')}${c.file_size ? ` · ${(c.file_size / 1048576).toFixed(1)} MB` : ''}`;
+        body.append(a);
+      }
+    }
+    card.append(body);
     grid.append(card);
   });
 }

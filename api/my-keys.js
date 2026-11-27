@@ -1,7 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 import { resolveBuyer, accountKeysQuery } from '../lib/account.js';
 import { finalizePending } from '../lib/payments.js';
-import { dbFail } from '../lib/security.js';
+import { dbFail, limited } from '../lib/security.js';
+import { walletInfo, buyWithCoins, mergeWallets } from '../lib/wallet.js';
+import { authorAction } from '../lib/authors.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -10,6 +12,25 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   const buyer = await resolveBuyer(req.body);
   if (!buyer) return res.status(401).json({ error: 'need_login' });
+
+  // Додаткові дії покупця живуть тут, бо в папці api максимум 12 файлів:
+  // wallet / wallet_buy — монети ZC; author_* — студія автора (конфіги, ресурс-паки)
+  const action = String(req.body?.action || '');
+  if (action) {
+    try {
+      if (action === 'wallet') return res.json(await walletInfo(buyer));
+      if (action === 'wallet_buy') {
+        if (await limited(req, res, 'wallet-buy', 10, 600)) return;
+        const r = await buyWithCoins(buyer, req.body.tariffId, req.body.promo);
+        return r.error ? res.status(400).json(r) : res.json(r);
+      }
+      if (action.startsWith('author_')) {
+        if (action !== 'author_me' && await limited(req, res, 'author', 60, 3600)) return;
+        return await authorAction(action, req.body, buyer, res);
+      }
+      return res.status(400).json({ error: 'bad_action' });
+    } catch (e) { return dbFail(res, `my-keys:${action}`, e); }
+  }
 
   // оплатив, але закрив сайт до підтвердження — видаємо ключ зараз
   await finalizePending(buyer);
@@ -32,7 +53,7 @@ export default async function handler(req, res) {
 
   // запам'ятовуємо актуальний username власника (міг змінитися в Telegram)
   if (user.username) {
-    await sb.from('licenses').update({ tg_username: user.username }).eq('tg_id', user.id).in('source', ['payment', 'giveaway']);
+    await sb.from('licenses').update({ tg_username: user.username }).eq('tg_id', user.id).in('source', ['payment', 'giveaway', 'coins']);
   }
 
   q = sb
@@ -40,7 +61,7 @@ export default async function handler(req, res) {
     .select('key_string, tariff_days, activated_at, expires_at, created_at, channel')
     .eq('tg_id', user.id)
     .eq('status', 'active')
-    .in('source', ['payment', 'giveaway'])
+    .in('source', ['payment', 'giveaway', 'coins'])
     .order('created_at', { ascending: false });
   }
   let { data, error } = await q;
