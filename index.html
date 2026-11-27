@@ -17,18 +17,20 @@
       --text: #F5F5F7; --muted: rgba(235,235,245,.62); --muted2: rgba(235,235,245,.38);
       --hair: rgba(255,255,255,.09);
       --blur: blur(26px) saturate(190%);
+      --bg: #0a0812; --wall-top: #241a3d; --blob2: rgba(232,121,249,.30); --blob3: rgba(56,189,248,.22);
+      --sheet-a: rgba(40,32,62,.82); --sheet-b: rgba(20,16,32,.88);
     }
-    html { background: #0a0812; scroll-behavior: smooth; }
+    html { background: var(--bg); scroll-behavior: smooth; transition: background .6s; }
     body { background: transparent; color: var(--text); overflow-x: hidden; letter-spacing: -.011em;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 
     /* шпалери під склом */
-    .wallpaper { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(120% 80% at 50% -10%, #241a3d 0%, #0a0812 55%); }
+    .wallpaper { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(120% 80% at 50% -10%, var(--wall-top) 0%, var(--bg) 55%); transition: background .6s; }
     .wallpaper i { position: absolute; border-radius: 50%; filter: blur(100px); animation: drift 24s ease-in-out infinite; transition: background .8s; }
     .wallpaper i:nth-child(1) { width: 55vmax; height: 55vmax; left: -18vmax; top: -24vmax; background: rgba(var(--accent-rgb), .55); }
-    .wallpaper i:nth-child(2) { width: 44vmax; height: 44vmax; right: -16vmax; top: 22vh; background: rgba(232,121,249,.30); animation-delay: -8s; }
-    .wallpaper i:nth-child(3) { width: 40vmax; height: 40vmax; left: 18vw; bottom: -24vmax; background: rgba(56,189,248,.22); animation-delay: -15s; }
+    .wallpaper i:nth-child(2) { width: 44vmax; height: 44vmax; right: -16vmax; top: 22vh; background: var(--blob2); animation-delay: -8s; }
+    .wallpaper i:nth-child(3) { width: 40vmax; height: 40vmax; left: 18vw; bottom: -24vmax; background: var(--blob3); animation-delay: -15s; }
     .wallpaper::after { content: ''; position: absolute; inset: 0; opacity: .05; mix-blend-mode: overlay;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
     @keyframes drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(4vw,-3vh) scale(1.1); } }
@@ -72,6 +74,8 @@
     .seg.nav-lang { display: inline-flex; }
     .seg.pop-lang { display: none; }
     #themePop.hidden { display: none !important; }
+    @media (max-width: 640px) { #themePop { position: fixed !important; left: 12px; right: 12px !important; top: 82px !important; min-width: 0 !important; } }
+    #themePop { background-color: var(--bg); background-image: linear-gradient(160deg, rgba(var(--accent-rgb), .16), rgba(255,255,255,.03)); }
     @media (max-width: 860px) { .seg.nav-lang { display: none; } .seg.pop-lang { display: inline-flex; } .adm-label { display: none; } }
     .nav-cab svg { display: none; }
     @media (max-width: 520px) { .nav-cab svg { display: block; } .nav-label { display: none; } .nav-cab { padding: 0; width: 40px; justify-content: center; } #navLogin { padding-left: 12px; padding-right: 12px; } .island .logo { font-size: 17px; } .island > div { gap: 8px; padding-left: 12px; padding-right: 10px; } .island > div > div:last-child { gap: 6px; } }
@@ -149,7 +153,7 @@
     .sheet-back.open { opacity: 1; pointer-events: auto; }
     .sheet { position: fixed; z-index: 71; left: 50%; bottom: 0; width: min(560px, 100%); transform: translate(-50%, 105%);
       transition: transform .5s cubic-bezier(.2,.9,.25,1), opacity .3s, visibility 0s linear .5s; visibility: hidden; pointer-events: none; border-radius: 30px 30px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom));
-      background: linear-gradient(160deg, rgba(40,32,62,.82), rgba(20,16,32,.88)); max-height: 92vh; overflow-y: auto; }
+      background: linear-gradient(160deg, var(--sheet-a), var(--sheet-b)); max-height: 92vh; overflow-y: auto; }
     @media (min-width: 640px) { .sheet { bottom: 50%; border-radius: 30px; transform: translate(-50%, 60%) scale(.96); opacity: 0; } }
     .sheet.open { transform: translate(-50%, 0); visibility: visible; pointer-events: auto; transition: transform .5s cubic-bezier(.2,.9,.25,1), opacity .3s, visibility 0s; }
     @media (min-width: 640px) { .sheet.open { transform: translate(-50%, 50%) scale(1); opacity: 1; } }
@@ -211,6 +215,87 @@
     .btn-accent.loading::after { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
     body.sheet-lock { overflow: hidden; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+    /* ===================== ТЕМИ ===================== */
+    .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .theme-card { position: relative; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 14px; text-align: left;
+      background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); transition: box-shadow .25s, background .25s, transform .2s; }
+    .theme-card:hover { background: rgba(255,255,255,.09); }
+    .theme-card:active { transform: scale(.97); }
+    .theme-card.active { box-shadow: inset 0 0 0 1.5px var(--accent), 0 6px 20px rgba(var(--accent-rgb), .25); }
+    .theme-card .sw { width: 26px; height: 26px; border-radius: 9px; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.12); }
+    .theme-card span { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .pop-label { font-size: 11px; font-weight: 700; color: var(--muted2); text-transform: uppercase; letter-spacing: .05em; margin: 2px 2px 8px; }
+
+    /* ===================== РЕЙТИНГ ===================== */
+    .rate-tile { position: relative; overflow: hidden; border-radius: 20px; padding: 18px; background: rgba(255,255,255,.05); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.06); }
+    .rate-tile .bgicon { position: absolute; right: -10px; bottom: -18px; font-size: 92px; line-height: 1; opacity: .07; pointer-events: none; }
+    .elo { font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .tier { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 800; letter-spacing: .03em;
+      color: var(--tc); background: color-mix(in srgb, var(--tc) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 35%, transparent); }
+    .tier i { width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: var(--tc); box-shadow: 0 0 10px var(--tc); }
+    .meter { height: 7px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .meter b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+    .mini-stats div { border-radius: 12px; padding: 8px; text-align: center; background: rgba(0,0,0,.18); }
+    .mini-stats b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .mini-stats span { font-size: 10.5px; color: var(--muted2); font-weight: 600; }
+    .key-chip { padding: 6px 11px; border-radius: 10px; font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); background: rgba(255,255,255,.06); transition: all .2s; }
+    .key-chip.active { color: #fff; background: rgba(var(--accent-rgb), .28); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .6); }
+
+    /* ===================== АРЕНА (лідери) ===================== */
+    .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px; align-items: end; }
+    .pod { text-align: center; padding: 18px 10px 16px; border-radius: 22px; }
+    .pod .av { width: 58px; height: 58px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 20px; overflow: hidden;
+      background: linear-gradient(145deg, rgba(var(--accent-rgb), .45), rgba(var(--accent-rgb), .12)); box-shadow: 0 0 0 3px var(--mc), 0 10px 30px rgba(0,0,0,.35); }
+    .pod .av img { width: 100%; height: 100%; object-fit: cover; }
+    .pod.p1 { padding-top: 26px; } .pod.p1 .av { width: 74px; height: 74px; font-size: 26px; }
+    .pod .medal { font-size: 22px; margin-top: -6px; }
+    .lb-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; transition: background .2s; }
+    .lb-row:hover { background: rgba(255,255,255,.05); }
+    .lb-row .pos { width: 26px; text-align: center; font-weight: 800; color: var(--muted2); font-variant-numeric: tabular-nums; }
+    .lb-row .av { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-weight: 700; font-size: 13px; overflow: hidden; background: rgba(var(--accent-rgb), .22); }
+    .lb-row .av img { width: 100%; height: 100%; object-fit: cover; }
+    .skel { border-radius: 14px; background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.09), rgba(255,255,255,.04)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* ===================== КЛЮЧІ: кільце часу ===================== */
+    .ring { --p: 0; width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+      background: conic-gradient(var(--accent) calc(var(--p) * 1%), rgba(255,255,255,.08) 0); }
+    .ring > span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-size: 11px; font-weight: 800; line-height: 1.05; text-align: center; font-variant-numeric: tabular-nums; }
+    .ring.warn { background: conic-gradient(#FF9F0A calc(var(--p) * 1%), rgba(255,255,255,.08) 0); }
+    .countdown { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text); }
+
+    /* ===================== КОМАНДНА ПАЛІТРА ===================== */
+    .cmdk-back { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: none; }
+    .cmdk-back.open { display: block; animation: viewIn .25s ease; }
+    .cmdk { position: fixed; z-index: 81; left: 50%; top: 12vh; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); border-radius: 24px; overflow: hidden; display: none; }
+    .cmdk.open { display: block; animation: drop .35s cubic-bezier(.2,.9,.3,1.2); }
+    .cmdk input { width: 100%; background: transparent; padding: 18px 20px; font-size: 16px; color: #fff; outline: none; border-bottom: 1px solid var(--hair); }
+    .cmdk input::placeholder { color: var(--muted2); }
+    .cmdk ul { max-height: 52vh; overflow-y: auto; padding: 8px; }
+    .cmdk li { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 13px; cursor: pointer; font-size: 14px; font-weight: 500; }
+    .cmdk li .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: rgba(255,255,255,.07); font-size: 15px; flex-shrink: 0; }
+    .cmdk li .grp { margin-left: auto; font-size: 11px; color: var(--muted2); font-weight: 600; }
+    .cmdk li.sel { background: rgba(var(--accent-rgb), .22); }
+    .kbd { display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 700; color: var(--muted); background: rgba(255,255,255,.08); box-shadow: inset 0 -1px 0 rgba(255,255,255,.08); }
+    @media (max-width: 640px) { #cmdkBtn { display: none; } }
+
+    /* ===================== РОЗІГРАШІ (адмінка) ===================== */
+    .gw-prize { display: flex; align-items: center; gap: 8px; }
+    .gw-prize select { appearance: none; -webkit-appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+    .gw-prize select option { background: #15121f; color: #fff; }
+    .gw-card { border-radius: 18px; padding: 16px; background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+    .gw-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .bot-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .bot-pill i { width: 7px; height: 7px; border-radius: 99px; background: currentColor; }
+    .tg-bubble { border-radius: 18px 18px 18px 6px; padding: 12px 14px; background: #1f2a38; color: #f2f4f7; font: 14.5px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; white-space: pre-wrap; word-break: break-word; }
+    .tg-bubble a { color: #6ab3f3; }
+    .tg-bubble code { font-family: ui-monospace, Menlo, monospace; color: #9fd3ff; }
+    .tg-btn { margin-top: 4px; border-radius: 10px; padding: 10px; text-align: center; font-weight: 600; font-size: 14px; color: #fff; background: rgba(31,42,56,.92); }
+    .chk { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+    .chk input { width: 18px; height: 18px; accent-color: var(--accent); }
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -220,11 +305,12 @@
   <nav class="island glass">
     <div class="px-4 sm:px-5 h-[60px] flex items-center justify-between gap-3">
       <a href="#/" class="logo text-[19px] font-extrabold tracking-tight">Zontas<b>Visuals</b></a>
-      <div class="hidden xl:flex items-center gap-7">
+      <div class="hidden min-[1380px]:flex items-center gap-6">
         <a href="#/features" class="navlink" data-i18n="navFeatures"></a>
         <a href="#/keys" class="navlink" data-i18n="navKeys"></a>
         <a href="#/pricing" class="navlink" data-i18n="navPricing"></a>
         <a href="#/community" class="navlink" data-i18n="navCommunity"></a>
+        <a href="#/arena" class="navlink" data-i18n="navArena"></a>
         <a href="#/configs" class="navlink" data-i18n="navConfigs"></a>
       </div>
       <div class="flex items-center gap-2">
@@ -234,18 +320,16 @@
           <button class="lang-btn" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="pl">PL</button>
         </div>
+        <button id="cmdkBtn" class="btn-ghost w-10 h-10 grid place-items-center" style="border-radius:13px" aria-label="Search" title="Ctrl + K">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
         <div id="themeWrap" style="position:relative">
           <button id="themeBtn" class="btn-ghost w-10 h-10 grid place-items-center" style="border-radius:13px" aria-label="Theme">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></svg>
           </button>
-          <div id="themePop" class="glass hidden p-3" style="position:absolute;right:0;top:50px;z-index:60;border-radius:18px;min-width:190px">
-            <div class="flex items-center gap-2" id="colorSwitcher">
-              <div class="dot active" data-color="#A78BFA" data-rgb="167, 139, 250" data-c2="#E879F9" style="background:#A78BFA" title="Violet"></div>
-              <div class="dot" data-color="#A78BFA" data-rgb="167, 139, 250" data-c2="#34D399" style="background:linear-gradient(135deg,#A78BFA,#34D399)" title="Aurora"></div>
-              <div class="dot" data-color="#34D399" data-rgb="52, 211, 153" data-c2="#A3E635" style="background:#34D399" title="Green"></div>
-              <div class="dot" data-color="#FACC15" data-rgb="250, 204, 21" data-c2="#FB923C" style="background:#FACC15" title="Yellow"></div>
-              <div class="dot" data-color="#64D2FF" data-rgb="100, 210, 255" data-c2="#5E5CE6" style="background:#64D2FF" title="Ocean"></div>
-            </div>
+          <div id="themePop" class="glass hidden p-3" style="position:absolute;right:0;top:50px;z-index:60;border-radius:18px;min-width:300px">
+            <div class="pop-label" data-i18n="themeLabel"></div>
+            <div class="theme-grid" id="themeGrid"></div>
             <div class="seg mt-3 pop-lang" id="langSwitcherM">
               <button class="lang-btn" data-lang="uk">UK</button>
               <button class="lang-btn" data-lang="ru">RU</button>
@@ -375,6 +459,22 @@
       </div>
     </section>
 
+    <!-- ARENA: рейтинг шахи / карти -->
+    <section id="arena" class="max-w-6xl mx-auto px-4 pt-32">
+      <div class="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <div class="eyebrow" data-i18n="arenaEyebrow"></div>
+          <h2 class="h-sec mt-2" data-i18n="arenaTitle"></h2>
+          <p class="sub mt-4 max-w-2xl" data-i18n="arenaSub"></p>
+        </div>
+        <div class="seg" id="arenaTabs">
+          <button data-game="chess" class="active">♞ <span data-i18n="gameChess"></span></button>
+          <button data-game="cards">🂡 <span data-i18n="gameCards"></span></button>
+        </div>
+      </div>
+      <div id="arenaBody" class="mt-10"></div>
+    </section>
+
     <!-- CONFIGS -->
     <section id="configs" class="max-w-6xl mx-auto px-4 pt-32">
       <div class="eyebrow" data-i18n="cfgEyebrow"></div>
@@ -420,7 +520,19 @@
       </div>
     </div>
 
-    <div class="glass p-6 sm:p-7 mt-8">
+    <div id="ratingSection" class="glass p-6 sm:p-7 mt-4 hidden">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h3 class="text-lg font-bold" data-i18n="rateTitle"></h3>
+          <p class="text-xs mt-1" style="color:var(--muted)" data-i18n="rateHint"></p>
+        </div>
+        <a href="#/arena" class="btn-ghost px-4 py-2 text-xs" data-i18n="rateToArena"></a>
+      </div>
+      <div id="rateKeys" class="flex flex-wrap gap-2 mt-4"></div>
+      <div id="rateTiles" class="grid sm:grid-cols-2 gap-3 mt-4"></div>
+    </div>
+
+    <div class="glass p-6 sm:p-7 mt-4">
       <div class="flex items-center gap-4">
         <div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div>
         <div><h3 class="text-lg font-bold" data-i18n="launcherTitle"></h3><p class="text-xs mt-0.5" style="color:var(--muted)" data-i18n="launcherSub"></p></div>
@@ -532,6 +644,67 @@
           <table class="tbl"><thead><tr><th data-i18n="thKey"></th><th data-i18n="thUser"></th><th data-i18n="thPlan"></th><th data-i18n="thStatus"></th><th data-i18n="thCreated"></th></tr></thead><tbody id="licRows"></tbody></table>
         </div>
       </div>
+      <!-- розіграші -->
+      <div id="gwBlock" class="glass p-6 mt-4 hidden">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <h3 class="font-bold text-lg">🎁 <span data-i18n="gwTitle"></span></h3>
+            <p class="text-sm mt-1" style="color:var(--muted)" data-i18n="gwSub"></p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="botPill" class="bot-pill" style="color:var(--muted)"><i></i><span id="botPillText">…</span></span>
+            <button id="botSetupBtn" class="btn-ghost px-3.5 py-2 text-xs" data-i18n="botSetup"></button>
+          </div>
+        </div>
+        <p id="botHint" class="text-xs mt-3 hidden leading-relaxed" style="color:#FFD60A"></p>
+
+        <div class="grid lg:grid-cols-2 gap-5 mt-6">
+          <div class="space-y-4">
+            <div>
+              <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="gwName"></div>
+              <input id="gwName" class="field" maxlength="80" data-i18n-ph="gwNamePh" />
+            </div>
+            <div>
+              <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="gwDesc"></div>
+              <textarea id="gwDesc" rows="3" maxlength="600" class="field resize-none" data-i18n-ph="gwDescPh"></textarea>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs" style="color:var(--muted)" data-i18n="gwPrizes"></span>
+                <button id="gwAddPrize" class="text-xs font-semibold accent" data-i18n="gwAddPrize"></button>
+              </div>
+              <div id="gwPrizes" class="space-y-2"></div>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="gwChannels"></div>
+              <textarea id="gwChannels" rows="4" class="field resize-none font-mono text-[13px]" placeholder="https://t.me/zontasvisuals&#10;@zontas_news"></textarea>
+              <p class="text-[11.5px] mt-2 leading-relaxed" style="color:var(--muted2)" id="gwChannelsHint"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="gwEnds"></div>
+                <input id="gwEnds" type="datetime-local" class="field" style="color-scheme:dark" />
+              </div>
+              <div>
+                <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="gwLang"></div>
+                <div class="seg" id="gwLangSeg">
+                  <button data-l="uk" class="active">UK</button><button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="pl">PL</button>
+                </div>
+              </div>
+            </div>
+            <button id="gwCreateBtn" class="btn-accent w-full py-3.5" data-i18n="gwCreate"></button>
+            <p id="gwMsg" class="text-xs min-h-4 whitespace-pre-line leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mt-8">
+          <h4 class="font-bold" data-i18n="gwListTitle"></h4>
+          <button id="gwReload" class="btn-ghost px-3 py-1.5 text-xs" data-i18n="admRefresh"></button>
+        </div>
+        <div id="gwList" class="space-y-3 mt-4"></div>
+      </div>
     </div>
   </main>
 
@@ -626,8 +799,48 @@
     </div>
   </div>
 
+  <!-- ===================================================== GIVEAWAY SHEET -->
+  <div id="gwSheet" class="sheet glass">
+    <div class="grabber sm:hidden"></div>
+    <div class="p-6 sm:p-7">
+      <div class="flex items-center justify-between gap-3">
+        <h3 id="gwsTitle" class="text-xl font-extrabold tracking-tight truncate"></h3>
+        <button id="gwsClose" class="btn-ghost w-9 h-9 grid place-items-center shrink-0" style="border-radius:99px">✕</button>
+      </div>
+      <!-- пост -->
+      <div id="gwsPost">
+        <div class="text-xs mt-5 mb-2" style="color:var(--muted)" data-i18n="gwPreview"></div>
+        <div id="gwsBubble" class="tg-bubble"></div>
+        <div id="gwsBtn" class="tg-btn"></div>
+        <div class="grid grid-cols-2 gap-2 mt-4">
+          <button id="gwsCopyText" class="btn-ghost py-3 text-sm" data-i18n="gwCopyText"></button>
+          <button id="gwsCopyLink" class="btn-ghost py-3 text-sm" data-i18n="gwCopyLink"></button>
+        </div>
+        <div class="text-xs mt-5 mb-2" style="color:var(--muted)" data-i18n="gwPostTo"></div>
+        <div class="flex gap-2">
+          <input id="gwsTarget" class="field" placeholder="@channel / https://t.me/channel" autocomplete="off" />
+          <button id="gwsPostBtn" class="btn-accent px-5 text-sm shrink-0" data-i18n="gwPublish"></button>
+        </div>
+        <button id="gwsSendMe" class="btn-ghost w-full py-3 text-sm mt-2 hidden" data-i18n="gwSendMe"></button>
+        <p id="gwsMsg" class="text-xs mt-3 min-h-4"></p>
+      </div>
+      <!-- підсумки -->
+      <div id="gwsDraw" class="hidden">
+        <p class="sub mt-4 text-sm" id="gwsDrawInfo"></p>
+        <label class="chk mt-5"><input type="checkbox" id="gwsAnnounce" checked /><span data-i18n="gwAnnounce"></span></label>
+        <button id="gwsDrawBtn" class="btn-accent w-full py-3.5 mt-5" data-i18n="gwDrawNow"></button>
+        <div id="gwsResult" class="mt-5 space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="glass hidden toast"></div>
 
+<div id="cmdkBack" class="cmdk-back"></div>
+<div id="cmdk" class="cmdk glass" role="dialog" aria-modal="true">
+  <input id="cmdkInput" type="text" autocomplete="off" spellcheck="false" />
+  <ul id="cmdkList"></ul>
+</div>
 <script>
 /* відповідь сервера не JSON (наприклад, сторінка 404 від Vercel) — показуємо зрозумілу помилку */
 (() => {
@@ -851,7 +1064,7 @@ const I18N = {
 const EXTRA = {
   uk: {
     navFeatures: 'Функції', navKeys: 'Ключі', navPricing: 'Тарифи', navCommunity: 'Спільнота', navCabinet: 'Кабінет', navDownload: 'Завантажити', navAdmin: 'Адмінка',
-    heroPill: 'Візуальний мод для Minecraft 1.21', heroA: 'Твій Minecraft.', heroB: 'Чиста картинка.',
+    heroPill: 'Візуальний мод для Minecraft 1.21.11', heroA: 'Твій Minecraft.', heroB: 'Чиста картинка.',
     heroText: 'Понад 80 візуальних модулів, скляний HUD і косметика, яку бачать інші гравці. Лаунчер ставить усе в один клік і сам оновлює мод.',
     heroCta1: 'Завантажити лаунчер', heroCta2: 'Тарифи',
     tabVisuals: 'Visuals', tabHud: 'HUD', tabCosmetics: 'Cosmetics', tabUtils: 'Utilities',
@@ -899,7 +1112,7 @@ const EXTRA = {
   },
   ru: {
     navFeatures: 'Функции', navKeys: 'Ключи', navPricing: 'Тарифы', navCommunity: 'Сообщество', navCabinet: 'Кабинет', navDownload: 'Скачать', navAdmin: 'Админка',
-    heroPill: 'Визуальный мод для Minecraft 1.21', heroA: 'Твой Minecraft.', heroB: 'Чистая картинка.',
+    heroPill: 'Визуальный мод для Minecraft 1.21.11', heroA: 'Твой Minecraft.', heroB: 'Чистая картинка.',
     heroText: 'Больше 80 визуальных модулей, стеклянный HUD и косметика, которую видят другие игроки. Лаунчер ставит всё в один клик и сам обновляет мод.',
     heroCta1: 'Скачать лаунчер', heroCta2: 'Тарифы',
     tabVisuals: 'Visuals', tabHud: 'HUD', tabCosmetics: 'Cosmetics', tabUtils: 'Utilities',
@@ -947,7 +1160,7 @@ const EXTRA = {
   },
   en: {
     navFeatures: 'Features', navKeys: 'Keys', navPricing: 'Pricing', navCommunity: 'Community', navCabinet: 'Account', navDownload: 'Download', navAdmin: 'Admin',
-    heroPill: 'Visual mod for Minecraft 1.21', heroA: 'Your Minecraft.', heroB: 'Crystal clear.',
+    heroPill: 'Visual mod for Minecraft 1.21.11', heroA: 'Your Minecraft.', heroB: 'Crystal clear.',
     heroText: '80+ visual modules, a glass HUD and cosmetics other players can see. The launcher installs everything in one click and keeps the mod updated.',
     heroCta1: 'Download launcher', heroCta2: 'Pricing',
     tabVisuals: 'Visuals', tabHud: 'HUD', tabCosmetics: 'Cosmetics', tabUtils: 'Utilities',
@@ -995,7 +1208,7 @@ const EXTRA = {
   },
   pl: {
     navFeatures: 'Funkcje', navKeys: 'Klucze', navPricing: 'Cennik', navCommunity: 'Społeczność', navCabinet: 'Konto', navDownload: 'Pobierz', navAdmin: 'Admin',
-    heroPill: 'Mod wizualny do Minecraft 1.21', heroA: 'Twój Minecraft.', heroB: 'Czysty obraz.',
+    heroPill: 'Mod wizualny do Minecraft 1.21.11', heroA: 'Twój Minecraft.', heroB: 'Czysty obraz.',
     heroText: 'Ponad 80 modułów wizualnych, szklany HUD i kosmetyki widoczne dla innych graczy. Launcher instaluje wszystko jednym kliknięciem i sam aktualizuje moda.',
     heroCta1: 'Pobierz launcher', heroCta2: 'Cennik',
     featEyebrow: 'Wszystko w jednym miejscu', featTitle: 'Wszystko do pięknej gry', featSub: 'Launcher, moduły, HUD i kosmetyki działają razem — bez ręcznej instalacji.',
@@ -1025,6 +1238,111 @@ const EXTRA = {
   },
 };
 Object.keys(EXTRA).forEach(l => Object.assign(I18N[l], EXTRA[l]));
+
+/* ============ I18N: арена, рейтинг, теми, палітра ============ */
+const EXTRA2 = {
+  uk: {
+    navArena: 'Арена', themeLabel: 'Тема', thViolet: 'Фіолетова', thGreen: 'Зелена', thWasp: 'Жовто-чорна', thAurora: 'Аврора', thOcean: 'Океан',
+    arenaEyebrow: 'Арена', arenaTitle: 'Найкращі гравці Zontas', arenaSub: 'Шахи й карти прямо в лаунчері. Рейтинг привʼязаний до твого ключа: перемагай і піднімайся в таблиці.',
+    gameChess: 'Шахи', gameCards: 'Карти', arenaEmpty: 'Поки ніхто не зіграв жодного рейтингового матчу. Стань першим!', arenaErr: 'Не вдалося завантажити таблицю лідерів',
+    lbGames: '{n} ігор', lbWinrate: '{n}% перемог',
+    rateTitle: 'Мій рейтинг', rateHint: 'Рейтинг живе на ключі: він переходить разом із ним.', rateToArena: 'Таблиця лідерів',
+    rateGames: 'ігор', rateWins: 'перемог', ratePeak: 'пік', rateNext: 'До {tier}: {n}', rateMax: 'Максимальний ранг 🔥', rateNoGames: 'Ще без рейтингових матчів',
+    daysLeft: 'дн.', keyEndsIn: 'Залишилось {time}', keyEndsSoon: 'Скоро закінчиться',
+    cmdkPh: 'Куди перейти? Наприклад: тарифи, тема, ключ…', cmdkNav: 'Розділ', cmdkTheme: 'Тема', cmdkLang: 'Мова', cmdkAct: 'Дія', cmdkEmpty: 'Нічого не знайдено',
+    cmdkHome: 'Головна', cmdkCopyUid: 'Скопіювати мій UID', cmdkDownload: 'Завантажити лаунчер', cmdkActivate: 'Активувати ключ',
+  },
+  ru: {
+    navArena: 'Арена', themeLabel: 'Тема', thViolet: 'Фиолетовая', thGreen: 'Зелёная', thWasp: 'Жёлто-чёрная', thAurora: 'Аврора', thOcean: 'Океан',
+    arenaEyebrow: 'Арена', arenaTitle: 'Лучшие игроки Zontas', arenaSub: 'Шахматы и карты прямо в лаунчере. Рейтинг привязан к твоему ключу: побеждай и поднимайся в таблице.',
+    gameChess: 'Шахматы', gameCards: 'Карты', arenaEmpty: 'Пока никто не сыграл ни одного рейтингового матча. Стань первым!', arenaErr: 'Не удалось загрузить таблицу лидеров',
+    lbGames: '{n} игр', lbWinrate: '{n}% побед',
+    rateTitle: 'Мой рейтинг', rateHint: 'Рейтинг живёт на ключе: он переходит вместе с ним.', rateToArena: 'Таблица лидеров',
+    rateGames: 'игр', rateWins: 'побед', ratePeak: 'пик', rateNext: 'До {tier}: {n}', rateMax: 'Максимальный ранг 🔥', rateNoGames: 'Ещё без рейтинговых матчей',
+    daysLeft: 'дн.', keyEndsIn: 'Осталось {time}', keyEndsSoon: 'Скоро закончится',
+    cmdkPh: 'Куда перейти? Например: тарифы, тема, ключ…', cmdkNav: 'Раздел', cmdkTheme: 'Тема', cmdkLang: 'Язык', cmdkAct: 'Действие', cmdkEmpty: 'Ничего не найдено',
+    cmdkHome: 'Главная', cmdkCopyUid: 'Скопировать мой UID', cmdkDownload: 'Скачать лаунчер', cmdkActivate: 'Активировать ключ',
+  },
+  en: {
+    navArena: 'Arena', themeLabel: 'Theme', thViolet: 'Violet', thGreen: 'Green', thWasp: 'Yellow-black', thAurora: 'Aurora', thOcean: 'Ocean',
+    arenaEyebrow: 'Arena', arenaTitle: 'Top Zontas players', arenaSub: 'Chess and cards right inside the launcher. Your rating is tied to your key: win and climb the table.',
+    gameChess: 'Chess', gameCards: 'Cards', arenaEmpty: 'No ranked matches yet. Be the first!', arenaErr: 'Could not load the leaderboard',
+    lbGames: '{n} games', lbWinrate: '{n}% wins',
+    rateTitle: 'My rating', rateHint: 'Your rating lives on the key and moves with it.', rateToArena: 'Leaderboard',
+    rateGames: 'games', rateWins: 'wins', ratePeak: 'peak', rateNext: 'To {tier}: {n}', rateMax: 'Highest rank 🔥', rateNoGames: 'No ranked matches yet',
+    daysLeft: 'd', keyEndsIn: '{time} left', keyEndsSoon: 'Ending soon',
+    cmdkPh: 'Where to? e.g. pricing, theme, key…', cmdkNav: 'Section', cmdkTheme: 'Theme', cmdkLang: 'Language', cmdkAct: 'Action', cmdkEmpty: 'Nothing found',
+    cmdkHome: 'Home', cmdkCopyUid: 'Copy my UID', cmdkDownload: 'Download launcher', cmdkActivate: 'Activate a key',
+  },
+  pl: {
+    navArena: 'Arena', themeLabel: 'Motyw', thViolet: 'Fioletowy', thGreen: 'Zielony', thWasp: 'Żółto-czarny', thAurora: 'Zorza', thOcean: 'Ocean',
+    arenaEyebrow: 'Arena', arenaTitle: 'Najlepsi gracze Zontas', arenaSub: 'Szachy i karty prosto w launcherze. Ranking jest przypisany do twojego klucza: wygrywaj i wspinaj się w tabeli.',
+    gameChess: 'Szachy', gameCards: 'Karty', arenaEmpty: 'Nikt jeszcze nie zagrał meczu rankingowego. Bądź pierwszy!', arenaErr: 'Nie udało się wczytać tabeli liderów',
+    lbGames: '{n} gier', lbWinrate: '{n}% wygranych',
+    rateTitle: 'Mój ranking', rateHint: 'Ranking jest przypisany do klucza i przechodzi razem z nim.', rateToArena: 'Tabela liderów',
+    rateGames: 'gier', rateWins: 'wygranych', ratePeak: 'szczyt', rateNext: 'Do {tier}: {n}', rateMax: 'Najwyższa ranga 🔥', rateNoGames: 'Brak meczów rankingowych',
+    daysLeft: 'dni', keyEndsIn: 'Zostało {time}', keyEndsSoon: 'Wkrótce wygaśnie',
+    cmdkPh: 'Dokąd? np. cennik, motyw, klucz…', cmdkNav: 'Sekcja', cmdkTheme: 'Motyw', cmdkLang: 'Język', cmdkAct: 'Akcja', cmdkEmpty: 'Nic nie znaleziono',
+    cmdkHome: 'Strona główna', cmdkCopyUid: 'Skopiuj mój UID', cmdkDownload: 'Pobierz launcher', cmdkActivate: 'Aktywuj klucz',
+  },
+};
+Object.keys(EXTRA2).forEach(l => Object.assign(I18N[l], EXTRA2[l]));
+
+/* ============ I18N: розіграші, безпека ============ */
+const EXTRA3 = {
+  uk: {
+    tooMany: 'Забагато спроб. Зачекай 15 хвилин.',
+    gwTitle: 'Розіграші', gwSub: 'Створи розіграш ключів: бот сам перевірить підписки, вибере переможців і надішле їм ключі.',
+    gwName: 'Назва', gwNamePh: 'Напр.: 3 ключі «Назавжди»', gwDesc: 'Опис (необовʼязково)', gwDescPh: 'Пара слів для поста', gwPrizes: 'Призи', gwAddPrize: '+ Додати приз',
+    gwChannels: 'Канали для підписки — по одному посиланню в рядку', gwChannelsHint: 'Додай {bot} адміністратором у кожен канал — так він зможе перевіряти підписку. Для приватного каналу встав посилання t.me/+… і через пробіл id каналу (-100…).',
+    gwEnds: 'Підсумки', gwLang: 'Мова поста', gwCreate: 'Створити розіграш', gwCreated: 'Розіграш створено ✓', gwErrName: 'Вкажи назву (від 3 символів)', gwErrDate: 'Вкажи дату підсумків',
+    gwListTitle: 'Усі розіграші', gwEmpty: 'Розіграшів ще не було.', gwEntries: 'учасн.', gwTimeUp: 'час вийшов',
+    gwStActive: 'Активний', gwStDrawing: 'Підсумки…', gwStFinished: 'Завершено', gwStCancelled: 'Скасовано',
+    gwBtnPost: 'Пост', gwBtnDraw: 'Підвести підсумки', gwBtnCancel: 'Скасувати', gwCancelQ: 'Скасувати розіграш «{title}»? Учасники не отримають призів.',
+    gwPreview: 'Так пост виглядатиме в Telegram', gwCopyText: 'Копіювати текст', gwCopyLink: 'Посилання на участь', gwPostTo: 'Опублікувати від імені бота (бот має бути адміном каналу)',
+    gwPublish: 'Опублікувати', gwSendMe: 'Надіслати пост мені в Telegram (щоб переслати)', gwPosted: 'Опубліковано: {where} ✓',
+    gwDrawInfo: 'Учасників: {n}. Буде вибрано до {w} переможців випадково. Підписку кожного переможця перевіримо ще раз — хто відписався, вибуває. Ключі створяться і прийдуть переможцям у бот.',
+    gwAnnounce: 'Опублікувати підсумки в каналах, де був пост', gwDrawNow: '🎲 Вибрати переможців', gwDrawn: 'Підсумки підведено ✓', gwNoWinners: 'Немає учасників, які виконали умови.',
+    gwDrawNote: '✓ — ключ надіслано в бот; ⚠️ — бот не зміг написати (передай ключ вручну).',
+    botSetup: 'Налаштувати бота', botOk: 'працює', botBad: 'потрібне налаштування', botNoToken: 'немає токена бота', botSetupDone: 'Бота налаштовано ✓', botLastErr: 'Остання помилка вебхука',
+    botHintSetup: 'Натисни «Налаштувати бота»: вебхук отримає секретний ключ, і без цього бот (і розіграші) не відповідатиме.',
+  },
+  ru: {
+    tooMany: 'Слишком много попыток. Подожди 15 минут.',
+    gwTitle: 'Розыгрыши', gwSub: 'Создай розыгрыш ключей: бот сам проверит подписки, выберет победителей и отправит им ключи.',
+    gwName: 'Название', gwNamePh: 'Напр.: 3 ключа «Навсегда»', gwDesc: 'Описание (необязательно)', gwDescPh: 'Пара слов для поста', gwPrizes: 'Призы', gwAddPrize: '+ Добавить приз',
+    gwChannels: 'Каналы для подписки — по одной ссылке в строке', gwChannelsHint: 'Добавь {bot} администратором в каждый канал — так он сможет проверять подписку. Для приватного канала вставь ссылку t.me/+… и через пробел id канала (-100…).',
+    gwEnds: 'Итоги', gwLang: 'Язык поста', gwCreate: 'Создать розыгрыш', gwCreated: 'Розыгрыш создан ✓', gwErrName: 'Укажи название (от 3 символов)', gwErrDate: 'Укажи дату итогов',
+    gwListTitle: 'Все розыгрыши', gwEmpty: 'Розыгрышей ещё не было.', gwEntries: 'участн.', gwTimeUp: 'время вышло',
+    gwStActive: 'Активен', gwStDrawing: 'Итоги…', gwStFinished: 'Завершён', gwStCancelled: 'Отменён',
+    gwBtnPost: 'Пост', gwBtnDraw: 'Подвести итоги', gwBtnCancel: 'Отменить', gwCancelQ: 'Отменить розыгрыш «{title}»? Участники не получат призов.',
+    gwPreview: 'Так пост будет выглядеть в Telegram', gwCopyText: 'Копировать текст', gwCopyLink: 'Ссылка на участие', gwPostTo: 'Опубликовать от имени бота (бот должен быть админом канала)',
+    gwPublish: 'Опубликовать', gwSendMe: 'Отправить пост мне в Telegram (чтобы переслать)', gwPosted: 'Опубликовано: {where} ✓',
+    gwDrawInfo: 'Участников: {n}. Будет выбрано до {w} победителей случайно. Подписку каждого победителя проверим ещё раз — кто отписался, выбывает. Ключи создадутся и придут победителям в бот.',
+    gwAnnounce: 'Опубликовать итоги в каналах, где был пост', gwDrawNow: '🎲 Выбрать победителей', gwDrawn: 'Итоги подведены ✓', gwNoWinners: 'Нет участников, выполнивших условия.',
+    gwDrawNote: '✓ — ключ отправлен в бот; ⚠️ — бот не смог написать (передай ключ вручную).',
+    botSetup: 'Настроить бота', botOk: 'работает', botBad: 'нужна настройка', botNoToken: 'нет токена бота', botSetupDone: 'Бот настроен ✓', botLastErr: 'Последняя ошибка вебхука',
+    botHintSetup: 'Нажми «Настроить бота»: вебхук получит секретный ключ, без этого бот (и розыгрыши) не будет отвечать.',
+  },
+  en: {
+    tooMany: 'Too many attempts. Wait 15 minutes.',
+    gwTitle: 'Giveaways', gwSub: 'Create a key giveaway: the bot checks subscriptions, picks winners and sends them their keys.',
+    gwName: 'Title', gwNamePh: 'e.g. 3 lifetime keys', gwDesc: 'Description (optional)', gwDescPh: 'A few words for the post', gwPrizes: 'Prizes', gwAddPrize: '+ Add prize',
+    gwChannels: 'Channels to subscribe — one link per line', gwChannelsHint: 'Make {bot} an admin in every channel so it can check subscriptions. For a private channel paste the t.me/+… link and the channel id (-100…) after a space.',
+    gwEnds: 'Results at', gwLang: 'Post language', gwCreate: 'Create giveaway', gwCreated: 'Giveaway created ✓', gwErrName: 'Enter a title (3+ characters)', gwErrDate: 'Pick the results date',
+    gwListTitle: 'All giveaways', gwEmpty: 'No giveaways yet.', gwEntries: 'entries', gwTimeUp: 'time is up',
+    gwStActive: 'Active', gwStDrawing: 'Drawing…', gwStFinished: 'Finished', gwStCancelled: 'Cancelled',
+    gwBtnPost: 'Post', gwBtnDraw: 'Draw winners', gwBtnCancel: 'Cancel', gwCancelQ: 'Cancel the “{title}” giveaway? Entrants will get no prizes.',
+    gwPreview: 'How the post will look in Telegram', gwCopyText: 'Copy text', gwCopyLink: 'Entry link', gwPostTo: 'Publish as the bot (the bot must be a channel admin)',
+    gwPublish: 'Publish', gwSendMe: 'Send the post to me in Telegram (to forward)', gwPosted: 'Published: {where} ✓',
+    gwDrawInfo: 'Entries: {n}. Up to {w} winners will be picked at random. Each winner’s subscriptions are re-checked — unsubscribed users drop out. Keys are created and sent to winners in the bot.',
+    gwAnnounce: 'Post results in the channels where the giveaway was posted', gwDrawNow: '🎲 Pick winners', gwDrawn: 'Winners picked ✓', gwNoWinners: 'No eligible entries.',
+    gwDrawNote: '✓ — key sent in the bot; ⚠️ — the bot could not message them (send the key manually).',
+    botSetup: 'Set up bot', botOk: 'working', botBad: 'needs setup', botNoToken: 'no bot token', botSetupDone: 'Bot set up ✓', botLastErr: 'Last webhook error',
+    botHintSetup: 'Press “Set up bot”: the webhook gets a secret key; without it the bot (and giveaways) will not respond.',
+  },
+};
+Object.keys(EXTRA3).forEach(l => Object.assign(I18N[l], EXTRA3[l]));
 const CFG_I18N = {"uk": {"navConfigs": "Конфіги", "cfgEyebrow": "Конфіги", "cfgTitle": "Конфіги від авторів", "cfgSub": "Готові налаштування від блогерів з промокодом Zontas. Скопіюй код і встав у клієнті: Configs → «Скачати за кодом».", "cfgEmpty": "Поки що ніхто не виклав конфіг.", "cfgCopy": "Скопіювати код", "cfgCopied": "Скопійовано!", "cfgBy": "автор"}, "ru": {"navConfigs": "Конфиги", "cfgEyebrow": "Конфиги", "cfgTitle": "Конфиги от авторов", "cfgSub": "Готовые настройки от блогеров с промокодом Zontas. Скопируй код и вставь в клиенте: Configs → «Скачать по коду».", "cfgEmpty": "Пока никто не выложил конфиг.", "cfgCopy": "Скопировать код", "cfgCopied": "Скопировано!", "cfgBy": "автор"}, "en": {"navConfigs": "Configs", "cfgEyebrow": "Configs", "cfgTitle": "Configs from creators", "cfgSub": "Ready-made setups from creators with a Zontas promo code. Copy the code and paste it in the client: Configs → “Download by code”.", "cfgEmpty": "No configs published yet.", "cfgCopy": "Copy code", "cfgCopied": "Copied!", "cfgBy": "by"}, "pl": {"navConfigs": "Konfigi", "cfgEyebrow": "Konfigi", "cfgTitle": "Konfigi od twórców", "cfgSub": "Gotowe ustawienia od twórców z kodem promocyjnym Zontas. Skopiuj kod i wklej w kliencie: Configs → „Pobierz po kodzie”.", "cfgEmpty": "Nikt jeszcze nie opublikował konfigu.", "cfgCopy": "Kopiuj kod", "cfgCopied": "Skopiowano!", "cfgBy": "autor"}};
 Object.keys(CFG_I18N).forEach(l => Object.assign(I18N[l], CFG_I18N[l]));
 
@@ -1089,7 +1407,7 @@ function showMsg(id, key, cls, params = {}) {
 }
 
 /* ============ ROUTER (вкладки) ============ */
-const SECTIONS = { features: 'features', keys: 'keys', pricing: 'pricing', community: 'community', configs: 'configs', faq: 'faq' };
+const SECTIONS = { features: 'features', keys: 'keys', pricing: 'pricing', community: 'community', arena: 'arena', configs: 'configs', faq: 'faq' };
 function route() {
   const h = (location.hash || '#/').replace(/^#\/?/, '');
   const view = h === 'cabinet' ? 'cabinet' : h === 'admin' ? 'admin' : 'home';
@@ -1104,6 +1422,7 @@ function route() {
   }
   if (view === 'cabinet') { loadMyKeys(); $('cabTgNote').classList.toggle('hidden', canBuy()); }
   if (view === 'admin') openAdmin();
+  if (view === 'home') loadArena();
 }
 window.addEventListener('hashchange', route);
 
@@ -1182,6 +1501,7 @@ function closeSheets() {
 $('sheetBack').onclick = closeSheets;
 $('sheetClose').onclick = closeSheets;
 $('lsClose').onclick = closeSheets;
+$('gwsClose').onclick = closeSheets;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
 
 /* ============ LANG / THEME ============ */
@@ -1196,6 +1516,10 @@ function applyLang() {
   renderTariffs();
   renderPrice();
   renderStats();
+  renderThemeGrid();
+  renderArena();
+  renderRatings();
+  if (gwLoaded) { renderGiveaways(); [...$('gwPrizes').querySelectorAll('select')].forEach(sel => [...sel.options].forEach(o => { o.textContent = gwPrizeLabel(o.value); })); }
   loadReviews();
   loadConfigs();
   if (keysVisible) loadMyKeys();
@@ -1207,15 +1531,41 @@ function applyLang() {
 document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => {
   lang = b.dataset.lang; localStorage.setItem('zv_lang', lang); applyLang();
 });
-function setAccent(hex, rgb, c2) {
-  document.documentElement.style.setProperty('--accent', hex);
-  document.documentElement.style.setProperty('--accent-rgb', rgb);
-  if (c2) document.documentElement.style.setProperty('--accent2', c2);
-  document.documentElement.classList.toggle('light-accent', hex === '#FACC15' || hex === '#34D399');
-  document.querySelectorAll('.dot').forEach(d => d.classList.toggle('active', d.dataset.color === hex && (!c2 || d.dataset.c2 === c2)));
-  localStorage.setItem('zv_accent', JSON.stringify({ hex, rgb, c2 }));
+/* ============ ТЕМИ (liquid glass) ============ */
+const THEMES = {
+  violet: { name: 'thViolet', accent: '#A78BFA', rgb: '167, 139, 250', c2: '#E879F9', bg: '#0a0812', top: '#241a3d', b2: 'rgba(232,121,249,.30)', b3: 'rgba(56,189,248,.22)', sa: 'rgba(40,32,62,.82)', sb: 'rgba(20,16,32,.88)' },
+  green:  { name: 'thGreen',  accent: '#34D399', rgb: '52, 211, 153',  c2: '#A3E635', bg: '#06100c', top: '#123327', b2: 'rgba(163,230,53,.22)',  b3: 'rgba(45,212,191,.20)', sa: 'rgba(20,46,36,.84)', sb: 'rgba(8,20,15,.9)', light: true },
+  wasp:   { name: 'thWasp',   accent: '#FACC15', rgb: '250, 204, 21',  c2: '#FDE047', bg: '#09090a', top: '#2a2306', b2: 'rgba(250,204,21,.16)',  b3: 'rgba(255,255,255,.05)', sa: 'rgba(36,32,14,.86)', sb: 'rgba(12,12,12,.92)', light: true },
+  aurora: { name: 'thAurora', accent: '#A78BFA', rgb: '167, 139, 250', c2: '#34D399', bg: '#070b12', top: '#1c2140', b2: 'rgba(52,211,153,.26)',  b3: 'rgba(167,139,250,.22)', sa: 'rgba(26,32,58,.84)', sb: 'rgba(10,14,24,.9)' },
+  ocean:  { name: 'thOcean',  accent: '#64D2FF', rgb: '100, 210, 255', c2: '#5E5CE6', bg: '#050a12', top: '#0f2540', b2: 'rgba(94,92,230,.28)',   b3: 'rgba(100,210,255,.18)', sa: 'rgba(16,34,56,.84)', sb: 'rgba(6,12,22,.9)' },
+};
+let themeId = 'violet';
+function setTheme(id) {
+  const th = THEMES[id] || THEMES.violet; themeId = THEMES[id] ? id : 'violet';
+  const r = document.documentElement.style;
+  r.setProperty('--accent', th.accent); r.setProperty('--accent-rgb', th.rgb); r.setProperty('--accent2', th.c2);
+  r.setProperty('--bg', th.bg); r.setProperty('--wall-top', th.top); r.setProperty('--blob2', th.b2); r.setProperty('--blob3', th.b3);
+  r.setProperty('--sheet-a', th.sa); r.setProperty('--sheet-b', th.sb);
+  document.documentElement.classList.toggle('light-accent', !!th.light);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', th.bg);
+  if (tg) { try { tg.setHeaderColor(th.bg); tg.setBackgroundColor(th.bg); } catch {} }
+  try { localStorage.setItem('zv_theme', themeId); } catch {}
+  renderThemeGrid();
 }
-document.querySelectorAll('.dot').forEach(d => d.onclick = () => setAccent(d.dataset.color, d.dataset.rgb, d.dataset.c2));
+// сумісність зі старою кнопкою кольору
+function setAccent(hex, rgb, c2) {
+  const id = Object.keys(THEMES).find(k => THEMES[k].accent === hex && (!c2 || THEMES[k].c2 === c2)) || Object.keys(THEMES).find(k => THEMES[k].accent === hex);
+  setTheme(id || 'violet');
+}
+function renderThemeGrid() {
+  const g = $('themeGrid'); if (!g) return;
+  g.innerHTML = Object.entries(THEMES).map(([id, th]) => `
+    <button class="theme-card${id === themeId ? ' active' : ''}" data-theme="${id}">
+      <i class="sw" style="background:linear-gradient(135deg,${th.accent} 0 45%,${id === 'wasp' ? '#111' : th.c2} 46%)"></i>
+      <span>${esc(t(th.name))}</span>
+    </button>`).join('');
+  g.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => setTheme(b.dataset.theme));
+}
 $('themeBtn').onclick = (e) => { e.stopPropagation(); $('themePop').classList.toggle('hidden'); };
 document.addEventListener('click', (e) => { if (!e.target.closest('#themeWrap')) $('themePop').classList.add('hidden'); });
 document.addEventListener('pointermove', (e) => {
@@ -1232,6 +1582,7 @@ $('promoBtn').onclick = async () => {
   if (!code) { appliedPromo = null; discount = 0; delete lastMsgs.promoMsg; $('promoMsg').textContent = ''; renderPrice(); return; }
   try {
     const res = await postJson(`${API_BASE}/check-promo`, { code });
+    if (res.status === 429) { appliedPromo = null; discount = 0; showMsg('promoMsg', 'tooMany', 'text-red-400'); renderPrice(); return; }
     const data = await res.json();
     if (data.valid) { appliedPromo = data.code; discount = data.discount_percent; showMsg('promoMsg', 'promo_ok', 'accent', { code: data.code, discount }); }
     else { appliedPromo = null; discount = 0; showMsg('promoMsg', 'promo_invalid', 'text-red-400'); }
@@ -1257,7 +1608,8 @@ function pollInvoice(invoiceId) {
   const timer = setInterval(async () => {
     if (Date.now() - started > 15 * 60 * 1000) return clearInterval(timer);
     try {
-      const res = await fetch(`${API_BASE}/check-invoice?invoice_id=${encodeURIComponent(invoiceId)}`);
+      const res = await postJson(`${API_BASE}/check-invoice`, buyerBody({ invoice_id: String(invoiceId) }));
+      if (!res.ok) return;
       const data = await res.json();
       if (data.status === 'paid' && data.license_key) {
         clearInterval(timer);
@@ -1287,7 +1639,7 @@ $('activateBtn').onclick = async () => {
       if (data.forever) showMsg('activateMsg', 'activate_forever', 'accent');
       else showMsg('activateMsg', 'activate_until', 'accent', { date: dateStr(data.expires_at) });
     } else {
-      const map = { not_found: 'reason_not_found', expired: 'reason_expired', no_key: 'activate_empty' };
+      const map = { not_found: 'reason_not_found', expired: 'reason_expired', no_key: 'activate_empty', too_many_requests: 'tooMany' };
       showMsg('activateMsg', map[data.reason] || 'activate_error', 'text-red-400');
     }
   } catch { showMsg('activateMsg', 'conn_error', 'text-red-400'); }
@@ -1305,7 +1657,30 @@ async function loadMyKeys() {
     renderMyKeys(data.keys || []);
   } catch { keysVisible = false; $('myKeysSection').classList.add('hidden'); }
 }
+function keyRing(k) {
+  if (!k.activated_at) return `<div class="ring" style="--p:100"><span>${k.forever ? '∞' : esc(k.tariff_days) + '<br>' + esc(t('daysLeft'))}</span></div>`;
+  if (k.forever || !k.expires_at) return `<div class="ring" style="--p:100"><span style="font-size:17px">∞</span></div>`;
+  const total = Math.max(1, Number(k.tariff_days) || 1) * 864e5;
+  const left = Math.max(0, new Date(k.expires_at).getTime() - Date.now());
+  const p = Math.round(Math.min(1, left / total) * 100);
+  const d = Math.ceil(left / 864e5);
+  return `<div class="ring${d <= 3 ? ' warn' : ''}" style="--p:${p}"><span>${d}<br>${esc(t('daysLeft'))}</span></div>`;
+}
+function leftStr(ms) {
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return (d ? `${d}${t('daysLeft')} ` : '') + `${pad(h)}:${pad(m)}:${pad(sec)}`;
+}
+function tickCountdowns() {
+  document.querySelectorAll('[data-expires]').forEach(el => {
+    const left = new Date(el.dataset.expires).getTime() - Date.now();
+    el.innerHTML = left > 0 ? tf('keyEndsIn', { time: `<span class="countdown">${leftStr(left)}</span>` }) : esc(t('reason_expired'));
+  });
+}
+setInterval(tickCountdowns, 1000);
+let myKeys = [];
 function renderMyKeys(keys) {
+  myKeys = keys; renderRatings();
   const list = $('myKeysList');
   if (!keys.length) { list.innerHTML = `<p class="text-sm" style="color:var(--muted2)">${t('myKeysEmpty')}</p>`; return; }
   list.innerHTML = keys.map(k => {
@@ -1313,17 +1688,173 @@ function renderMyKeys(keys) {
     if (!k.activated_at) status = t('keyNotActivated');
     else if (k.forever) status = t('keyForever');
     else status = tf('keyUntil', { date: dateStr(k.expires_at) });
+    const live = k.activated_at && !k.forever && k.expires_at ? `<div class="text-xs mt-1" style="color:var(--muted)" data-expires="${esc(k.expires_at)}"></div>` : '';
     return `
       <div class="glass-soft p-4">
         <div class="flex items-center justify-between gap-3">
+          ${keyRing(k)}
           <code class="key flex-1">${esc(k.key)}</code>
           <button data-copy="${esc(k.key)}" class="btn-ghost px-3.5 py-2 text-xs shrink-0">${t('copy')}</button>
         </div>
         <div class="text-xs mt-2" style="color:var(--muted)">${k.channel === 'beta' ? t('tariffbeta') : tariffLabel(k.tariff_days)} · ${status}</div>
+        ${live}
       </div>`;
   }).join('');
   list.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
+  tickCountdowns();
 }
+
+/* ============ РЕЙТИНГ: шахи / карти (привʼязаний до ключа) ============ */
+const TIERS = [
+  { min: 0,    name: 'Bronze',   c: '#D08C5B' },
+  { min: 1000, name: 'Silver',   c: '#C7D2DE' },
+  { min: 1200, name: 'Gold',     c: '#FACC15' },
+  { min: 1400, name: 'Platinum', c: '#5EEAD4' },
+  { min: 1600, name: 'Diamond',  c: '#7DD3FC' },
+  { min: 1800, name: 'Zontas',   c: '#E879F9' },
+];
+const tierOf = (r) => { let i = 0; TIERS.forEach((x, j) => { if (r >= x.min) i = j; }); return i; };
+const tierBadge = (r) => { const x = TIERS[tierOf(r)]; return `<span class="tier" style="--tc:${x.c}"><i></i>${x.name}</span>`; };
+let rateKey = null;
+function renderRatings() {
+  const sec = $('ratingSection'); if (!sec) return;
+  const keys = (myKeys || []).filter(k => k.rating);
+  sec.classList.toggle('hidden', !keys.length);
+  if (!keys.length) return;
+  if (!keys.find(k => k.key === rateKey)) {
+    // за замовчуванням — ключ із найбільшою кількістю ігор
+    rateKey = keys.slice().sort((a, b) => (b.rating.chess.games + b.rating.cards.games) - (a.rating.chess.games + a.rating.cards.games))[0].key;
+  }
+  $('rateKeys').innerHTML = keys.length > 1 ? keys.map(k => `<button class="key-chip${k.key === rateKey ? ' active' : ''}" data-rk="${esc(k.key)}">${esc(k.key.slice(0, 4))}…${esc(k.key.slice(-4))}</button>`).join('') : '';
+  $('rateKeys').querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { rateKey = b.dataset.rk; renderRatings(); });
+  const k = keys.find(x => x.key === rateKey);
+  const tile = (game, icon) => {
+    const g = k.rating[game]; const i = tierOf(g.rating); const next = TIERS[i + 1];
+    const from = TIERS[i].min, pct = next ? Math.max(4, Math.min(100, ((g.rating - from) / (next.min - from)) * 100)) : 100;
+    const wr = g.games ? Math.round((g.wins / g.games) * 100) : 0;
+    return `
+      <div class="rate-tile">
+        <div class="bgicon">${icon}</div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-sm font-semibold" style="color:var(--muted)">${icon} ${esc(t(game === 'chess' ? 'gameChess' : 'gameCards'))}</div>
+          ${tierBadge(g.rating)}
+        </div>
+        <div class="elo grad-text mt-3">${g.rating}</div>
+        <div class="meter mt-4"><b style="width:0%" data-w="${pct}"></b></div>
+        <div class="text-xs mt-2" style="color:var(--muted2)">${g.games ? (next ? esc(tf('rateNext', { tier: next.name, n: next.min - g.rating })) : esc(t('rateMax'))) : esc(t('rateNoGames'))}</div>
+        <div class="mini-stats">
+          <div><b>${g.games}</b><span>${esc(t('rateGames'))}</span></div>
+          <div><b>${wr}%</b><span>${esc(t('rateWins'))}</span></div>
+          <div><b>${g.peak}</b><span>${esc(t('ratePeak'))}</span></div>
+        </div>
+      </div>`;
+  };
+  $('rateTiles').innerHTML = tile('chess', '♞') + tile('cards', '🂡');
+  requestAnimationFrame(() => requestAnimationFrame(() => $('rateTiles').querySelectorAll('[data-w]').forEach(b => { b.style.width = b.dataset.w + '%'; })));
+}
+
+/* ============ АРЕНА: таблиця лідерів ============ */
+let arenaGame = 'chess';
+const arenaData = {};
+const initials = (n) => esc(String(n || '?').replace(/^@/, '').slice(0, 2).toUpperCase());
+const avatarHtml = (r) => safeAvatar(r.avatar) ? `<img src="${esc(r.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : initials(r.name);
+async function loadArena(force) {
+  if (!force && arenaData[arenaGame] !== undefined) return renderArena();
+  const game = arenaGame;
+  renderArena();
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/rpc/zv_leaderboard`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_game: game, p_limit: 20 }) });
+    const data = res.ok ? await res.json() : null;
+    arenaData[game] = Array.isArray(data) ? data : null;
+  } catch { arenaData[game] = null; }
+  if (game === arenaGame) renderArena();
+}
+function renderArena() {
+  const box = $('arenaBody'); if (!box) return;
+  const list = arenaData[arenaGame];
+  if (list === undefined) {
+    box.innerHTML = `<div class="podium">${[0, 1, 2].map(i => `<div class="skel" style="height:${i === 1 ? 190 : 160}px"></div>`).join('')}</div>
+      <div class="glass p-3 mt-4 space-y-2">${[0, 1, 2].map(() => '<div class="skel" style="height:44px"></div>').join('')}</div>`;
+    return;
+  }
+  if (list === null) { box.innerHTML = `<div class="glass p-8 text-center sub">${esc(t('arenaErr'))}</div>`; return; }
+  if (!list.length) { box.innerHTML = `<div class="glass p-10 text-center"><div style="font-size:44px">${arenaGame === 'chess' ? '♞' : '🂡'}</div><p class="sub mt-3">${esc(t('arenaEmpty'))}</p></div>`; return; }
+  const wr = (r) => r.games ? Math.round((r.wins / r.games) * 100) : 0;
+  const medals = ['🥇', '🥈', '🥉'], mc = ['#FACC15', '#C7D2DE', '#D08C5B'];
+  const pod = (r, place) => r ? `
+    <div class="pod glass p${place + 1}" style="--mc:${mc[place]}">
+      <div class="av">${avatarHtml(r)}</div>
+      <div class="medal">${medals[place]}</div>
+      <div class="font-bold truncate mt-1">${esc(r.name)}</div>
+      <div class="elo grad-text mt-2" style="font-size:${place === 0 ? 34 : 28}px">${Number(r.rating)}</div>
+      <div class="mt-2">${tierBadge(Number(r.rating))}</div>
+      <div class="text-xs mt-2" style="color:var(--muted2)">${esc(tf('lbWinrate', { n: wr(r) }))}</div>
+    </div>` : '<div></div>';
+  const rest = list.slice(3);
+  box.innerHTML = `
+    <div class="podium">${pod(list[1], 1)}${pod(list[0], 0)}${pod(list[2], 2)}</div>
+    ${rest.length ? `<div class="glass p-2 mt-4">${rest.map((r, i) => `
+      <div class="lb-row">
+        <div class="pos">${i + 4}</div>
+        <div class="av">${avatarHtml(r)}</div>
+        <div class="flex-1 min-w-0"><div class="font-semibold truncate">${esc(r.name)}</div>
+          <div class="text-xs" style="color:var(--muted2)">${esc(tf('lbGames', { n: r.games }))} · ${esc(tf('lbWinrate', { n: wr(r) }))}</div></div>
+        <div class="hidden sm:block">${tierBadge(Number(r.rating))}</div>
+        <div class="font-extrabold num w-14 text-right">${Number(r.rating)}</div>
+      </div>`).join('')}</div>` : ''}`;
+}
+document.querySelectorAll('#arenaTabs button').forEach(b => b.onclick = () => {
+  arenaGame = b.dataset.game;
+  document.querySelectorAll('#arenaTabs button').forEach(x => x.classList.toggle('active', x === b));
+  loadArena();
+});
+
+/* ============ КОМАНДНА ПАЛІТРА (Ctrl+K) ============ */
+let cmdkSel = 0, cmdkItems = [];
+function cmdkAll() {
+  const nav = [['#/', 'cmdkHome', '🏠'], ['#/features', 'navFeatures', '✨'], ['#/keys', 'navKeys', '🔑'], ['#/pricing', 'navPricing', '💳'],
+    ['#/community', 'navCommunity', '💬'], ['#/arena', 'navArena', '🏆'], ['#/configs', 'navConfigs', '🧩'], ['#/cabinet', 'navCabinet', '👤']]
+    .map(([h, k, ic]) => ({ ic, label: t(k), grp: t('cmdkNav'), run: () => { location.hash = h; if (location.hash === h) route(); } }));
+  const acts = [
+    { ic: '⬇️', label: t('cmdkDownload'), grp: t('cmdkAct'), run: () => { location.hash = '#/cabinet'; setTimeout(() => $('launcherBtn').click(), 300); } },
+    { ic: '🗝️', label: t('cmdkActivate'), grp: t('cmdkAct'), run: () => { location.hash = '#/cabinet'; setTimeout(() => $('activateInput').focus(), 350); } },
+  ];
+  if (session && profile && profile.uid != null) acts.push({ ic: '🆔', label: t('cmdkCopyUid'), grp: t('cmdkAct'), run: () => $('accUid').click() });
+  const themes = Object.entries(THEMES).map(([id, th]) => ({ ic: '🎨', label: t(th.name), grp: t('cmdkTheme'), run: () => setTheme(id) }));
+  const langs = [['uk', 'Українська'], ['ru', 'Русский'], ['en', 'English'], ['pl', 'Polski']]
+    .map(([l, n]) => ({ ic: '🌐', label: n, grp: t('cmdkLang'), run: () => { lang = l; localStorage.setItem('zv_lang', l); applyLang(); } }));
+  return [...nav, ...acts, ...themes, ...langs];
+}
+function cmdkRender() {
+  const q = $('cmdkInput').value.trim().toLowerCase();
+  cmdkItems = cmdkAll().filter(i => !q || i.label.toLowerCase().includes(q) || i.grp.toLowerCase().includes(q));
+  cmdkSel = Math.min(cmdkSel, Math.max(0, cmdkItems.length - 1));
+  $('cmdkList').innerHTML = cmdkItems.length ? cmdkItems.map((i, n) => `<li data-n="${n}" class="${n === cmdkSel ? 'sel' : ''}"><span class="ic">${i.ic}</span>${esc(i.label)}<span class="grp">${esc(i.grp)}</span></li>`).join('')
+    : `<li style="cursor:default;color:var(--muted2)">${esc(t('cmdkEmpty'))}</li>`;
+  $('cmdkList').querySelectorAll('[data-n]').forEach(li => {
+    li.onmouseenter = () => { cmdkSel = +li.dataset.n; $('cmdkList').querySelectorAll('li').forEach(x => x.classList.toggle('sel', x === li)); };
+    li.onclick = () => cmdkRun(+li.dataset.n);
+  });
+  $('cmdkList').querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
+}
+function cmdkOpen() {
+  $('cmdkInput').placeholder = t('cmdkPh'); $('cmdkInput').value = ''; cmdkSel = 0; cmdkRender();
+  $('cmdk').classList.add('open'); $('cmdkBack').classList.add('open'); setTimeout(() => $('cmdkInput').focus(), 30);
+}
+function cmdkClose() { $('cmdk').classList.remove('open'); $('cmdkBack').classList.remove('open'); }
+function cmdkRun(n) { const it = cmdkItems[n]; cmdkClose(); if (it) it.run(); }
+$('cmdkBtn').onclick = cmdkOpen;
+$('cmdkBack').onclick = cmdkClose;
+$('cmdkInput').oninput = () => { cmdkSel = 0; cmdkRender(); };
+$('cmdkInput').onkeydown = (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); cmdkSel = (cmdkSel + 1) % Math.max(1, cmdkItems.length); cmdkRender(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); cmdkSel = (cmdkSel - 1 + cmdkItems.length) % Math.max(1, cmdkItems.length); cmdkRender(); }
+  else if (e.key === 'Enter') { e.preventDefault(); cmdkRun(cmdkSel); }
+};
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('cmdk').classList.contains('open') ? cmdkClose() : cmdkOpen(); }
+  else if (e.key === 'Escape' && $('cmdk').classList.contains('open')) cmdkClose();
+});
 $('launcherBtn').onclick = async () => {
   const btn = $('launcherBtn');
   if (LAUNCHER_URL) {
@@ -1508,9 +2039,11 @@ $('accUid').onclick = () => {
   navigator.clipboard?.writeText(String(profile.uid)).then(() => toast(t('accUidCopied'))).catch(() => {});
 };
 
+// аватар показуємо тільки з нашого сховища Supabase (не довільні зовнішні адреси)
+const safeAvatar = (u) => (typeof u === 'string' && u.startsWith(`${SB_URL}/storage/v1/object/public/avatars/`)) ? u : '';
 function renderAccount() {
   $('navLogin').classList.toggle('hidden', !!session);
-  const av = profile && session ? profile.avatar_url : '';
+  const av = profile && session ? safeAvatar(profile.avatar_url) : '';
   $('accAvatar').disabled = !session;
   $('accAvatarImg').classList.toggle('hidden', !av);
   $('accAvatarIcon').classList.toggle('hidden', !!av);
@@ -1696,6 +2229,7 @@ $('admLoginBtn').onclick = async () => {
   try {
     const res = await postJson(`${API_BASE}/admin-generate`, { action: 'login', password: $('admPass').value });
     const d = await res.json();
+    if (res.status === 429) { $('admLoginMsg').textContent = t('tooMany'); return; }
     if (!res.ok || !d.token) { $('admLoginMsg').textContent = t('admWrong'); return; }
     adminToken = d.token; sessionStorage.setItem('zv_admin_token', adminToken);
     $('admPass').value = ''; $('admLoginMsg').textContent = '';
@@ -1730,6 +2264,8 @@ function renderAnalytics(d) {
   $('admLogout').classList.toggle('hidden', !adminToken);
   $('adminTools').classList.toggle('hidden', !isAdminRole);
   $('licBlock').classList.toggle('hidden', !isAdminRole);
+  $('gwBlock').classList.toggle('hidden', !isAdminRole);
+  if (isAdminRole && !gwLoaded) { gwLoaded = true; gwInitForm(); loadGiveaways(); loadBotStatus(); }
 
   $('admCurrency').innerHTML = Object.keys(PRICE_TABLE).map(c => `<button data-c="${c}" class="${c === admCurrency ? 'active' : ''}">${c}</button>`).join('');
   $('admCurrency').querySelectorAll('button').forEach(b => b.onclick = () => { admCurrency = b.dataset.c; loadAnalytics(); });
@@ -1877,6 +2413,196 @@ $('licSheet').querySelectorAll('[data-op]').forEach(b => b.onclick = async () =>
   finally { b.disabled = false; }
 });
 
+
+/* ============ РОЗІГРАШІ (адмінка) ============ */
+let gwLoaded = false, gwRows = [], gwLang = 'uk', gwCurrent = null, gwPost = null;
+const GW_TARIFFS = ['30', '60', '90', '180', '0', 'beta'];
+const gwPrizeLabel = (tr) => tr === 'beta' ? tariffLabel('beta') : tariffLabel(Number(tr));
+const admPost = async (action, extra = {}) => {
+  const res = await postJson(`${API_BASE}/admin-generate`, authBody({ action, ...extra }));
+  let d = {}; try { d = await res.json(); } catch {}
+  if (!res.ok) throw new Error(d.error || t('conn_error'));
+  return d;
+};
+// безпечний показ HTML-поста: тільки <b> <i> <code> <a href="https|tg">
+function tgHtml(html) {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+  const out = document.createDocumentFragment();
+  const walk = (node, into) => node.childNodes.forEach(n => {
+    if (n.nodeType === 3) return into.append(document.createTextNode(n.textContent));
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName.toLowerCase();
+    let el = null;
+    if (['b', 'i', 'code'].includes(tag)) el = document.createElement(tag);
+    else if (tag === 'a') { const h = n.getAttribute('href') || ''; if (/^(https:|tg:)/i.test(h)) { el = document.createElement('a'); el.href = h; el.target = '_blank'; el.rel = 'noopener noreferrer'; } }
+    if (el) { walk(n, el); into.append(el); } else walk(n, into);
+  });
+  walk(doc.body.firstChild, out);
+  return out;
+}
+function gwPrizeRow(tariff = '30', count = 1) {
+  const row = document.createElement('div');
+  row.className = 'gw-prize';
+  row.innerHTML = `<select class="field flex-1">${GW_TARIFFS.map(x => `<option value="${x}"${x === tariff ? ' selected' : ''}>${esc(gwPrizeLabel(x))}</option>`).join('')}</select>
+    <div class="stepper flex items-center gap-1.5"><button type="button" data-d="-1">−</button><span class="w-7 text-center font-bold num">${count}</span><button type="button" data-d="1">+</button></div>
+    <button type="button" class="btn-ghost w-10 h-10 grid place-items-center shrink-0 btn-danger" data-rm aria-label="remove">✕</button>`;
+  const num = row.querySelector('span');
+  row.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { num.textContent = Math.min(20, Math.max(1, +num.textContent + +b.dataset.d)); });
+  row.querySelector('[data-rm]').onclick = () => { if ($('gwPrizes').children.length > 1) row.remove(); };
+  $('gwPrizes').append(row);
+}
+function gwInitForm() {
+  $('gwPrizes').innerHTML = ''; gwPrizeRow('30', 1);
+  const d = new Date(Date.now() + 3 * 864e5); d.setHours(20, 0, 0, 0);
+  const pad = (n) => String(n).padStart(2, '0');
+  $('gwEnds').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T20:00`;
+  gwLang = ['uk', 'ru', 'en', 'pl'].includes(lang) ? lang : 'uk';
+  document.querySelectorAll('#gwLangSeg button').forEach(b => b.classList.toggle('active', b.dataset.l === gwLang));
+}
+document.querySelectorAll('#gwLangSeg button').forEach(b => b.onclick = () => {
+  gwLang = b.dataset.l; document.querySelectorAll('#gwLangSeg button').forEach(x => x.classList.toggle('active', x === b));
+});
+$('gwAddPrize').onclick = () => { if ($('gwPrizes').children.length < 10) gwPrizeRow('30', 1); };
+$('gwReload').onclick = () => loadGiveaways();
+
+$('gwCreateBtn').onclick = async () => {
+  const btn = $('gwCreateBtn'), msg = $('gwMsg');
+  const prizes = [...$('gwPrizes').children].map(r => ({ tariff: r.querySelector('select').value, count: +r.querySelector('span').textContent }));
+  const endsLocal = $('gwEnds').value;
+  if ($('gwName').value.trim().length < 3) { msg.style.color = '#FF8A80'; msg.textContent = t('gwErrName'); return; }
+  if (!endsLocal) { msg.style.color = '#FF8A80'; msg.textContent = t('gwErrDate'); return; }
+  btn.classList.add('loading'); msg.textContent = '';
+  try {
+    const d = await admPost('gw_create', { title: $('gwName').value.trim(), description: $('gwDesc').value.trim(), prizes,
+      channels: $('gwChannels').value, ends_at: new Date(endsLocal).toISOString(), lang: gwLang });
+    msg.style.color = 'var(--accent)'; msg.textContent = t('gwCreated');
+    $('gwName').value = ''; $('gwDesc').value = '';
+    gwRows = [d.row, ...gwRows.filter(r => r.id !== d.row.id)]; renderGiveaways();
+    openGwPost(d.row, d.post);
+  } catch (e) { msg.style.color = '#FF8A80'; msg.textContent = e.message; }
+  finally { btn.classList.remove('loading'); }
+};
+
+async function loadGiveaways() {
+  try { const d = await admPost('gw_list'); gwRows = d.rows || []; renderGiveaways(); }
+  catch (e) { $('gwList').innerHTML = `<p class="text-sm" style="color:#FF8A80">${esc(e.message)}</p>`; }
+}
+const GW_STATUS = { active: ['ok', 'gwStActive'], drawing: ['wait', 'gwStDrawing'], finished: ['beta', 'gwStFinished'], cancelled: ['bad', 'gwStCancelled'] };
+function renderGiveaways() {
+  const box = $('gwList');
+  if (!gwRows.length) { box.innerHTML = `<p class="text-sm" style="color:var(--muted2)">${esc(t('gwEmpty'))}</p>`; return; }
+  box.innerHTML = gwRows.map((g, i) => {
+    const [cls, key] = GW_STATUS[g.status] || ['wait', 'gwStActive'];
+    const over = new Date(g.ends_at).getTime() < Date.now();
+    const prizes = (g.prizes || []).map(p => `${p.count} × ${esc(gwPrizeLabel(p.tariff))}`).join(' · ');
+    const winners = (g.winners || []).map(w => `
+      <div class="flex items-center justify-between gap-2 text-xs glass-soft px-3 py-2">
+        <span class="truncate">🏆 ${w.tg_username ? '@' + esc(w.tg_username) : esc(w.tg_name || w.tg_id)} · ${esc(gwPrizeLabel(w.tariff))}</span>
+        <button class="btn-ghost px-2.5 py-1 text-[11px] shrink-0" data-copy="${esc(w.key_string)}">${esc(w.key_string)}</button>
+      </div>`).join('');
+    return `<div class="gw-card">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="font-bold truncate">#${Number(g.id)} · ${esc(g.title)}</div>
+          <div class="gw-meta"><span>👥 ${Number(g.entries || 0)} ${esc(t('gwEntries'))}</span><span>⏰ ${esc(new Date(g.ends_at).toLocaleString(LOCALES[lang], { dateStyle: 'short', timeStyle: 'short' }))}${g.status === 'active' && over ? ' · ' + esc(t('gwTimeUp')) : ''}</span><span>📢 ${(g.channels || []).length}</span></div>
+          <div class="text-xs mt-1.5" style="color:var(--muted2)">${prizes}</div>
+        </div>
+        <span class="pill ${cls} shrink-0">${esc(t(key))}</span>
+      </div>
+      ${g.status === 'active' ? `<div class="flex flex-wrap gap-2 mt-4">
+        <button class="btn-ghost px-3.5 py-2 text-xs" data-act="post" data-i="${i}">📣 ${esc(t('gwBtnPost'))}</button>
+        <button class="${over ? 'btn-accent' : 'btn-ghost'} px-3.5 py-2 text-xs" data-act="draw" data-i="${i}">🎲 ${esc(t('gwBtnDraw'))}</button>
+        <button class="btn-ghost btn-danger px-3.5 py-2 text-xs" data-act="cancel" data-i="${i}">${esc(t('gwBtnCancel'))}</button>
+        <button class="btn-ghost px-3.5 py-2 text-xs" data-copy="${esc(g.join_url || '')}">🔗 ${esc(t('gwCopyLink'))}</button>
+      </div>` : ''}
+      ${winners ? `<div class="space-y-1.5 mt-4">${winners}</div>` : ''}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => b.dataset.copy && copy(b.dataset.copy));
+  box.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
+    const g = gwRows[+b.dataset.i];
+    if (b.dataset.act === 'post') return openGwPost(g);
+    if (b.dataset.act === 'draw') return openGwDraw(g);
+    if (b.dataset.act === 'cancel') {
+      const sure = await askConfirm(tf('gwCancelQ', { title: g.title }));
+      if (!sure) return;
+      try { await admPost('gw_cancel', { id: g.id }); toast(t('opDone')); loadGiveaways(); } catch (e) { toast(e.message); }
+    }
+  });
+}
+function askConfirm(text) {
+  return new Promise(resolve => {
+    if (tg && inTg && tg.showConfirm) { try { return tg.showConfirm(text, ok => resolve(!!ok)); } catch {} }
+    resolve(window.confirm(text));
+  });
+}
+async function openGwPost(g, post) {
+  gwCurrent = g;
+  $('gwsTitle').textContent = `#${g.id} · ${g.title}`;
+  $('gwsPost').classList.remove('hidden'); $('gwsDraw').classList.add('hidden');
+  $('gwsMsg').textContent = '';
+  $('gwsSendMe').classList.toggle('hidden', !inTg);
+  $('gwsBubble').textContent = '…'; $('gwsBtn').textContent = '';
+  openSheet('gwSheet');
+  try {
+    gwPost = post || (await admPost('gw_message', { id: g.id })).post;
+    $('gwsBubble').replaceChildren(tgHtml(gwPost.html));
+    $('gwsBtn').textContent = gwPost.button.text;
+  } catch (e) { $('gwsBubble').textContent = e.message; }
+}
+$('gwsCopyText').onclick = () => gwPost && copy(gwPost.plain);
+$('gwsCopyLink').onclick = () => gwPost && gwPost.button.url && copy(gwPost.button.url);
+async function gwPublish(target) {
+  const m = $('gwsMsg');
+  m.className = 'text-xs mt-3 min-h-4'; m.textContent = '…';
+  try {
+    const d = await admPost('gw_post', { id: gwCurrent.id, target });
+    m.style.color = 'var(--accent)'; m.textContent = tf('gwPosted', { where: d.posted_to });
+  } catch (e) { m.style.color = '#FF8A80'; m.textContent = e.message; }
+}
+$('gwsPostBtn').onclick = () => { const v = $('gwsTarget').value.trim(); if (v) gwPublish(v); };
+$('gwsSendMe').onclick = () => gwPublish('me');
+function openGwDraw(g) {
+  gwCurrent = g;
+  $('gwsTitle').textContent = `#${g.id} · ${g.title}`;
+  $('gwsPost').classList.add('hidden'); $('gwsDraw').classList.remove('hidden');
+  const total = (g.prizes || []).reduce((s, p) => s + p.count, 0);
+  $('gwsDrawInfo').textContent = tf('gwDrawInfo', { n: g.entries || 0, w: total });
+  $('gwsResult').innerHTML = ''; $('gwsDrawBtn').disabled = false;
+  openSheet('gwSheet');
+}
+$('gwsDrawBtn').onclick = async () => {
+  const btn = $('gwsDrawBtn');
+  btn.classList.add('loading'); btn.disabled = true;
+  try {
+    const d = await admPost('gw_draw', { id: gwCurrent.id, announce: $('gwsAnnounce').checked });
+    $('gwsResult').innerHTML = d.winners.length ? d.winners.map((w, i) => `
+      <div class="glass-soft px-3.5 py-2.5 flex items-center justify-between gap-2 text-sm">
+        <span class="truncate">${i + 1}. ${w.tg_username ? '@' + esc(w.tg_username) : esc(w.tg_name || w.tg_id)} · ${esc(gwPrizeLabel(w.tariff))} ${w.notified ? '✓' : '⚠️'}</span>
+        <code class="text-xs accent shrink-0">${esc(w.key_string)}</code>
+      </div>`).join('') + `<p class="text-xs mt-2" style="color:var(--muted2)">${esc(t('gwDrawNote'))}</p>`
+      : `<p class="text-sm" style="color:var(--muted)">${esc(t('gwNoWinners'))}</p>`;
+    toast(t('gwDrawn')); loadGiveaways();
+  } catch (e) { $('gwsResult').innerHTML = `<p class="text-sm" style="color:#FF8A80">${esc(e.message)}</p>`; btn.disabled = false; }
+  finally { btn.classList.remove('loading'); }
+};
+
+/* стан бота: вебхук із секретом */
+async function loadBotStatus(setup) {
+  const pill = $('botPill');
+  try {
+    const d = await admPost(setup ? 'bot_setup' : 'bot_status');
+    $('botPillText').textContent = d.bot ? `${d.bot} · ${d.webhook_ok ? t('botOk') : t('botBad')}` : t('botNoToken');
+    pill.style.color = d.bot && d.webhook_ok ? '#30D158' : '#FFD60A';
+    pill.style.background = d.bot && d.webhook_ok ? 'rgba(48,209,88,.12)' : 'rgba(255,214,10,.12)';
+    $('botHint').classList.toggle('hidden', !!(d.bot && d.webhook_ok && !d.last_error));
+    $('botHint').textContent = !d.webhook_ok ? t('botHintSetup') : (d.last_error ? `${t('botLastErr')}: ${d.last_error}` : '');
+    $('gwChannelsHint').textContent = tf('gwChannelsHint', { bot: d.bot || '@bot' });
+    if (setup) toast(t('botSetupDone'));
+  } catch (e) { $('botPillText').textContent = e.message; pill.style.color = '#FF8A80'; }
+}
+$('botSetupBtn').onclick = () => loadBotStatus(true);
+
 /* ============ PRICES ============ */
 async function loadPrices() {
   try {
@@ -1896,8 +2622,13 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 /* ============ INIT ============ */
 (function init() {
-  const saved = JSON.parse(localStorage.getItem('zv_accent') || 'null');
-  if (saved) setAccent(saved.hex, saved.rgb, saved.c2);
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('zv_theme'); } catch {}
+  if (savedTheme) setTheme(savedTheme);
+  else {
+    const saved = JSON.parse(localStorage.getItem('zv_accent') || 'null');   // стара збережена кнопка кольору
+    if (saved) setAccent(saved.hex, saved.rgb, saved.c2); else setTheme('violet');
+  }
   renderStarPicker();
   loadReviewStatus();
   loadStats(); setInterval(loadStats, 60000);

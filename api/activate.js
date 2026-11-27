@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { accountFromToken } from '../lib/account.js';
+import { limited } from '../lib/security.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -10,7 +11,9 @@ async function getLicense(key) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
-  const key = String(req.body?.key || '').trim().toUpperCase();
+  // перебір ключів: не більше 20 спроб за 10 хвилин з одного IP
+  if (await limited(req, res, 'activate', 20, 600)) return;
+  const key = String(req.body?.key || '').trim().toUpperCase().slice(0, 40);
   if (!key) return res.status(400).json({ valid: false, reason: 'no_key' });
 
   let lic = await getLicense(key);

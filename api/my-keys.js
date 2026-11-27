@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { resolveBuyer, accountKeysQuery } from '../lib/account.js';
+import { finalizePending } from '../lib/payments.js';
+import { dbFail } from '../lib/security.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -8,6 +10,9 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   const buyer = await resolveBuyer(req.body);
   if (!buyer) return res.status(401).json({ error: 'need_login' });
+
+  // оплатив, але закрив сайт до підтвердження — видаємо ключ зараз
+  await finalizePending(buyer);
 
   // Відкрили сайт у Telegram і увійшли в акаунт Zontas — привʼязуємо Telegram до акаунта,
   // а ключі, куплені через Telegram, — до цього акаунта
@@ -27,7 +32,7 @@ export default async function handler(req, res) {
 
   // запам'ятовуємо актуальний username власника (міг змінитися в Telegram)
   if (user.username) {
-    await sb.from('licenses').update({ tg_username: user.username }).eq('tg_id', user.id).eq('source', 'payment');
+    await sb.from('licenses').update({ tg_username: user.username }).eq('tg_id', user.id).in('source', ['payment', 'giveaway']);
   }
 
   q = sb
@@ -35,7 +40,7 @@ export default async function handler(req, res) {
     .select('key_string, tariff_days, activated_at, expires_at, created_at, channel')
     .eq('tg_id', user.id)
     .eq('status', 'active')
-    .eq('source', 'payment')
+    .in('source', ['payment', 'giveaway'])
     .order('created_at', { ascending: false });
   }
   let { data, error } = await q;
@@ -45,12 +50,30 @@ export default async function handler(req, res) {
     const seen = new Set((data || []).map(k => k.key_string));
     data = [...(data || []), ...(more || []).filter(k => !seen.has(k.key_string))];
   }
-  if (error) return res.status(500).json({ error: error.message });
+  if (error) return dbFail(res, 'my-keys', error);
 
   const now = Date.now();
-  const keys = (data || [])
-    .filter(k => !k.expires_at || new Date(k.expires_at).getTime() > now)
+  const alive = (data || []).filter(k => !k.expires_at || new Date(k.expires_at).getTime() > now);
+
+  // рейтинг шахи / карти привʼязаний до ключа (таблиця zv_ratings, див. ratings.sql)
+  const ratings = {};
+  if (alive.length) {
+    try {
+      const { data: rr } = await sb.from('zv_ratings').select('*').in('key_string', alive.map(k => k.key_string));
+      (rr || []).forEach(r => { ratings[r.key_string] = r; });
+    } catch (e) { console.warn('[my-keys] ratings', e); }
+  }
+  const ratingOf = (key) => {
+    const r = ratings[key];
+    return {
+      chess: { rating: r?.chess ?? 1000, games: r?.chess_games ?? 0, wins: r?.chess_wins ?? 0, peak: r?.chess_peak ?? 1000 },
+      cards: { rating: r?.cards ?? 1000, games: r?.cards_games ?? 0, wins: r?.cards_wins ?? 0, peak: r?.cards_peak ?? 1000 },
+    };
+  };
+
+  const keys = alive
     .map(k => ({
+      rating: ratingOf(k.key_string),
       key: k.key_string,
       tariff_days: Number(k.tariff_days),
       activated_at: k.activated_at,

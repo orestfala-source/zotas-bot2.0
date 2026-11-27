@@ -1,53 +1,33 @@
-import { createClient } from '@supabase/supabase-js';
+import { resolveBuyer } from '../lib/account.js';
+import { getInvoices, parsePayload, ownsInvoice, finalizeInvoice } from '../lib/payments.js';
+import { limited } from '../lib/security.js';
 
-const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
-const DAYS = { 30: 30, 60: 60, 90: 90, 180: 180, 0: null, beta: null };
-
-function generateKey(prefix = 'ZV') {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-  return `${prefix}-${seg()}-${seg()}-${seg()}`;
-}
-
+/**
+ * Перевірка оплати.
+ * POST { invoice_id, initData | accessToken } — ключ віддається ТІЛЬКИ власнику рахунку.
+ * Номери рахунків CryptoBot ідуть підряд, тому без перевірки власника будь-хто
+ * міг би перебрати номери й забрати чужі ключі.
+ */
 export default async function handler(req, res) {
-  const invoiceId = req.query.invoice_id;
-  if (!invoiceId) return res.status(400).json({ error: 'no invoice_id' });
+  if (await limited(req, res, 'invoice', 60, 60)) return;
+  const body = req.method === 'POST' ? (req.body || {}) : {};
+  const invoiceId = String(body.invoice_id || (req.query && req.query.invoice_id) || '').trim();
+  if (!/^\d{1,15}$/.test(invoiceId)) return res.status(400).json({ error: 'bad_invoice_id' });
 
-  const r = await fetch(`https://pay.crypt.bot/api/getInvoices?invoice_ids=${encodeURIComponent(invoiceId)}`, {
-    headers: { 'Crypto-Pay-API-Token': process.env.CRYPTOBOT_TOKEN },
-  });
-  const json = await r.json();
-  const inv = json.result?.items?.[0];
-  if (!inv) return res.status(404).json({ error: 'not found' });
+  const buyer = req.method === 'POST' ? await resolveBuyer(body) : null;
+  if (!buyer) return res.status(401).json({ error: 'need_login' });
+
+  let inv;
+  try { [inv] = await getInvoices([invoiceId]); } catch { return res.status(502).json({ error: 'cryptobot_error' }); }
+  // чужий рахунок виглядає так само, як неіснуючий
+  if (!inv || !ownsInvoice(parsePayload(inv), buyer)) return res.status(404).json({ error: 'not_found' });
   if (inv.status !== 'paid') return res.json({ status: inv.status });
 
-  const { data: existing } = await sb
-    .from('licenses').select('key_string').eq('invoice_id', String(invoiceId)).maybeSingle();
-  if (existing) return res.json({ status: 'paid', license_key: existing.key_string });
-
-  const payload = JSON.parse(inv.payload || '{}');
-  const isBeta = payload.tariffId === 'beta';
-  const key = generateKey(isBeta ? 'ZB' : 'ZV');
-  // expires_at не заполняем: срок начнётся при активации ключа (/api/activate)
-  const { error } = await sb.from('licenses').insert({
-    key_string: key,
-    status: 'active',
-    source: 'payment',
-    channel: isBeta ? 'beta' : 'stable',
-    expires_at: null,
-    activated_at: null,
-    invoice_id: String(invoiceId),
-    user_id: payload.uid ?? null,
-    email: payload.email ?? null,
-    tg_id: payload.tg_id ?? null,
-    tg_username: payload.tg_username ?? null,
-    tg_name: payload.tg_name ?? null,
-    tariff_days: isBeta ? 0 : Number(payload.tariffId),
-    amount: payload.amount ?? null,
-    currency: payload.currency ?? 'RUB',
-    promo_code: payload.promo ?? null,
-  });
-  if (error) return res.status(500).json({ error: error.message });
-
-  res.json({ status: 'paid', license_key: key });
+  try {
+    const key = await finalizeInvoice(inv);
+    res.json({ status: 'paid', license_key: key });
+  } catch (e) {
+    console.error('[check-invoice]', e);
+    res.status(500).json({ error: 'server_error' });
+  }
 }

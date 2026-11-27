@@ -1,4 +1,6 @@
 import { getLauncherUrl } from '../lib/launcher.js';
+import { checkWebhookSecret } from '../lib/telegram.js';
+import { giveawayStart, giveawayCallback } from '../lib/giveaway.js';
 
 // Обработчик обновлений бота @zontas_bot: /start и кнопка «Завантажити лаунчер»
 const API = `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}`;
@@ -61,18 +63,19 @@ function siteUrl(req, text) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
-  // Проверка, что запрос пришёл от Telegram
-  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
-  if (secret && req.headers['x-telegram-bot-api-secret-token'] !== secret) {
-    return res.status(401).end();
-  }
+  // Запит має прийти саме від Telegram: секрет обовʼязковий (див. «Налаштувати бота» в адмінці).
+  // Без нього будь-хто міг би слати боту підроблені апдейти від імені чужих акаунтів.
+  if (!checkWebhookSecret(req)) return res.status(401).end();
 
   const update = req.body || {};
   try {
     if (update.message?.text) {
       const msg = update.message;
       const lang = pickLang(msg.from?.language_code);
-      if (/^\/(start|launcher|login|account)/.test(msg.text)) {
+      const gw = msg.text.match(/^\/start\s+gw_(\d{1,12})\b/);
+      if (gw) {
+        await giveawayStart(msg, gw[1]);
+      } else if (/^\/(start|launcher|login|account)/.test(msg.text)) {
         await tg('sendMessage', {
           chat_id: msg.chat.id,
           text: TEXTS[lang].hi,
@@ -85,7 +88,9 @@ export default async function handler(req, res) {
     } else if (update.callback_query) {
       const cq = update.callback_query;
       const lang = pickLang(cq.from?.language_code);
-      if (cq.data === 'get_launcher') {
+      if (String(cq.data || '').startsWith('gw_check:')) {
+        await giveawayCallback(cq);
+      } else if (cq.data === 'get_launcher') {
         const r = await getLauncherUrl(cq.from.id);
         if (r.url) {
           await tg('answerCallbackQuery', { callback_query_id: cq.id });

@@ -1,14 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 import { resolveUser, isAdmin, issueAdminToken } from '../lib/telegram.js';
+import { generateKey } from '../lib/keys.js';
+import { rateLimit, clientIp, dbFail } from '../lib/security.js';
+import { giveawayAdmin, botStatus, botSetup } from '../lib/giveaway.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 const VALID_DAYS = [30, 60, 90, 180, 0];
 
-function generateKey(prefix = 'ZV') {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-  return `${prefix}-${seg()}-${seg()}-${seg()}`;
-}
 
 const LIST_FIELDS = 'key_string, status, source, channel, tariff_days, activated_at, expires_at, created_at, tg_username, email, issued_by, amount, promo_code, zv_hwid';
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
@@ -16,6 +14,8 @@ const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
 /**
  * Адмін-панель (одна функція, бо в папці api максимум 12 файлів).
  * action: login | generate (за замовчуванням) | list | update
+ *         gw_list | gw_create | gw_message | gw_post | gw_draw | gw_cancel — розіграші
+ *         bot_status | bot_setup — вебхук бота (з секретом)
  * Доступ: Telegram-адмін (initData) або веб-адмін (adminToken після login).
  */
 export default async function handler(req, res) {
@@ -24,6 +24,11 @@ export default async function handler(req, res) {
   const action = String(body.action || 'generate');
 
   if (action === 'login') {
+    // перебір пароля: 5 спроб за 15 хв з одного IP і 30 на всіх разом
+    const ip = clientIp(req);
+    const okIp = await rateLimit(`login:${ip}`, 5, 900);
+    const okAll = await rateLimit('login:all', 30, 900);
+    if (!okIp || !okAll) return res.status(429).json({ error: 'too_many_requests' });
     // невелика затримка проти перебору пароля
     await new Promise(r => setTimeout(r, 600));
     const token = issueAdminToken(body.password);
@@ -36,6 +41,13 @@ export default async function handler(req, res) {
   const issuer = user.username || String(user.id);
 
   if (action === 'list') return list(body, res);
+  if (action.startsWith('gw_')) return giveawayAdmin(action, body, res, issuer, user);
+  if (action === 'bot_status' || action === 'bot_setup') {
+    // вебхук ставимо на домен, з якого відкрита адмінка (там точно працює це API)
+    const base = `https://${String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim()}`;
+    if (action === 'bot_setup') { const r = await botSetup(base); if (!r.ok) return res.status(400).json({ error: r.error }); }
+    return res.json(await botStatus(base));
+  }
   if (action === 'update') return update(body, res, issuer);
   return generate(body, res, issuer);
 }
@@ -67,17 +79,17 @@ async function generate(body, res, issuer) {
     issued_by: issuer,
   }));
   const { error } = await sb.from('licenses').insert(rows);
-  if (error) return res.status(500).json({ error: error.message });
+  if (error) return dbFail(res, 'admin', error);
   const keys = rows.map(r => r.key_string);
   res.json({ key: keys[0], keys, for_username: forUser || forEmail || null });
 }
 
 async function list(body, res) {
-  const q = String(body.q || '').trim().replace(/^@/, '');
+  const q = String(body.q || '').trim().replace(/^@/, '').slice(0, 64);
   const filter = String(body.filter || 'all');
   let query = sb.from('licenses').select(LIST_FIELDS).order('created_at', { ascending: false }).limit(100);
   if (q) {
-    const safe = q.replace(/[%,()]/g, '');
+    const safe = q.replace(/[^A-Za-z0-9_@.\-+]/g, '');
     query = query.or(`key_string.ilike.%${safe}%,tg_username.ilike.%${safe}%,email.ilike.%${safe}%,promo_code.ilike.%${safe}%`);
   }
   const nowIso = new Date().toISOString();
@@ -87,7 +99,7 @@ async function list(body, res) {
   if (filter === 'payment') query = query.eq('source', 'payment');
   if (filter === 'revoked') query = query.neq('status', 'active');
   const { data, error } = await query;
-  if (error) return res.status(500).json({ error: error.message });
+  if (error) return dbFail(res, 'admin', error);
   res.json({ rows: data || [] });
 }
 
@@ -96,7 +108,7 @@ async function update(body, res, issuer) {
   const op = String(body.op || '');
   if (!key) return res.status(400).json({ error: 'no_key' });
   const { data: lic, error: gErr } = await sb.from('licenses').select(LIST_FIELDS).eq('key_string', key).maybeSingle();
-  if (gErr) return res.status(500).json({ error: gErr.message });
+  if (gErr) return dbFail(res, 'admin', gErr);
   if (!lic) return res.status(404).json({ error: 'not_found' });
 
   let patch;
@@ -128,7 +140,7 @@ async function update(body, res, issuer) {
   }
   if (Object.keys(patch).length) {
     const { error } = await sb.from('licenses').update(patch).eq('key_string', key);
-    if (error) return res.status(500).json({ error: error.message });
+    if (error) return dbFail(res, 'admin', error);
   }
   const { data: row } = await sb.from('licenses').select(LIST_FIELDS).eq('key_string', key).maybeSingle();
   res.json({ ok: true, row, by: issuer });
