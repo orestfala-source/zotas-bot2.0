@@ -1015,7 +1015,7 @@
 /* ============ CONFIG ============ */
 const API_BASE = '/api';
 const FUNPAY_URL = '';
-let LAUNCHER_URL = null; // пряме посилання на лаунчер (змінна LAUNCHER_URL у Vercel) // вставите ссылку на лот FunPay позже
+let LAUNCHER_URL = null; /* gated: ссылку выдаёт только сервер после проверки ключа */ // пряме посилання на лаунчер (змінна LAUNCHER_URL у Vercel) // вставите ссылку на лот FunPay позже
 const TARIFFS = [
   { id: 30 }, { id: 60 }, { id: 90 }, { id: 180 }, { id: 0 }, { id: 'beta' },
 ];
@@ -2182,10 +2182,8 @@ document.addEventListener('keydown', (e) => {
 });
 $('launcherBtn').onclick = async () => {
   const btn = $('launcherBtn');
-  if (LAUNCHER_URL) {
-    if (tg && inTg) tg.openLink(LAUNCHER_URL); else location.href = LAUNCHER_URL;
-    return showMsg('launcherMsg', 'launcherStarted', 'accent');
-  }
+  // Прямого скачивания больше нет: ссылку выдаёт /api/download только владельцу
+  // активного ключа (см. api/download.js + lib/launcher.js).
   btn.disabled = true;
   try {
     const res = await postJson(`${API_BASE}/download`, buyerBody());
@@ -3338,7 +3336,7 @@ async function loadPrices() {
     const data = await res.json();
     if (data.prices) PRICE_TABLE = data.prices;
     if (data.currencies) CURRENCY_BY_LANG = data.currencies;
-    LAUNCHER_URL = data.launcher_url || null;
+    // launcher_url больше не публикуется в /api/prices
   } catch (_) {}
 }
 

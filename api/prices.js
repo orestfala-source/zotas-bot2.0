@@ -15,8 +15,13 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'tgcheck_unavailable' });
     }
   }
-  // LAUNCHER_URL — пряме посилання на ZontasLauncher.exe (наприклад, GitHub Releases)
-  res.json({ currencies: CURRENCY_BY_LANG, prices: PRICE_TABLE, launcher_url: process.env.LAUNCHER_URL || null });
+  // Ссылку на лаунчер здесь НЕ отдаём: публичный /api/prices обходил бы
+  // требование «скачивание только после покупки». Флаг — просто для UI.
+  res.json({
+    currencies: CURRENCY_BY_LANG,
+    prices: PRICE_TABLE,
+    launcher_available: !!(process.env.LAUNCHER_URL || process.env.LAUNCHER_BUCKET),
+  });
 }
 
 // тільки агреговані числа, без ключів і ніків

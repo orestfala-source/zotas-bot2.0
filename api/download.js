@@ -1,7 +1,9 @@
 import { resolveBuyer } from '../lib/account.js';
 import { getLauncherUrl } from '../lib/launcher.js';
 
-// Скачивание с сайта (Mini App)
+// Скачивание с сайта (Mini App).
+// ВАЖНО: ссылка отдаётся ТОЛЬКО после проверки аккаунта и активного ключа.
+// Никаких публичных LAUNCHER_URL в ответах — иначе гейт «только после покупки» обходится.
 export default async function handler(req, res) {
   // Автооновлення лаунчера: /update/<файл> → LAUNCHER_UPDATE_BASE/<файл> (див. vercel.json)
   if (req.method === 'GET' && req.query && req.query.update) {
@@ -13,15 +15,18 @@ export default async function handler(req, res) {
     res.writeHead(302, { Location: `${base}/${file}` });
     return res.end();
   }
+
   if (req.method !== 'POST') return res.status(405).end();
-  if (process.env.LAUNCHER_URL) return res.json({ url: process.env.LAUNCHER_URL });
+
   const buyer = await resolveBuyer(req.body);
   if (!buyer) return res.status(401).json({ reason: 'unauthorized' });
+
   try {
     const r = await getLauncherUrl(buyer.tg ? buyer.tg.id : null, buyer.uid ? buyer : null);
     if (r.reason) return res.status(r.reason === 'no_license' ? 403 : 500).json({ reason: r.reason });
-    res.json({ url: r.url });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ url: r.url });
   } catch {
-    res.status(500).json({ reason: 'error' });
+    return res.status(500).json({ reason: 'error' });
   }
 }
