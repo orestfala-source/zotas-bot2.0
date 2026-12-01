@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { CURRENCY_BY_LANG, PRICE_TABLE } from '../lib/pricing.js';
+import { launcherUrl } from '../lib/launcher-config.js';
 
 // GET /api/prices — ціни; GET /api/prices?stats=1 — публічна статистика для головної.
 // Статистика живе тут, бо в папці api може бути максимум 12 файлів.
@@ -20,7 +21,7 @@ export default async function handler(req, res) {
   res.json({
     currencies: CURRENCY_BY_LANG,
     prices: PRICE_TABLE,
-    launcher_available: !!(process.env.LAUNCHER_URL || process.env.LAUNCHER_BUCKET),
+    launcher_available: !!(launcherUrl() || process.env.LAUNCHER_BUCKET),
   });
 }
 

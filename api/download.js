@@ -1,5 +1,6 @@
 import { resolveBuyer } from '../lib/account.js';
 import { getLauncherUrl } from '../lib/launcher.js';
+import { updateBase } from '../lib/launcher-config.js';
 
 // Скачивание с сайта (Mini App).
 // ВАЖНО: ссылка отдаётся ТОЛЬКО после проверки аккаунта и активного ключа.
@@ -8,7 +9,7 @@ export default async function handler(req, res) {
   // Автооновлення лаунчера: /update/<файл> → LAUNCHER_UPDATE_BASE/<файл> (див. vercel.json)
   if (req.method === 'GET' && req.query && req.query.update) {
     const file = String(req.query.update);
-    const base = (process.env.LAUNCHER_UPDATE_BASE || '').replace(/\/+$/, '');
+    const base = updateBase();
     if (!base) return res.status(404).json({ reason: 'updates_not_configured' });
     if (!/^(latest\.yml|ZontasLauncher\.exe|ZontasLauncher\.exe\.blockmap)$/.test(file)) return res.status(404).end();
     res.setHeader('Cache-Control', 'no-store');
