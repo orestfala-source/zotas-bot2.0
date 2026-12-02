@@ -5,6 +5,7 @@ import { dbFail, limited } from '../lib/security.js';
 import { walletInfo, buyWithCoins, mergeWallets } from '../lib/wallet.js';
 import { authorAction } from '../lib/authors.js';
 import { marketAction, launcherPackUrl } from '../lib/market.js';
+import { cosmeticAction } from '../lib/cosmetics.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -33,6 +34,10 @@ export default async function handler(req, res) {
       if (['item_buy', 'my_items', 'pack_download', 'hwid_reset'].includes(action)) {
         if (action !== 'my_items' && await limited(req, res, 'market', 60, 3600)) return;
         return await marketAction(action, req.body, buyer, res);
+      }
+      if (action === 'cosmetic_owned' || action === 'cosmetic_buy') {
+        if (action === 'cosmetic_buy' && await limited(req, res, 'cosmetic-buy', 30, 3600)) return;
+        return await cosmeticAction(action, req.body, buyer, res);
       }
       if (action.startsWith('author_')) {
         if (action !== 'author_me' && await limited(req, res, 'author', 60, 3600)) return;

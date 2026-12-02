@@ -323,6 +323,22 @@
     .item-cover .dots i.on { background: #fff; }
     .item-cover .kind { position: absolute; top: 10px; left: 10px; }
     .kind-pill { display: inline-flex; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #fff; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    .cos3d-open { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; color: #fff; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); transition: background .2s, transform .2s; }
+    .cos3d-open:hover { background: rgba(var(--accent-rgb), .75); }
+    .cos3d-open:active { transform: scale(.95); }
+    .item-cover .cos-ico { width: 66px; height: 66px; opacity: .92; filter: drop-shadow(0 8px 18px rgba(0,0,0,.35)); }
+
+    /* 3D-огляд косметики */
+    .cos3d-modal { position: fixed; inset: 0; z-index: 76; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .cos3d-modal.open { display: flex; }
+    .cos3d-back { position: absolute; inset: 0; background: rgba(0,0,0,.62); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+    .cos3d-card { position: relative; width: min(760px, 100%); border-radius: 28px; overflow: hidden; animation: viewIn .3s cubic-bezier(.2,.8,.2,1); }
+    .cos3d-stage { position: relative; height: min(64vh, 470px); background: radial-gradient(120% 90% at 50% 0%, rgba(var(--accent-rgb), .28), rgba(10,8,18,.7) 62%); cursor: grab; touch-action: none; overflow: hidden; }
+    .cos3d-stage:active { cursor: grabbing; }
+    .cos3d-stage canvas { display: block; width: 100%; height: 100%; }
+    .cos3d-badge { position: absolute; top: 12px; left: 12px; padding: 5px 11px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #fff; background: rgba(0,0,0,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .cos3d-hint { position: absolute; left: 12px; right: 12px; bottom: 11px; text-align: center; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.7); pointer-events: none; }
+    .cos3d-loading { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10,8,18,.35); }
 
     /* ===================== БІРЖА ===================== */
     .price-pill { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; color: #3b2500;
@@ -352,6 +368,7 @@
         <a href="#/community" class="navlink" data-i18n="navCommunity"></a>
         <a href="#/arena" class="navlink" data-i18n="navArena"></a>
         <a href="#/configs" class="navlink" data-i18n="navConfigs"></a>
+        <a href="#/cosmetics" class="navlink" data-i18n="navCosmetics"></a>
       </div>
       <div class="flex items-center gap-2">
         <div class="seg nav-lang" id="langSwitcher">
@@ -521,6 +538,30 @@
       <h2 class="h-sec mt-2" data-i18n="cfgTitle"></h2>
       <p class="sub mt-4 max-w-2xl" data-i18n="cfgSub"></p>
       <div id="cfgGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10"></div>
+    </section>
+
+    <!-- COSMETICS MARKET -->
+    <section id="cosmetics" class="max-w-6xl mx-auto px-4 pt-32">
+      <div class="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <div class="eyebrow" data-i18n="cosEyebrow"></div>
+          <h2 class="h-sec mt-2" data-i18n="cosTitle"></h2>
+          <p class="sub mt-4 max-w-2xl" data-i18n="cosSub"></p>
+          <div class="mt-3"><span class="kind-pill" data-i18n="cosOfficial"></span></div>
+        </div>
+        <div class="seg" id="cosTabs">
+          <button data-cos="all" class="active" data-i18n="cosAll"></button>
+          <button data-cos="wings" data-i18n="cosWings"></button>
+          <button data-cos="backpack" data-i18n="cosBackpacks"></button>
+          <button data-cos="hat" data-i18n="cosHats"></button>
+        </div>
+      </div>
+      <div id="cosKeyBox" class="glass-soft p-4 mt-8 hidden items-center gap-3 flex-wrap">
+        <span class="text-xs font-semibold" style="color:var(--muted)" data-i18n="cosKeyLabel"></span>
+        <select id="cosKeySel" class="field px-3 py-2 text-sm" style="max-width:280px"></select>
+        <span class="text-xs" style="color:var(--muted2)" data-i18n="cosKeyHint"></span>
+      </div>
+      <div id="cosGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10"></div>
     </section>
 
     <!-- FAQ -->
@@ -768,6 +809,17 @@
         </div>
       </div>
 
+      <!-- ціни косметики -->
+      <div id="cosPriceBlock" class="glass p-6 mt-4 hidden">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div><h3 class="font-bold" data-i18n="admCosTitle"></h3><p class="text-sm mt-1" style="color:var(--muted)" data-i18n="admCosSub"></p></div>
+          <button id="cosPriceReload" class="btn-ghost px-3 py-1.5 text-xs" data-i18n="admRefresh"></button>
+        </div>
+        <div class="overflow-x-auto mt-4 -mx-2">
+          <table class="tbl"><thead><tr><th data-i18n="admCosItem"></th><th data-i18n="admCosSlot"></th><th data-i18n="admCosPrice"></th><th></th></tr></thead><tbody id="cosPriceRows"></tbody></table>
+        </div>
+      </div>
+
       <!-- ліцензії -->
       <div id="licBlock" class="glass p-6 mt-4 hidden">
         <div class="flex items-center justify-between gap-3 flex-wrap">
@@ -993,6 +1045,25 @@
   <input id="cmdkInput" type="text" autocomplete="off" spellcheck="false" />
   <ul id="cmdkList"></ul>
 </div>
+
+<div id="cos3d" class="cos3d-modal" role="dialog" aria-modal="true">
+  <div class="cos3d-back" data-cos3d-close></div>
+  <div class="cos3d-card glass">
+    <div id="cos3dStage" class="cos3d-stage">
+      <canvas id="cos3dCanvas"></canvas>
+      <div class="cos3d-badge">3D</div>
+      <div id="cos3dHint" class="cos3d-hint" data-i18n="cosPreviewHint"></div>
+      <div id="cos3dLoading" class="cos3d-loading"><span class="spinner"></span></div>
+    </div>
+    <div class="p-5 sm:p-6 flex items-center justify-between gap-4">
+      <div class="min-w-0">
+        <div id="cos3dName" class="text-lg font-extrabold truncate"></div>
+        <div id="cos3dKind" class="text-xs mt-1" style="color:var(--muted)"></div>
+      </div>
+      <button class="btn-ghost px-4 py-2.5 text-sm shrink-0" data-cos3d-close data-i18n="cosPreviewClose"></button>
+    </div>
+  </div>
+</div>
 <script>
 /* відповідь сервера не JSON (наприклад, сторінка 404 від Vercel) — показуємо зрозумілу помилку */
 (() => {
@@ -1019,6 +1090,8 @@ let LAUNCHER_URL = null; /* gated: ссылку выдаёт только сер
 const TARIFFS = [
   { id: 30 }, { id: 60 }, { id: 90 }, { id: 180 }, { id: 0 }, { id: 'beta' },
 ];
+/* тарифи для адмін-генератора: короткі ключі 1/2/3 дні не продаються публічно */
+const ADMIN_TARIFFS = [1, 2, 3, 30, 60, 90, 180, 0, 'beta'].map(id => ({ id }));
 let PRICE_TABLE = { RUB: { 30: 150, 60: 250, 90: 400, 180: 555, 0: 900, beta: 1500 } }; // запасной вариант
 let CURRENCY_BY_LANG = { ru: 'RUB', uk: 'RUB', en: 'RUB', pl: 'RUB' };
 let currency = 'RUB';
@@ -1046,11 +1119,14 @@ const I18N = {
     apply: 'Застосувати', total: 'Разом', payCrypto: 'Оплатити через CryptoBot',
     payFunpay: 'Купити через FunPay', keyLabel: 'Ваш ліцензійний ключ', copy: 'Копіювати',
     tariff30: '30 днів', tariff60: '60 днів', tariff90: '90 днів', tariff180: '180 днів', tariff0: 'Назавжди',
+    tariff1: '1 день', tariff2: '2 дні', tariff3: '3 дні',
     popular: 'Популярний',
     analyticsTitle: 'Аналітика продажів', totalSold: 'Продажів усього', revenue: 'Виручка',
     byPeriod: 'За строками', byPromo: 'За промокодами', noPromos: 'Промокодів поки немає',
     noPromo: 'Без промокоду', adminTools: 'Генерація ключа без оплати',
     adminHint: 'Строк береться з тарифу, обраного нижче.', adminGen: 'Згенерувати ключ', adminForUser: '@username, кому ключ (необов\'язково)',
+    admCosTitle: 'Ціни косметики', admCosSub: 'Офіційний каталог. Зміни ціни одразу застосовуються в маркеті.',
+    admCosItem: 'Предмет', admCosSlot: 'Тип', admCosPrice: 'Ціна, ZC', admCosSave: 'Зберегти', admCosSaved: 'Ціну оновлено', admCosEmpty: 'Каталог не завантажився — запусти cosmetics-shop.sql у Supabase.',
     activateTitle: 'Активація ключа', activateHint: 'Строк почне відлік з моменту першої активації.',
     activatePh: 'ZV-XXXX-XXXX-XXXX', activateBtn: 'Активувати',
     faqTitle: 'Питання і відповіді',
@@ -1092,11 +1168,14 @@ const I18N = {
     apply: 'Применить', total: 'Итого', payCrypto: 'Оплатить через CryptoBot',
     payFunpay: 'Купить через FunPay', keyLabel: 'Ваш лицензионный ключ', copy: 'Копировать',
     tariff30: '30 дней', tariff60: '60 дней', tariff90: '90 дней', tariff180: '180 дней', tariff0: 'Навсегда',
+    tariff1: '1 день', tariff2: '2 дня', tariff3: '3 дня',
     popular: 'Популярный',
     analyticsTitle: 'Аналитика продаж', totalSold: 'Продаж всего', revenue: 'Выручка',
     byPeriod: 'По срокам', byPromo: 'По промокодам', noPromos: 'Промокодов пока нет',
     noPromo: 'Без промокода', adminTools: 'Генерация ключа без оплаты',
     adminHint: 'Срок берётся из тарифа, выбранного ниже.', adminGen: 'Сгенерировать ключ', adminForUser: '@username, кому ключ (необязательно)',
+    admCosTitle: 'Цены косметики', admCosSub: 'Официальный каталог. Изменения цены сразу применяются в маркете.',
+    admCosItem: 'Предмет', admCosSlot: 'Тип', admCosPrice: 'Цена, ZC', admCosSave: 'Сохранить', admCosSaved: 'Цена обновлена', admCosEmpty: 'Каталог не загрузился — запусти cosmetics-shop.sql в Supabase.',
     activateTitle: 'Активация ключа', activateHint: 'Срок начнёт отсчёт с момента первой активации.',
     activatePh: 'ZV-XXXX-XXXX-XXXX', activateBtn: 'Активировать',
     faqTitle: 'Вопросы и ответы',
@@ -1138,11 +1217,14 @@ const I18N = {
     apply: 'Apply', total: 'Total', payCrypto: 'Pay with CryptoBot',
     payFunpay: 'Buy on FunPay', keyLabel: 'Your license key', copy: 'Copy',
     tariff30: '30 days', tariff60: '60 days', tariff90: '90 days', tariff180: '180 days', tariff0: 'Lifetime',
+    tariff1: '1 day', tariff2: '2 days', tariff3: '3 days',
     popular: 'Popular',
     analyticsTitle: 'Sales analytics', totalSold: 'Total sales', revenue: 'Revenue',
     byPeriod: 'By duration', byPromo: 'By promo code', noPromos: 'No promo codes yet',
     noPromo: 'No promo code', adminTools: 'Generate a key without payment',
     adminHint: 'The duration comes from the plan selected below.', adminGen: 'Generate key', adminForUser: '@username of the recipient (optional)',
+    admCosTitle: 'Cosmetic prices', admCosSub: 'Official catalog. Price changes apply to the market immediately.',
+    admCosItem: 'Item', admCosSlot: 'Type', admCosPrice: 'Price, ZC', admCosSave: 'Save', admCosSaved: 'Price updated', admCosEmpty: 'Catalog did not load — run cosmetics-shop.sql in Supabase.',
     activateTitle: 'Activate a key', activateHint: 'The timer starts on first activation.',
     activatePh: 'ZV-XXXX-XXXX-XXXX', activateBtn: 'Activate',
     faqTitle: 'Questions & answers',
@@ -1184,11 +1266,14 @@ const I18N = {
     apply: 'Zastosuj', total: 'Razem', payCrypto: 'Zapłać przez CryptoBot',
     payFunpay: 'Kup przez FunPay', keyLabel: 'Twój klucz licencyjny', copy: 'Kopiuj',
     tariff30: '30 dni', tariff60: '60 dni', tariff90: '90 dni', tariff180: '180 dni', tariff0: 'Dożywotnio',
+    tariff1: '1 dzień', tariff2: '2 dni', tariff3: '3 dni',
     popular: 'Popularny',
     analyticsTitle: 'Analityka sprzedaży', totalSold: 'Łącznie sprzedaży', revenue: 'Przychód',
     byPeriod: 'Według okresu', byPromo: 'Według kodów', noPromos: 'Brak kodów promocyjnych',
     noPromo: 'Bez kodu', adminTools: 'Generowanie klucza bez płatności',
     adminHint: 'Okres pochodzi z planu wybranego poniżej.', adminGen: 'Wygeneruj klucz', adminForUser: '@username odbiorcy (opcjonalnie)',
+    admCosTitle: 'Ceny kosmetyków', admCosSub: 'Oficjalny katalog. Zmiany ceny od razu działają w markecie.',
+    admCosItem: 'Przedmiot', admCosSlot: 'Typ', admCosPrice: 'Cena, ZC', admCosSave: 'Zapisz', admCosSaved: 'Cena zaktualizowana', admCosEmpty: 'Katalog się nie załadował — uruchom cosmetics-shop.sql w Supabase.',
     activateTitle: 'Aktywacja klucza', activateHint: 'Odliczanie zacznie się od pierwszej aktywacji.',
     activatePh: 'ZV-XXXX-XXXX-XXXX', activateBtn: 'Aktywuj',
     faqTitle: 'Pytania i odpowiedzi',
@@ -1631,6 +1716,75 @@ Object.keys(EXTRA6).forEach(l => Object.assign(I18N[l], EXTRA6[l]));
 const CFG_I18N = {"uk": {"navConfigs": "Конфіги", "cfgEyebrow": "Конфіги", "cfgTitle": "Конфіги й ресурс-паки від авторів", "cfgSub": "Готові налаштування від блогерів з промокодом Zontas. Скопіюй код і встав у клієнті: Configs → «Скачати за кодом».", "cfgEmpty": "Поки що ніхто не виклав конфіг.", "cfgCopy": "Скопіювати код", "cfgCopied": "Скопійовано!", "cfgBy": "автор"}, "ru": {"navConfigs": "Конфиги", "cfgEyebrow": "Конфиги", "cfgTitle": "Конфиги от авторов", "cfgSub": "Готовые настройки от блогеров с промокодом Zontas. Скопируй код и вставь в клиенте: Configs → «Скачать по коду».", "cfgEmpty": "Пока никто не выложил конфиг.", "cfgCopy": "Скопировать код", "cfgCopied": "Скопировано!", "cfgBy": "автор"}, "en": {"navConfigs": "Configs", "cfgEyebrow": "Configs", "cfgTitle": "Configs from creators", "cfgSub": "Ready-made setups from creators with a Zontas promo code. Copy the code and paste it in the client: Configs → “Download by code”.", "cfgEmpty": "No configs published yet.", "cfgCopy": "Copy code", "cfgCopied": "Copied!", "cfgBy": "by"}, "pl": {"navConfigs": "Konfigi", "cfgEyebrow": "Konfigi", "cfgTitle": "Konfigi od twórców", "cfgSub": "Gotowe ustawienia od twórców z kodem promocyjnym Zontas. Skopiuj kod i wklej w kliencie: Configs → „Pobierz po kodzie”.", "cfgEmpty": "Nikt jeszcze nie opublikował konfigu.", "cfgCopy": "Kopiuj kod", "cfgCopied": "Skopiowano!", "cfgBy": "autor"}};
 Object.keys(CFG_I18N).forEach(l => Object.assign(I18N[l], CFG_I18N[l]));
 
+/* ============ I18N: косметика ============ */
+const COS_I18N = {
+  uk: {
+    navCosmetics: 'Косметика', cosEyebrow: 'Косметика', cosTitle: 'Маркет косметики',
+    cosSub: 'Крила, рюкзаки та шапки для персонажа. Купуй за монети ZC — предмет назавжди прив’язується до твого ключа і з’являється в грі в розділі Cosmetics.',
+    cosAll: 'Усі', cosWings: 'Крила', cosBackpacks: 'Рюкзаки', cosHats: 'Шапки',
+    cosEmpty: 'Косметика ще не завантажилась або тимчасово недоступна.',
+    cosOwned: 'Куплено', cosBuy: 'Купити', cosLogin: 'Увійти, щоб купити',
+    cosNoKey: 'Немає активного ключа — купи ключ або активуй його, щоб прив’язати косметику.', cosNoKeyShort: 'Немає ключа',
+    cosBought: 'Косметику куплено! Перезайди в гру — вона вже в розділі Cosmetics.',
+    cosLow: 'Недостатньо монет ZC — поповни баланс у кабінеті.',
+    cosAlready: 'Ця косметика вже куплена для цього ключа.',
+    cosKeyLabel: 'Ключ для покупки', cosKeyHint: 'Косметика прив’язується до вибраного ключа.',
+    cosHow: 'Після покупки предмет з’явиться в грі: Cosmetics → Wings / Bodywear / Headwear.',
+    cosOfficial: 'Офіційний каталог Zontas · публікує команда',
+    cosPreviewBtn: '3D-огляд', cosPreviewHint: 'Потягни, щоб повернути модель',
+    cosPreviewClose: 'Закрити', cosPreviewErr: '3D-огляд не завантажився — спробуй пізніше.',
+  },
+  ru: {
+    navCosmetics: 'Косметика', cosEyebrow: 'Косметика', cosTitle: 'Маркет косметики',
+    cosSub: 'Крылья, рюкзаки и шапки для персонажа. Покупай за монеты ZC — предмет навсегда привязывается к твоему ключу и появляется в игре в разделе Cosmetics.',
+    cosAll: 'Все', cosWings: 'Крылья', cosBackpacks: 'Рюкзаки', cosHats: 'Шапки',
+    cosEmpty: 'Косметика ещё не загрузилась или временно недоступна.',
+    cosOwned: 'Куплено', cosBuy: 'Купить', cosLogin: 'Войти, чтобы купить',
+    cosNoKey: 'Нет активного ключа — купи ключ или активируй его, чтобы привязать косметику.', cosNoKeyShort: 'Нет ключа',
+    cosBought: 'Косметика куплена! Перезайди в игру — она уже в разделе Cosmetics.',
+    cosLow: 'Недостаточно монет ZC — пополни баланс в кабинете.',
+    cosAlready: 'Эта косметика уже куплена для этого ключа.',
+    cosKeyLabel: 'Ключ для покупки', cosKeyHint: 'Косметика привязывается к выбранному ключу.',
+    cosHow: 'После покупки предмет появится в игре: Cosmetics → Wings / Bodywear / Headwear.',
+    cosOfficial: 'Официальный каталог Zontas · публикует команда',
+    cosPreviewBtn: '3D-обзор', cosPreviewHint: 'Потяни, чтобы повернуть модель',
+    cosPreviewClose: 'Закрыть', cosPreviewErr: '3D-обзор не загрузился — попробуй позже.',
+  },
+  en: {
+    navCosmetics: 'Cosmetics', cosEyebrow: 'Cosmetics', cosTitle: 'Cosmetics market',
+    cosSub: 'Wings, backpacks and hats for your character. Buy with ZC coins — the item is bound to your key forever and shows up in-game under Cosmetics.',
+    cosAll: 'All', cosWings: 'Wings', cosBackpacks: 'Backpacks', cosHats: 'Hats',
+    cosEmpty: 'Cosmetics have not loaded yet or are temporarily unavailable.',
+    cosOwned: 'Owned', cosBuy: 'Buy', cosLogin: 'Log in to buy',
+    cosNoKey: 'No active key — buy or activate a key to bind cosmetics.', cosNoKeyShort: 'No key',
+    cosBought: 'Cosmetic purchased! Restart the game — it is already in the Cosmetics section.',
+    cosLow: 'Not enough ZC coins — top up your balance in the cabinet.',
+    cosAlready: 'This cosmetic is already owned for this key.',
+    cosKeyLabel: 'Key for purchase', cosKeyHint: 'The cosmetic is bound to the selected key.',
+    cosHow: 'After purchase the item appears in-game: Cosmetics → Wings / Bodywear / Headwear.',
+    cosOfficial: 'Official Zontas catalog · published by the team',
+    cosPreviewBtn: '3D preview', cosPreviewHint: 'Drag to rotate the model',
+    cosPreviewClose: 'Close', cosPreviewErr: '3D preview failed to load — try again later.',
+  },
+  pl: {
+    navCosmetics: 'Kosmetyki', cosEyebrow: 'Kosmetyki', cosTitle: 'Market kosmetykow',
+    cosSub: 'Skrzydla, plecaki i czapki dla postaci. Kupuj za monety ZC — przedmiot na zawsze wiaze sie z Twoim kluczem i pojawia sie w grze w sekcji Cosmetics.',
+    cosAll: 'Wszystkie', cosWings: 'Skrzydla', cosBackpacks: 'Plecaki', cosHats: 'Czapki',
+    cosEmpty: 'Kosmetyki jeszcze sie nie zaladowaly lub sa tymczasowo niedostepne.',
+    cosOwned: 'Kupione', cosBuy: 'Kup', cosLogin: 'Zaloguj sie, aby kupic',
+    cosNoKey: 'Brak aktywnego klucza — kup lub aktywuj klucz, aby przypisac kosmetyk.', cosNoKeyShort: 'Brak klucza',
+    cosBought: 'Kosmetyk kupiony! Uruchom gre ponownie — jest juz w sekcji Cosmetics.',
+    cosLow: 'Za malo monet ZC — doładuj saldo w panelu.',
+    cosAlready: 'Ten kosmetyk jest juz kupiony dla tego klucza.',
+    cosKeyLabel: 'Klucz do zakupu', cosKeyHint: 'Kosmetyk zostanie przypisany do wybranego klucza.',
+    cosHow: 'Po zakupie przedmiot pojawi sie w grze: Cosmetics → Wings / Bodywear / Headwear.',
+    cosOfficial: 'Oficjalny katalog Zontas · publikuje zespół',
+    cosPreviewBtn: 'Podgląd 3D', cosPreviewHint: 'Przeciągnij, aby obrócić model',
+    cosPreviewClose: 'Zamknij', cosPreviewErr: 'Podgląd 3D nie załadował się — spróbuj później.',
+  },
+};
+Object.keys(COS_I18N).forEach(l => Object.assign(I18N[l], COS_I18N[l]));
+
 /* ============ STATE ============ */
 let lang = localStorage.getItem('zv_lang') || 'uk';
 if (!I18N[lang]) lang = 'uk';
@@ -1692,7 +1846,7 @@ function showMsg(id, key, cls, params = {}) {
 }
 
 /* ============ ROUTER (вкладки) ============ */
-const SECTIONS = { features: 'features', keys: 'keys', pricing: 'pricing', community: 'community', arena: 'arena', configs: 'configs', faq: 'faq' };
+const SECTIONS = { features: 'features', keys: 'keys', pricing: 'pricing', community: 'community', arena: 'arena', configs: 'configs', cosmetics: 'cosmetics', faq: 'faq' };
 function route() {
   const h = (location.hash || '#/').replace(/^#\/?/, '');
   const view = h === 'cabinet' ? 'cabinet' : h === 'admin' ? 'admin' : 'home';
@@ -1810,6 +1964,7 @@ function applyLang() {
   if (gwLoaded) { renderGiveaways(); [...$('gwPrizes').querySelectorAll('select')].forEach(sel => [...sel.options].forEach(o => { o.textContent = gwPrizeLabel(o.value); })); }
   loadReviews();
   loadConfigs();
+  loadCosmetics();
   if (keysVisible) loadMyKeys();
   if (lastAnalytics) renderAnalytics(lastAnalytics);
   if (isAdminRole) { renderGenTariffs(); renderLicFilter(); renderLicRows(); }
@@ -1952,7 +2107,11 @@ $('activateBtn').onclick = async () => {
 };
 async function loadMyKeys() {
   renderAccount();
-  if (!canBuy()) { keysVisible = false; $('myKeysSection').classList.add('hidden'); tgDiagnose(); return; }
+  if (!canBuy()) {
+    keysVisible = false; $('myKeysSection').classList.add('hidden'); tgDiagnose();
+    cosOwned = new Set(); cosKeys = []; cosKey = null; renderCosKey(); renderCosmetics();
+    return;
+  }
   try {
     const res = await postJson(`${API_BASE}/my-keys`, buyerBody());
     if (res.status === 401 && inTg) tgDiagnose();
@@ -1961,6 +2120,7 @@ async function loadMyKeys() {
     keysVisible = true;
     $('myKeysSection').classList.remove('hidden');
     loadWallet(); loadAuthor(); loadMyItems().then(() => { if (lastConfigs) renderConfigs(lastConfigs); });
+    loadMyCosmetics().then(() => renderCosmetics());
     renderMyKeys(data.keys || []);
   } catch { keysVisible = false; $('myKeysSection').classList.add('hidden'); }
 }
@@ -2138,7 +2298,7 @@ document.querySelectorAll('#arenaTabs button').forEach(b => b.onclick = () => {
 let cmdkSel = 0, cmdkItems = [];
 function cmdkAll() {
   const nav = [['#/', 'cmdkHome', '🏠'], ['#/features', 'navFeatures', '✨'], ['#/keys', 'navKeys', '🔑'], ['#/pricing', 'navPricing', '💳'],
-    ['#/community', 'navCommunity', '💬'], ['#/arena', 'navArena', '🏆'], ['#/configs', 'navConfigs', '🧩'], ['#/cabinet', 'navCabinet', '👤']]
+    ['#/community', 'navCommunity', '💬'], ['#/arena', 'navArena', '🏆'], ['#/configs', 'navConfigs', '🧩'], ['#/cosmetics', 'navCosmetics', '🎩'], ['#/cabinet', 'navCabinet', '👤']]
     .map(([h, k, ic]) => ({ ic, label: t(k), grp: t('cmdkNav'), run: () => { location.hash = h; if (location.hash === h) route(); } }));
   const acts = [
     { ic: '⬇️', label: t('cmdkDownload'), grp: t('cmdkAct'), run: () => { location.hash = '#/cabinet'; setTimeout(() => $('launcherBtn').click(), 300); } },
@@ -2762,6 +2922,403 @@ function renderConfigs(list) {
     grid.append(card);
   });
 }
+/* ============ МАРКЕТ КОСМЕТИКИ ============ */
+let cosCatalog = null, cosOwned = new Set(), cosKeys = [], cosKey = null, cosFilter = 'all';
+const cosMask = (k) => k ? `${String(k).slice(0, 4)}…${String(k).slice(-4)}` : '';
+const cosIcon = (slot) => slot === 'wings' ? '🪽' : slot === 'backpack' ? '🎒' : '🎩';
+function cosIconSvg(slot) {
+  const wrap = (inner) => `<svg class="cos-ico" viewBox="0 0 64 64" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  if (slot === 'wings') return wrap('<path d="M30 24c-6-7-15-9-22-6 2 9 8 16 16 20-4 4-5 9-3 14 9-1 15-7 18-15"/><path d="M34 24c6-7 15-9 22-6-2 9-8 16-16 20 4 4 5 9 3 14-9-1-15-7-18-15"/>');
+  if (slot === 'backpack') return wrap('<rect x="17" y="20" width="30" height="32" rx="8"/><path d="M24 20v-4a8 8 0 0 1 16 0v4"/><rect x="23" y="33" width="18" height="11" rx="3.5"/>');
+  return wrap('<path d="M19 46h26"/><path d="M24 46V27a8 8 0 0 1 16 0v19"/><path d="M20 27h24v6H20z"/>');
+}
+
+async function loadCosmetics(force) {
+  if (cosCatalog === null || force) {
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/zv_cosmetics?select=id,name,slot,price,description,sort&enabled=eq.true&id=like.wear_*&order=sort.asc`, { headers: { apikey: SB_KEY } });
+      cosCatalog = res.ok ? await res.json() : [];
+      if (!Array.isArray(cosCatalog)) cosCatalog = [];
+    } catch { cosCatalog = []; }
+  }
+  await loadMyCosmetics();
+  renderCosmetics();
+}
+
+async function loadMyCosmetics() {
+  if (!canBuy()) { cosOwned = new Set(); cosKeys = []; cosKey = null; renderCosKey(); return; }
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'cosmetic_owned', key: cosKey || undefined }));
+    if (!r.ok) return;
+    const d = await r.json();
+    cosKeys = Array.isArray(d.keys) ? d.keys : [];
+    cosKey = d.key || (cosKeys[0] && cosKeys[0].key) || null;
+    cosOwned = new Set(Array.isArray(d.ids) ? d.ids : []);
+    renderCosKey();
+  } catch {}
+}
+
+function renderCosKey() {
+  const box = $('cosKeyBox'), sel = $('cosKeySel');
+  if (!box || !sel) return;
+  box.classList.toggle('hidden', !canBuy() || cosKeys.length < 2);
+  sel.innerHTML = cosKeys.map(k => `<option value="${esc(k.key)}"${k.key === cosKey ? ' selected' : ''}>${esc(k.nickname || 'key')} · ${esc(cosMask(k.key))}</option>`).join('');
+  sel.onchange = async () => { cosKey = sel.value; await loadMyCosmetics(); renderCosmetics(); };
+}
+
+function renderCosmetics() {
+  const grid = $('cosGrid');
+  if (!grid) return;
+  if (cosCatalog === null) {
+    grid.innerHTML = `<p class="text-sm px-2" style="color:var(--muted2)">${esc(t('cosEmpty'))}</p>`;
+    return;
+  }
+  const list = cosCatalog.filter(c => cosFilter === 'all' || c.slot === cosFilter);
+  grid.innerHTML = '';
+  if (!list.length) {
+    grid.innerHTML = `<p class="text-sm px-2" style="color:var(--muted2)">${esc(t('cosEmpty'))}</p>`;
+    return;
+  }
+  list.forEach(c => {
+    const owned = cosOwned.has(c.id);
+    const card = document.createElement('div');
+    card.className = 'glass item-card';
+    const cover = document.createElement('div');
+    cover.className = 'item-cover';
+    cover.style.display = 'grid';
+    cover.style.placeItems = 'center';
+    cover.style.fontSize = '58px';
+    cover.innerHTML = cosIconSvg(c.slot);
+    const price = document.createElement('span');
+    price.className = 'price-pill' + (owned ? ' free' : '');
+    price.textContent = owned ? `✓ ${t('cosOwned')}` : `${coinsFmt(c.price)} ZC`;
+    cover.append(price);
+    const kind = document.createElement('span');
+    kind.className = 'kind kind-pill';
+    kind.textContent = c.slot === 'wings' ? t('cosWings') : c.slot === 'backpack' ? t('cosBackpacks') : t('cosHats');
+    cover.append(kind);
+    const pv = document.createElement('button');
+    pv.type = 'button';
+    pv.className = 'cos3d-open';
+    pv.textContent = `◈ ${t('cosPreviewBtn')}`;
+    pv.onclick = (e) => { e.stopPropagation(); openCosPreview(c); };
+    cover.append(pv);
+    cover.style.cursor = 'pointer';
+    cover.title = t('cosPreviewBtn');
+    cover.onclick = () => openCosPreview(c);
+
+    const body = document.createElement('div');
+    body.className = 'p-6 flex flex-col gap-3 flex-1';
+    const name = document.createElement('div');
+    name.className = 'text-lg font-bold truncate';
+    name.textContent = c.name;
+    const desc = document.createElement('p');
+    desc.className = 'text-sm leading-relaxed';
+    desc.style.color = 'var(--muted)';
+    desc.textContent = c.description || t('cosHow');
+    body.append(name, desc);
+
+    if (owned) {
+      const ok = document.createElement('div');
+      ok.className = 'text-xs mt-auto flex items-center gap-1.5 font-semibold';
+      ok.style.color = 'var(--accent)';
+      ok.textContent = `✓ ${t('cosOwned')}`;
+      body.append(ok);
+    } else {
+      const buy = document.createElement('button');
+      buy.className = 'btn-accent px-4 py-2.5 text-sm font-semibold mt-auto';
+      buy.textContent = !canBuy() ? t('cosLogin') : !cosKey ? t('cosNoKeyShort') : `${t('cosBuy')} · ${coinsFmt(c.price)} ZC`;
+      buy.onclick = () => buyCosmetic(c, buy);
+      body.append(buy);
+    }
+    card.append(cover, body);
+    grid.append(card);
+  });
+}
+
+async function buyCosmetic(c, btn) {
+  if (!canBuy()) return openAuth('in');
+  if (!cosKey) return toast(t('cosNoKey'));
+  if (!(await askConfirm(`${c.name} — ${coinsFmt(c.price)} ZC?`))) return;
+  btn.disabled = true;
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'cosmetic_buy', key: cosKey, id: c.id }));
+    const d = await r.json();
+    if (!r.ok) {
+      if (d.error === 'not_enough') {
+        toast(t('cosLow'));
+        location.hash = '#/cabinet';
+        setTimeout(() => $('walTopBox').classList.remove('hidden'), 400);
+      } else if (d.error === 'already_bought') toast(t('cosAlready'));
+      else if (d.error === 'not_found') toast(t('cosNoKey'));
+      else toast(t('pay_error'));
+      return;
+    }
+    cosOwned.add(c.id);
+    toast(t('cosBought'));
+    loadWallet();
+    renderCosmetics();
+  } catch { toast(t('conn_error')); }
+  finally { btn.disabled = false; }
+}
+
+document.querySelectorAll('#cosTabs [data-cos]').forEach(b => b.onclick = () => {
+  cosFilter = b.dataset.cos;
+  document.querySelectorAll('#cosTabs [data-cos]').forEach(x => x.classList.toggle('active', x === b));
+  renderCosmetics();
+});
+
+/* ============ 3D-ОГЛЯД КОСМЕТИКИ ============ */
+let threeLoader = null;
+function loadThree() {
+  if (window.THREE) return Promise.resolve(window.THREE);
+  if (!threeLoader) {
+    threeLoader = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
+      s.async = true;
+      s.onload = () => (window.THREE ? resolve(window.THREE) : reject(new Error('three')));
+      s.onerror = () => reject(new Error('three'));
+      document.head.appendChild(s);
+    });
+  }
+  return threeLoader;
+}
+
+const cos3d = {
+  open: false, raf: 0, yaw: 0.4, pitch: 0.08, dist: 3.6, centerY: 1.2,
+  dragging: false, lastX: 0, lastY: 0,
+  renderer: null, scene: null, camera: null, root: null, tex: null, geometries: [], materials: [],
+};
+
+function cos3dSlotLabel(slot) {
+  return slot === 'wings' ? t('cosWings') : slot === 'backpack' ? t('cosBackpacks') : t('cosHats');
+}
+
+function buildPlayerModel(THREE) {
+  const g = new THREE.Group();
+  const mat = (color) => new THREE.MeshLambertMaterial({ color });
+  const box = (w, h, d, x, y, z, color) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+    m.position.set(x, y, z);
+    g.add(m);
+  };
+  // model space: 1 unit = 1/16 block, Y from feet (0) to head top (32)
+  box(8, 8, 8, 0, 28, 0, 0xd9a47c);            // head
+  box(8.5, 2.2, 8.5, 0, 31.3, 0.15, 0x2a1b14);  // hair
+  box(1.1, 1.2, 0.25, -2, 27.9, -4.05, 0x1b1b22); // left eye
+  box(1.1, 1.2, 0.25, 2, 27.9, -4.05, 0x1b1b22);  // right eye
+  box(2.6, 0.5, 0.25, 0, 25.9, -4.05, 0x8c5a45);  // mouth
+  box(8, 12, 4, 0, 18, 0, 0x4c5fd5);            // torso
+  box(4, 12, 4, -6, 18, 0, 0x3b4bb3);           // left arm
+  box(4, 12, 4, 6, 18, 0, 0x3b4bb3);            // right arm
+  box(4, 12, 4, -2, 6, 0, 0x1e2742);            // left leg
+  box(4, 12, 4, 2, 6, 0, 0x1e2742);             // right leg
+  box(4.2, 2, 4.3, -2, 1, -0.1, 0x111219);      // left shoe
+  box(4.2, 2, 4.3, 2, 1, -0.1, 0x111219);       // right shoe
+  return g;
+}
+
+function quadsGeometry(THREE, quads) {
+  const pos = [], uv = [];
+  for (const q of quads) {
+    if (!q || q.length < 20) continue;
+    const p = [[q[0], q[1], q[2]], [q[5], q[6], q[7]], [q[10], q[11], q[12]], [q[15], q[16], q[17]]];
+    const u = [[q[3], q[4]], [q[8], q[9]], [q[13], q[14]], [q[18], q[19]]];
+    const order = [0, 1, 2, 0, 2, 3];
+    for (const i of order) {
+      pos.push(p[i][0], p[i][1], p[i][2]);
+      uv.push(u[i][0], u[i][1]);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function disposeCos3dScene() {
+  if (cos3d.root) {
+    cos3d.root.traverse((o) => {
+      if (o.geometry) { try { o.geometry.dispose(); } catch {} }
+      if (o.material) {
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of ms) { try { m.dispose(); } catch {} }
+      }
+    });
+  }
+  for (const g of cos3d.geometries) { try { g.dispose(); } catch {} }
+  for (const m of cos3d.materials) { try { m.dispose(); } catch {} }
+  if (cos3d.tex) { try { cos3d.tex.dispose(); } catch {} }
+  cos3d.geometries = []; cos3d.materials = []; cos3d.tex = null;
+  if (cos3d.root && cos3d.scene) { try { cos3d.scene.remove(cos3d.root); } catch {} }
+  cos3d.root = null;
+}
+
+function ensureCos3dRenderer(THREE) {
+  if (cos3d.renderer) return cos3d.renderer;
+  const canvas = $('cos3dCanvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setClearColor(0x000000, 0);
+  cos3d.renderer = renderer;
+  return renderer;
+}
+
+function resizeCos3d() {
+  if (!cos3d.renderer || !cos3d.camera) return;
+  const stage = $('cos3dStage');
+  const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
+  cos3d.renderer.setSize(w, h, false);
+  cos3d.camera.aspect = w / h;
+  cos3d.camera.updateProjectionMatrix();
+}
+
+function mountCos3d(THREE, data, n, c) {
+  disposeCos3dScene();
+  const renderer = ensureCos3dRenderer(THREE);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 100);
+  cos3d.scene = scene;
+  cos3d.camera = camera;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.88));
+  const key = new THREE.DirectionalLight(0xffffff, 0.72); key.position.set(2.5, 4.5, -4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xa78bfa, 0.55); rim.position.set(-3, 2.5, 3.5); scene.add(rim);
+
+  const root = new THREE.Group();
+  root.scale.setScalar(1 / 16);
+  scene.add(root);
+  cos3d.root = root;
+
+  root.add(buildPlayerModel(THREE));
+
+  if (data.quads && data.quads.length) {
+    const geo = quadsGeometry(THREE, data.quads);
+    cos3d.geometries.push(geo);
+    const tex = new THREE.TextureLoader().load(`assets/cosmetics/textures/cosmetic_${n}.png`);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1;
+    if ('encoding' in tex) tex.encoding = THREE.sRGBEncoding;
+    cos3d.tex = tex;
+    const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide });
+    cos3d.materials.push(mat);
+    root.add(new THREE.Mesh(geo, mat));
+  }
+
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(1.15, 48),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.01;
+  root.add(shadow);
+
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const radius = Math.max(size.y, Math.sqrt(size.x * size.x + size.z * size.z));
+  const fov = THREE.MathUtils.degToRad(camera.fov);
+  const dist = (radius / 2) / Math.tan(fov / 2) * 1.22;
+  cos3d.dist = Math.max(1.6, dist);
+  cos3d.centerY = center.y;
+  cos3d.yaw = 0.45;
+  cos3d.pitch = 0.06;
+
+  resizeCos3d();
+  positionCos3dCamera();
+  $('cos3dLoading').classList.add('hidden');
+  $('cos3dLoading').innerHTML = '<span class="spinner"></span>';
+
+  cancelAnimationFrame(cos3d.raf);
+  const tick = () => {
+    if (!cos3d.open || !cos3d.scene || !cos3d.renderer) return;
+    cos3d.raf = requestAnimationFrame(tick);
+    if (!cos3d.dragging) cos3d.yaw += 0.0042;
+    if (cos3d.root) cos3d.root.rotation.y = cos3d.yaw;
+    cos3d.renderer.render(cos3d.scene, cos3d.camera);
+  };
+  tick();
+}
+
+function positionCos3dCamera() {
+  const c = cos3d.camera;
+  if (!c) return;
+  const cp = Math.cos(cos3d.pitch), sp = Math.sin(cos3d.pitch);
+  c.position.set(0, cos3d.centerY + cos3d.dist * sp, -cos3d.dist * cp);
+  c.lookAt(0, cos3d.centerY, 0);
+  c.updateProjectionMatrix();
+}
+
+function openCosPreview(c) {
+  const modal = $('cos3d');
+  if (!modal) return;
+  const m = /^wear_(\d+)$/.exec(String(c.id || ''));
+  cos3d.open = true;
+  $('cos3dName').textContent = c.name || '';
+  $('cos3dKind').textContent = cos3dSlotLabel(c.slot);
+  $('cos3dLoading').classList.remove('hidden');
+  $('cos3dLoading').innerHTML = '<span class="spinner"></span>';
+  modal.classList.add('open');
+  document.body.classList.add('sheet-lock');
+  if (!m) {
+    $('cos3dLoading').innerHTML = `<span class="text-sm px-6 text-center" style="color:var(--muted)">${esc(t('cosPreviewErr'))}</span>`;
+    return;
+  }
+  const n = m[1];
+  Promise.all([
+    loadThree(),
+    fetch(`assets/cosmetics/preview/${n}.json`).then(r => { if (!r.ok) throw new Error('preview'); return r.json(); }),
+  ]).then(([THREE, data]) => {
+    if (!cos3d.open) return;
+    mountCos3d(THREE, data, n, c);
+  }).catch(err => {
+    console.warn('[cos3d]', err);
+    $('cos3dLoading').innerHTML = `<span class="text-sm px-6 text-center" style="color:var(--muted)">${esc(t('cosPreviewErr'))}</span>`;
+  });
+}
+
+function closeCosPreview() {
+  cos3d.open = false;
+  cos3d.dragging = false;
+  cancelAnimationFrame(cos3d.raf);
+  $('cos3d').classList.remove('open');
+  document.body.classList.remove('sheet-lock');
+}
+
+document.querySelectorAll('[data-cos3d-close]').forEach(el => el.onclick = closeCosPreview);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cos3d.open) closeCosPreview(); });
+(function bindCos3dDrag() {
+  const stage = $('cos3dStage');
+  if (!stage) return;
+  stage.addEventListener('pointerdown', (e) => {
+    if (!cos3d.open) return;
+    cos3d.dragging = true;
+    cos3d.lastX = e.clientX;
+    cos3d.lastY = e.clientY;
+    try { stage.setPointerCapture(e.pointerId); } catch {}
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!cos3d.open || !cos3d.dragging) return;
+    const dx = e.clientX - cos3d.lastX;
+    const dy = e.clientY - cos3d.lastY;
+    cos3d.lastX = e.clientX;
+    cos3d.lastY = e.clientY;
+    cos3d.yaw += dx * 0.011;
+    cos3d.pitch = Math.max(-0.35, Math.min(0.65, cos3d.pitch + dy * 0.004));
+    positionCos3dCamera();
+  });
+  const up = () => { cos3d.dragging = false; };
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', up);
+  stage.addEventListener('pointerleave', up);
+  window.addEventListener('resize', () => { if (cos3d.open) resizeCos3d(); });
+})();
+
 async function loadReviews() {
   try {
     const res = await fetch(`${API_BASE}/reviews?lang=${encodeURIComponent(lang)}`);
@@ -2899,9 +3456,11 @@ function renderAnalytics(d) {
   $('admLogout').classList.toggle('hidden', !adminToken);
   $('adminTools').classList.toggle('hidden', !isAdminRole);
   $('licBlock').classList.toggle('hidden', !isAdminRole);
+  $('cosPriceBlock').classList.toggle('hidden', !isAdminRole);
   $('gwBlock').classList.toggle('hidden', !isAdminRole);
   $('payBlock').classList.toggle('hidden', !isAdminRole);
   if (isAdminRole) loadPayouts();
+  if (isAdminRole) loadCosPrices();
   if (isAdminRole && !gwLoaded) { gwLoaded = true; gwInitForm(); loadGiveaways(); loadBotStatus(); }
 
   $('admCurrency').innerHTML = Object.keys(PRICE_TABLE).map(c => `<button data-c="${c}" class="${c === admCurrency ? 'active' : ''}">${c}</button>`).join('');
@@ -2951,7 +3510,7 @@ function renderAnalytics(d) {
 
 /* генератор */
 function renderGenTariffs() {
-  $('genTariff').innerHTML = TARIFFS.map(tr => `<button data-id="${tr.id}" class="${String(tr.id) === String(genTariff) ? 'active' : ''}">${tariffLabel(tr.id)}</button>`).join('');
+  $('genTariff').innerHTML = ADMIN_TARIFFS.map(tr => `<button data-id="${tr.id}" class="${String(tr.id) === String(genTariff) ? 'active' : ''}">${tariffLabel(tr.id)}</button>`).join('');
   $('genTariff').querySelectorAll('button').forEach(b => b.onclick = () => { genTariff = b.dataset.id === 'beta' ? 'beta' : +b.dataset.id; renderGenTariffs(); });
 }
 $('cntMinus').onclick = () => { genCount = Math.max(1, genCount - 1); $('cntVal').textContent = genCount; };
@@ -2974,6 +3533,60 @@ $('adminGenBtn').onclick = async () => {
   finally { btn.disabled = false; }
 };
 $('adminCopyBtn').onclick = () => copy(lastGenerated.join('\n'));
+
+/* ціни косметики */
+let cosPriceList = null;
+async function loadCosPrices(force) {
+  const tbody = $('cosPriceRows');
+  if (!tbody) return;
+  if (cosPriceList && !force) { renderCosPrices(); return; }
+  try {
+    const res = await postJson(`${API_BASE}/admin-generate`, authBody({ action: 'cosmetics_list' }));
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || t('pay_error'));
+    cosPriceList = Array.isArray(d.rows) ? d.rows : [];
+    renderCosPrices();
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="4" class="text-sm" style="color:var(--muted2)">${esc(t('admCosEmpty'))}</td></tr>`;
+  }
+}
+function renderCosPrices() {
+  const tbody = $('cosPriceRows');
+  if (!tbody) return;
+  const rows = cosPriceList || [];
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="4" class="text-sm" style="color:var(--muted2)">${esc(t('admCosEmpty'))}</td></tr>`; return; }
+  tbody.innerHTML = rows.map(c => {
+    const slot = c.slot === 'wings' ? t('cosWings') : c.slot === 'backpack' ? t('cosBackpacks') : t('cosHats');
+    return `<tr>
+      <td class="font-semibold">${esc(c.name)}<div class="text-[11px] mt-0.5" style="color:var(--muted2)">${esc(c.id)}</div></td>
+      <td><span class="pill beta">${esc(slot)}</span></td>
+      <td><input class="field px-3 py-2 text-sm" type="number" min="0" max="1000000" step="1" value="${Number(c.price) || 0}" data-price="${esc(c.id)}" style="max-width:130px" /></td>
+      <td class="text-right"><button class="btn-accent px-4 py-2 text-xs" data-save="${esc(c.id)}">${esc(t('admCosSave'))}</button></td>
+    </tr>`;
+  }).join('');
+  tbody.querySelectorAll('[data-save]').forEach(btn => btn.onclick = async () => {
+    const id = btn.dataset.save;
+    const input = tbody.querySelector(`[data-price="${CSS.escape(id)}"]`);
+    const price = Math.max(0, Math.round(Number(input.value) || 0));
+    btn.disabled = true;
+    try {
+      const res = await postJson(`${API_BASE}/admin-generate`, authBody({ action: 'cosmetic_price_set', id, price }));
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || t('pay_error'));
+      const row = (cosPriceList || []).find(x => x.id === id);
+      if (row) row.price = price;
+      if (Array.isArray(cosCatalog)) {
+        const cat = cosCatalog.find(x => x.id === id);
+        if (cat) cat.price = price;
+        renderCosmetics();
+      }
+      input.value = price;
+      toast(t('admCosSaved'));
+    } catch (e) { toast(e.message || t('conn_error')); }
+    finally { btn.disabled = false; }
+  });
+}
+$('cosPriceReload').onclick = () => loadCosPrices(true);
 
 /* ліцензії */
 const FILTERS = [['all', 'fAll'], ['active', 'fActive'], ['expired', 'fExpired'], ['admin', 'fAdmin'], ['payment', 'fPayment'], ['revoked', 'fRevoked']];
@@ -3053,7 +3666,7 @@ $('licSheet').querySelectorAll('[data-op]').forEach(b => b.onclick = async () =>
 
 /* ============ РОЗІГРАШІ (адмінка) ============ */
 let gwLoaded = false, gwRows = [], gwLang = 'uk', gwCurrent = null, gwPost = null;
-const GW_TARIFFS = ['30', '60', '90', '180', '0', 'beta'];
+const GW_TARIFFS = ['1', '2', '3', '30', '60', '90', '180', '0', 'beta'];
 const gwPrizeLabel = (tr) => tr === 'beta' ? tariffLabel('beta') : tariffLabel(Number(tr));
 const admPost = async (action, extra = {}) => {
   const res = await postJson(`${API_BASE}/admin-generate`, authBody({ action, ...extra }));

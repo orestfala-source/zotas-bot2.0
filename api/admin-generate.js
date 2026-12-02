@@ -6,7 +6,7 @@ import { rateLimit, clientIp, dbFail } from '../lib/security.js';
 import { giveawayAdmin, botStatus, botSetup } from '../lib/giveaway.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
-const VALID_DAYS = [30, 60, 90, 180, 0];
+const VALID_DAYS = [1, 2, 3, 30, 60, 90, 180, 0];
 
 
 const LIST_FIELDS = 'key_string, status, source, channel, tariff_days, activated_at, expires_at, created_at, tg_username, email, issued_by, amount, promo_code, zv_hwid';
@@ -42,6 +42,8 @@ export default async function handler(req, res) {
   const issuer = user.username || String(user.id);
 
   if (action === 'list') return list(body, res);
+  if (action === 'cosmetics_list') return cosmeticsList(res);
+  if (action === 'cosmetic_price_set') return cosmeticPriceSet(body, res);
   if (action.startsWith('gw_')) return giveawayAdmin(action, body, res, issuer, user);
   if (action === 'payouts') return payouts(res);
   if (action === 'payout_mark') {
@@ -108,6 +110,32 @@ async function list(body, res) {
   const { data, error } = await query;
   if (error) return dbFail(res, 'admin', error);
   res.json({ rows: data || [] });
+}
+
+async function cosmeticsList(res) {
+  const { data, error } = await sb
+    .from('zv_cosmetics')
+    .select('id, name, slot, price, description, enabled, sort')
+    .like('id', 'wear_%')
+    .order('sort', { ascending: true });
+  if (error) return dbFail(res, 'cosmetics_list', error);
+  res.json({ rows: data || [] });
+}
+
+async function cosmeticPriceSet(body, res) {
+  const id = String(body.id || '').trim();
+  const price = Math.round(Number(body.price));
+  if (!/^wear_\d+$/.test(id)) return res.status(400).json({ error: 'bad_id' });
+  if (!Number.isFinite(price) || price < 0 || price > 1000000) return res.status(400).json({ error: 'bad_price' });
+  const { data, error } = await sb
+    .from('zv_cosmetics')
+    .update({ price })
+    .eq('id', id)
+    .select('id, name, slot, price, description, enabled, sort')
+    .maybeSingle();
+  if (error) return dbFail(res, 'cosmetic_price_set', error);
+  if (!data) return res.status(404).json({ error: 'not_found' });
+  res.json({ ok: true, row: data });
 }
 
 async function update(body, res, issuer) {
