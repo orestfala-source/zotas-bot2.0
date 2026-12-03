@@ -3,6 +3,7 @@ import { resolveBuyer } from '../lib/account.js';
 import { getPriceTable } from '../lib/pricing.js';
 import { rememberInvoice } from '../lib/payments.js';
 import { limited } from '../lib/security.js';
+import { findPromo } from '../lib/promo.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -45,14 +46,8 @@ export default async function handler(req, res) {
   let discount = 0;
   let promoCode = null;
   if (promo) {
-    const code = String(promo).trim().toUpperCase().slice(0, 32);
-    const { data } = await sb
-      .from('promo_codes').select('code, discount_percent, active')
-      .eq('code', code).maybeSingle();
-    if (data && data.active) {
-      promoCode = data.code;
-      discount = data.discount_percent;
-    }
+    const p = await findPromo(promo, buyer);
+    if (p) { promoCode = p.code; discount = p.discount_percent; }
   }
 
   const amount = +(table[tariffId] * (1 - discount / 100)).toFixed(2);

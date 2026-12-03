@@ -635,6 +635,65 @@
     .rar.legendary { color: #fbbf24; background: rgba(251,191,36,.15); box-shadow: 0 0 14px rgba(251,191,36,.25); }
     .item-card.r-legendary { box-shadow: inset 0 0 0 1px rgba(251,191,36,.45), 0 18px 50px rgba(251,191,36,.12) !important; }
     .item-card.r-epic { box-shadow: inset 0 0 0 1px rgba(192,132,252,.35), 0 18px 50px rgba(0,0,0,.35) !important; }
+
+    /* ===== АДВЕНТ-КАЛЕНДАР ===== */
+    .adv-wrap { position: relative; overflow: hidden; padding: clamp(22px, 4vw, 44px); border-radius: 32px;
+      background: radial-gradient(120% 80% at 100% 0%, rgba(120,190,255,.22), transparent 55%), radial-gradient(90% 70% at 0% 100%, rgba(var(--accent-rgb), .25), transparent 60%), linear-gradient(160deg, rgba(20,34,72,.75), rgba(14,10,30,.8)) !important; }
+    .adv-snow { position: absolute; inset: -60px 0 0; pointer-events: none; opacity: .5;
+      background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(1.5px 1.5px at 90px 80px, #dff3ff, transparent), radial-gradient(2.5px 2.5px at 160px 20px, #fff, transparent), radial-gradient(1px 1px at 230px 120px, #fff, transparent), radial-gradient(2px 2px at 300px 60px, #fff, transparent);
+      background-size: 340px 170px; animation: cosSnow 12s linear infinite; }
+    .adv-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+    .adv-axi { width: clamp(120px, 16vw, 200px); flex-shrink: 0; }
+    @media (max-width: 1023px) { .adv-axi { position: absolute; right: -6px; top: -8px; width: 92px; } .adv-head .h-sec { padding-right: 70px; } }
+    .adv-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .adv-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+    .adv-chip .coin { width: 18px; height: 18px; font-size: 9px; }
+    .adv-grid { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 14px); margin-top: 28px; }
+    .door { position: relative; aspect-ratio: 1; perspective: 700px; border: 0; padding: 0; background: none; color: #fff; font-family: var(--head); }
+    .door .f, .door .b { position: absolute; inset: 0; border-radius: clamp(10px, 1.6vw, 18px); display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+    .door .f { background: linear-gradient(150deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(255,255,255,.08); }
+    .door .f .n { font-size: clamp(18px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+    .door .f .s { position: absolute; bottom: 8%; font: 700 clamp(8px, 1vw, 11px) Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+    .door .f .bow { position: absolute; top: 7%; right: 8%; font-size: clamp(10px, 1.4vw, 16px); }
+    .door .b { transform: rotateY(180deg); background: linear-gradient(150deg, rgba(var(--accent-rgb), .35), rgba(255,255,255,.05)); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .5);
+      flex-direction: column; text-align: center; padding: 6%; }
+    .door .b .v { font-size: clamp(13px, 2.2vw, 24px); font-weight: 800; letter-spacing: -.03em; }
+    .door .b .c { font: 600 clamp(8px, .9vw, 11px) Inter, sans-serif; opacity: .75; margin-top: 3px; }
+    .door.opened .f { transform: rotateY(-180deg); } .door.opened .b { transform: rotateY(0); }
+    .door.locked { cursor: default; } .door.locked .f { opacity: .45; }
+    .door.ready { cursor: pointer; }
+    .door.ready .f { background: linear-gradient(150deg, rgba(var(--accent-rgb), .55), rgba(232,121,249,.25)); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 10px 30px rgba(var(--accent-rgb), .45); animation: doorBob 2.6s ease-in-out infinite; }
+    .door.ready:hover .f { filter: brightness(1.15); }
+    .door.today .f::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid #fff; opacity: .8; animation: ping2 1.8s ease-out infinite; }
+    .door.big .f { background: linear-gradient(150deg, rgba(250,204,21,.45), rgba(255,120,60,.2)); }
+    .door.big.ready .f { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 10px 30px rgba(250,204,21,.45); }
+    .door.busy .f { animation: shake .5s ease-in-out infinite; }
+    @keyframes doorBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes ping2 { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.12); opacity: 0; } }
+    @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+    .adv-modal { position: fixed; inset: 0; z-index: 85; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .adv-modal.open { display: flex; }
+    .adv-back { position: absolute; inset: 0; background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .adv-card { position: relative; width: min(440px, 100%); padding: 26px 24px 22px; text-align: center; border-radius: 30px; overflow: hidden; animation: drop .5s cubic-bezier(.2,.9,.3,1.25);
+      background: linear-gradient(160deg, var(--sheet-a), var(--sheet-b)) !important; }
+    .adv-day { font: 700 12px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-top: 6px; }
+    .adv-phrase { font-family: var(--head); font-size: 19px; font-weight: 600; line-height: 1.35; letter-spacing: -.02em; margin-top: 10px; }
+    .adv-reward { margin-top: 18px; font-family: var(--head); font-size: 34px; font-weight: 800; letter-spacing: -.04em; }
+    .adv-reward small { display: block; font: 600 13px Inter, sans-serif; color: var(--muted); letter-spacing: 0; margin-top: 2px; }
+    .adv-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .adv-confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: conf 1.8s cubic-bezier(.2,.6,.4,1) forwards; }
+    @keyframes conf { to { transform: translateY(560px) rotate(720deg); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .door.ready .f, .door.today .f::after { animation: none; } }
+    .door .b { display: flex; align-items: center; justify-content: center; }
+    @media (min-width: 1024px) {
+      .adv-wrap { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+      .adv-head { flex-direction: column; align-items: flex-start; }
+      .adv-axi { width: 170px; margin-top: 8px; }
+      .adv-grid { margin-top: 0; }
+      #advNote { grid-column: 1 / -1; margin-top: 0; }
+    }
+    .door .b .v { white-space: nowrap; font-size: clamp(11px, 1.7vw, 21px); }
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -736,6 +795,49 @@
       <div class="marquee"><div class="marquee-track" id="marq1"></div></div>
       <div class="marquee rev mt-3"><div class="marquee-track" id="marq2"></div></div>
     </section>
+
+    <!-- ADVENT CALENDAR -->
+    <section id="advent" class="max-w-6xl mx-auto px-4 pt-28 hidden">
+      <div class="adv-wrap glass">
+        <div class="adv-snow" aria-hidden="true"></div>
+        <div class="adv-head">
+          <div>
+            <div class="eyebrow" data-i18n="advEyebrow"></div>
+            <h2 class="h-sec mt-3" data-i18n="advTitle"></h2>
+            <p class="sub mt-3 max-w-xl" data-i18n="advSub"></p>
+            <div class="adv-meta mt-5">
+              <span class="adv-chip"><span class="coin">Z</span> <span data-i18n="advChipCoins"></span></span>
+              <span class="adv-chip">％ <span data-i18n="advChipSale"></span></span>
+              <span class="adv-chip" id="advNext"></span>
+            </div>
+          </div>
+          <img class="axi adv-axi" src="assets/axi/santa.webp" alt="">
+        </div>
+        <div id="advGrid" class="adv-grid"></div>
+        <p id="advNote" class="text-xs mt-5" style="color:var(--muted2)"></p>
+      </div>
+    </section>
+
+    <!-- вікно нагороди -->
+    <div id="advModal" class="adv-modal" aria-hidden="true">
+      <div class="adv-back" data-adv-close></div>
+      <div class="adv-card glass">
+        <div class="adv-confetti" id="advConfetti"></div>
+        <img class="axi" id="advAxi" src="assets/axi/cheer.webp" alt="" style="width:150px;margin:0 auto">
+        <div class="adv-day" id="advDay"></div>
+        <p class="adv-phrase" id="advPhrase"></p>
+        <div class="adv-reward" id="advReward"></div>
+        <div id="advCodeBox" class="hidden mt-4">
+          <div class="flex gap-2 justify-center flex-wrap">
+            <code class="key" id="advCode"></code>
+            <button class="btn-ghost px-4 py-2 text-sm" id="advCopy" data-i18n="advCopy"></button>
+          </div>
+          <div class="text-xs mt-2" style="color:var(--muted2)" id="advExp"></div>
+          <button class="btn-accent px-6 py-3 mt-4 text-sm" id="advApply" data-i18n="advApply"></button>
+        </div>
+        <button class="btn-ghost w-full py-3 mt-5" data-adv-close data-i18n="advClose"></button>
+      </div>
+    </div>
 
     <!-- FEATURES -->
     <section id="features" class="max-w-6xl mx-auto px-4 pt-32 reveal">
@@ -1179,6 +1281,36 @@
         <div class="overflow-x-auto mt-4 -mx-2">
           <table class="tbl"><thead><tr><th data-i18n="admCosItem"></th><th data-i18n="admCosSlot"></th><th data-i18n="admCosPrice"></th><th></th></tr></thead><tbody id="cosPriceRows"></tbody></table>
         </div>
+      </div>
+
+      <!-- новини лаунчера -->
+      <div id="newsBlock" class="glass p-6 mt-4 hidden">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div><h3 class="font-bold">📰 <span data-i18n="nwTitle"></span></h3><p class="text-sm mt-1" style="color:var(--muted)" data-i18n="nwSub"></p></div>
+          <button id="nwReload" class="btn-ghost px-3 py-1.5 text-xs" data-i18n="admRefresh"></button>
+        </div>
+        <div class="glass-soft p-4 mt-4 grid gap-3">
+          <input id="nwId" type="hidden" />
+          <input id="nwHead" class="field" maxlength="140" data-i18n-ph="nwHeadPh" />
+          <textarea id="nwBody" class="field resize-y" rows="4" maxlength="4000" data-i18n-ph="nwBodyPh"></textarea>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <select id="nwTag" class="field">
+              <option value="update" data-i18n="nwTagUpdate"></option><option value="event" data-i18n="nwTagEvent"></option>
+              <option value="sale" data-i18n="nwTagSale"></option><option value="info" data-i18n="nwTagInfo"></option></select>
+            <input id="nwUrl" class="field" maxlength="500" data-i18n-ph="nwUrlPh" />
+            <input id="nwImg" class="field" maxlength="500" data-i18n-ph="nwImgPh" />
+          </div>
+          <div class="flex items-center gap-5 flex-wrap">
+            <label class="chk"><input id="nwPinned" type="checkbox" /> <span data-i18n="nwPinned"></span></label>
+            <label class="chk"><input id="nwPub" type="checkbox" checked /> <span data-i18n="nwPub"></span></label>
+            <div class="flex gap-2 ml-auto">
+              <button id="nwCancel" class="btn-ghost px-4 py-2.5 text-sm hidden" data-i18n="nwCancel"></button>
+              <button id="nwSave" class="btn-accent px-5 py-2.5 text-sm font-semibold" data-i18n="nwSave"></button>
+            </div>
+          </div>
+          <p id="nwHint" class="text-[11px]" style="color:var(--muted2)" data-i18n="nwHint"></p>
+        </div>
+        <div id="nwList" class="mt-4 grid gap-2"></div>
       </div>
 
       <!-- ліцензії -->
@@ -1997,6 +2129,66 @@ const EXTRA_DESIGN2 = {
 };
 Object.keys(EXTRA_DESIGN2).forEach(l => Object.assign(I18N[l], EXTRA_DESIGN2[l]));
 
+const EXTRA_NEWS = {
+  uk: { nwTitle: 'Новини лаунчера', nwSub: 'Пишеш тут — новина одразу зʼявляється в лаунчері (вкладка «Новини» і картка на головній).',
+    nwHeadPh: 'Заголовок', nwBodyPh: 'Текст новини', nwUrlPh: 'Посилання «Детальніше» (https://…)', nwImgPh: 'Картинка (https://…, необовʼязково)',
+    nwTagUpdate: 'Оновлення', nwTagEvent: 'Подія', nwTagSale: 'Акція', nwTagInfo: 'Інфо', nwPinned: 'Закріпити зверху', nwPub: 'Показувати в лаунчері',
+    nwSave: 'Опублікувати', nwUpdate: 'Зберегти зміни', nwCancel: 'Скасувати', nwHint: 'Лаунчер оновлює новини при відкритті вкладки. Приховані новини бачиш тільки ти.',
+    nwEmpty: 'Новин ще немає — напиши першу!', nwHidden: 'приховано', nwNeedTitle: 'Напиши заголовок', nwNoSql: 'Не вдалося завантажити новини. Запусти news.sql у Supabase.',
+    nwDelQ: 'Видалити новину «{title}»?', nwDeleted: 'Новину видалено', nwPosted: 'Новину опубліковано ✓', nwUpdated: 'Зміни збережено ✓' },
+  ru: { nwTitle: 'Новости лаунчера', nwSub: 'Пишешь здесь — новость сразу появляется в лаунчере (вкладка «Новости» и карточка на главной).',
+    nwHeadPh: 'Заголовок', nwBodyPh: 'Текст новости', nwUrlPh: 'Ссылка «Подробнее» (https://…)', nwImgPh: 'Картинка (https://…, необязательно)',
+    nwTagUpdate: 'Обновление', nwTagEvent: 'Событие', nwTagSale: 'Акция', nwTagInfo: 'Инфо', nwPinned: 'Закрепить сверху', nwPub: 'Показывать в лаунчере',
+    nwSave: 'Опубликовать', nwUpdate: 'Сохранить изменения', nwCancel: 'Отмена', nwHint: 'Лаунчер обновляет новости при открытии вкладки. Скрытые новости видишь только ты.',
+    nwEmpty: 'Новостей пока нет — напиши первую!', nwHidden: 'скрыто', nwNeedTitle: 'Напиши заголовок', nwNoSql: 'Не удалось загрузить новости. Запусти news.sql в Supabase.',
+    nwDelQ: 'Удалить новость «{title}»?', nwDeleted: 'Новость удалена', nwPosted: 'Новость опубликована ✓', nwUpdated: 'Изменения сохранены ✓' },
+  en: { nwTitle: 'Launcher news', nwSub: 'Write here — the post shows up in the launcher right away (News tab and the home card).',
+    nwHeadPh: 'Title', nwBodyPh: 'Post text', nwUrlPh: '“Read more” link (https://…)', nwImgPh: 'Image (https://…, optional)',
+    nwTagUpdate: 'Update', nwTagEvent: 'Event', nwTagSale: 'Sale', nwTagInfo: 'Info', nwPinned: 'Pin to top', nwPub: 'Show in launcher',
+    nwSave: 'Publish', nwUpdate: 'Save changes', nwCancel: 'Cancel', nwHint: 'The launcher refreshes news when the tab opens. Hidden posts are visible only to you.',
+    nwEmpty: 'No news yet — write the first one!', nwHidden: 'hidden', nwNeedTitle: 'Add a title', nwNoSql: 'Could not load news. Run news.sql in Supabase.',
+    nwDelQ: 'Delete “{title}”?', nwDeleted: 'Post deleted', nwPosted: 'Post published ✓', nwUpdated: 'Changes saved ✓' },
+  pl: { nwTitle: 'Aktualności launchera', nwSub: 'Piszesz tutaj — wpis od razu pojawia się w launcherze (zakładka „Aktualności” i karta na głównej).',
+    nwHeadPh: 'Tytuł', nwBodyPh: 'Treść', nwUrlPh: 'Link „Więcej” (https://…)', nwImgPh: 'Obrazek (https://…, opcjonalnie)',
+    nwTagUpdate: 'Aktualizacja', nwTagEvent: 'Wydarzenie', nwTagSale: 'Promocja', nwTagInfo: 'Info', nwPinned: 'Przypnij na górze', nwPub: 'Pokazuj w launcherze',
+    nwSave: 'Opublikuj', nwUpdate: 'Zapisz zmiany', nwCancel: 'Anuluj', nwHint: 'Launcher odświeża aktualności po otwarciu zakładki. Ukryte wpisy widzisz tylko ty.',
+    nwEmpty: 'Brak wpisów — napisz pierwszy!', nwHidden: 'ukryte', nwNeedTitle: 'Dodaj tytuł', nwNoSql: 'Nie udało się wczytać aktualności. Uruchom news.sql w Supabase.',
+    nwDelQ: 'Usunąć „{title}”?', nwDeleted: 'Wpis usunięty', nwPosted: 'Wpis opublikowany ✓', nwUpdated: 'Zmiany zapisane ✓' },
+};
+Object.keys(EXTRA_NEWS).forEach(l => Object.assign(I18N[l], EXTRA_NEWS[l]));
+
+const EXTRA_ADVENT = {
+  uk: { advEyebrow: 'Грудень · 1–25', advTitle: 'Адвент-календар Zontas', advSub: 'Щодня відчиняй одну дверцята: мотивація від Аксі і подарунок — від 1 до 25 ZC на баланс або знижка, що діє добу.',
+    advChipCoins: '1–25 ZC', advChipSale: 'знижка на 24 год', advNext: 'нова дверцята через {t}', advLast: 'остання дверцята вже чекає', advToday: 'сьогодні', advSoon: 'скоро', advOpen: 'відкрити',
+    advOnBalance: 'на балансі', advProgress: 'Відкрито {n} з 25. Пропущені дні можна відкрити до 25 грудня.', advLoginNote: 'Увійди в акаунт, щоб відкривати дверцята й забирати подарунки.',
+    advWait: 'Дверцята №{d} відчиниться {d} грудня ✨', advTooEarly: 'Ще зарано — ця дверцята відчиниться пізніше', advOver: 'Календар уже завершився', advErr: 'Не вдалося відкрити. Спробуй ще раз.',
+    advDayN: 'День {d}', advCoinsGot: 'монет уже на твоєму балансі', advSaleGot: 'знижка на будь-який тариф', advUntil: 'Діє до {t}', advExpired: 'Строк дії минув',
+    advCopy: 'Скопіювати', advCopied: 'Промокод скопійовано', advApply: 'Застосувати до покупки', advApplied: 'Промокод застосовано — обери тариф', advClose: 'Закрити',
+    advPhrases: ['Кожен великий шлях починається з першої дверцят. Ти вже тут!', 'Маленький крок щодня — це сотня кроків до кінця місяця.', 'Не порівнюй себе з іншими — порівнюй із собою вчорашнім.', 'Програш — це просто тренування перед перемогою.', 'Ти сильніший, ніж думаєш. Аксі в тебе вірить 🫧', 'Відпочинок — теж частина прогресу.', 'Сміливі ідеї починаються з «а що, як…?»', 'Твоя наполегливість — твоя суперсила.', 'Помилки — це досвід, який ти купив задешево.', 'Найкращий час почати — зараз.', 'Посміхнись: сьогодні в тебе є шанс зробити щось круте.', 'Великі цілі не лякають — вони надихають.', 'Половина справи — повірити, що вийде.', 'Будь собою: це твій унікальний скін.', 'Навіть найдовша ніч закінчується світанком.', 'Дякуй за дрібниці — з них складається щастя.', 'Сьогоднішні зусилля — завтрашні перемоги.', 'Поруч із друзями будь-який бос слабший.', 'Тиша й фокус творять дива.', 'Не здавайся за крок до фінішу.', 'Ти — головний герой своєї історії.', 'Роби добро — воно повертається бумерангом.', 'Мрій масштабно, починай з малого.', 'Ще трохи — і свято! Ти чудово тримаєшся.', 'З Різдвом! Дякуємо, що ти з Zontas. Нехай наступний рік буде найкращим 🎄'] },
+  ru: { advEyebrow: 'Декабрь · 1–25', advTitle: 'Адвент-календарь Zontas', advSub: 'Каждый день открывай одну дверцу: мотивация от Акси и подарок — от 1 до 25 ZC на баланс или скидка, которая действует сутки.',
+    advChipCoins: '1–25 ZC', advChipSale: 'скидка на 24 ч', advNext: 'новая дверца через {t}', advLast: 'последняя дверца уже ждёт', advToday: 'сегодня', advSoon: 'скоро', advOpen: 'открыть',
+    advOnBalance: 'на балансе', advProgress: 'Открыто {n} из 25. Пропущенные дни можно открыть до 25 декабря.', advLoginNote: 'Войди в аккаунт, чтобы открывать дверцы и забирать подарки.',
+    advWait: 'Дверца №{d} откроется {d} декабря ✨', advTooEarly: 'Ещё рано — эта дверца откроется позже', advOver: 'Календарь уже закончился', advErr: 'Не удалось открыть. Попробуй ещё раз.',
+    advDayN: 'День {d}', advCoinsGot: 'монет уже на твоём балансе', advSaleGot: 'скидка на любой тариф', advUntil: 'Действует до {t}', advExpired: 'Срок действия истёк',
+    advCopy: 'Скопировать', advCopied: 'Промокод скопирован', advApply: 'Применить к покупке', advApplied: 'Промокод применён — выбери тариф', advClose: 'Закрыть',
+    advPhrases: ['Любой большой путь начинается с первой дверцы. Ты уже здесь!', 'Маленький шаг каждый день — это сотня шагов к концу месяца.', 'Не сравнивай себя с другими — сравнивай с собой вчерашним.', 'Проигрыш — это просто тренировка перед победой.', 'Ты сильнее, чем думаешь. Акси в тебя верит 🫧', 'Отдых — тоже часть прогресса.', 'Смелые идеи начинаются с «а что, если…?»', 'Твоё упорство — твоя суперсила.', 'Ошибки — это опыт, купленный недорого.', 'Лучшее время начать — сейчас.', 'Улыбнись: сегодня у тебя есть шанс сделать что-то крутое.', 'Большие цели не пугают — они вдохновляют.', 'Половина дела — поверить, что получится.', 'Будь собой: это твой уникальный скин.', 'Даже самая длинная ночь заканчивается рассветом.', 'Благодари за мелочи — из них складывается счастье.', 'Сегодняшние усилия — завтрашние победы.', 'Рядом с друзьями любой босс слабее.', 'Тишина и фокус творят чудеса.', 'Не сдавайся за шаг до финиша.', 'Ты — главный герой своей истории.', 'Делай добро — оно возвращается бумерангом.', 'Мечтай масштабно, начинай с малого.', 'Ещё чуть-чуть — и праздник! Ты отлично держишься.', 'С Рождеством! Спасибо, что ты с Zontas. Пусть следующий год будет лучшим 🎄'] },
+  en: { advEyebrow: 'December · 1–25', advTitle: 'Zontas advent calendar', advSub: 'Open one door a day: a boost from Axi and a gift — 1 to 25 ZC on your balance or a discount that lasts a day.',
+    advChipCoins: '1–25 ZC', advChipSale: '24 h discount', advNext: 'next door in {t}', advLast: 'the last door is waiting', advToday: 'today', advSoon: 'soon', advOpen: 'open',
+    advOnBalance: 'on balance', advProgress: '{n} of 25 opened. Missed days can be opened until December 25.', advLoginNote: 'Sign in to open doors and collect gifts.',
+    advWait: 'Door #{d} opens on December {d} ✨', advTooEarly: 'Too early — this door opens later', advOver: 'The calendar is over', advErr: 'Could not open. Try again.',
+    advDayN: 'Day {d}', advCoinsGot: 'coins are already on your balance', advSaleGot: 'off any plan', advUntil: 'Valid until {t}', advExpired: 'Expired',
+    advCopy: 'Copy', advCopied: 'Promo code copied', advApply: 'Apply to purchase', advApplied: 'Promo code applied — pick a plan', advClose: 'Close',
+    advPhrases: ['Every big journey starts with the first door. You are already here!', 'A small step every day is a hundred steps by the end of the month.', 'Don’t compare yourself to others — compare yourself to yesterday.', 'A loss is just practice before a win.', 'You are stronger than you think. Axi believes in you 🫧', 'Rest is part of progress too.', 'Bold ideas start with “what if…?”', 'Your persistence is your superpower.', 'Mistakes are experience bought cheap.', 'The best time to start is now.', 'Smile: today you have a chance to do something awesome.', 'Big goals don’t scare — they inspire.', 'Half the job is believing it will work.', 'Be yourself: it’s your unique skin.', 'Even the longest night ends with sunrise.', 'Be grateful for little things — they add up to happiness.', 'Today’s effort is tomorrow’s victory.', 'With friends by your side every boss is weaker.', 'Quiet and focus work wonders.', 'Don’t give up one step from the finish.', 'You are the main character of your story.', 'Do good — it comes back like a boomerang.', 'Dream big, start small.', 'Almost holiday time! You’re doing great.', 'Merry Christmas! Thank you for being with Zontas. Make next year the best one 🎄'] },
+  pl: { advEyebrow: 'Grudzień · 1–25', advTitle: 'Kalendarz adwentowy Zontas', advSub: 'Codziennie otwieraj jedne drzwiczki: motywacja od Axi i prezent — od 1 do 25 ZC na saldo albo zniżka ważna dobę.',
+    advChipCoins: '1–25 ZC', advChipSale: 'zniżka na 24 h', advNext: 'nowe drzwiczki za {t}', advLast: 'ostatnie drzwiczki już czekają', advToday: 'dziś', advSoon: 'wkrótce', advOpen: 'otwórz',
+    advOnBalance: 'na saldzie', advProgress: 'Otwarto {n} z 25. Pominięte dni można otworzyć do 25 grudnia.', advLoginNote: 'Zaloguj się, aby otwierać drzwiczki i odbierać prezenty.',
+    advWait: 'Drzwiczki nr {d} otworzą się {d} grudnia ✨', advTooEarly: 'Jeszcze za wcześnie', advOver: 'Kalendarz już się zakończył', advErr: 'Nie udało się otworzyć. Spróbuj ponownie.',
+    advDayN: 'Dzień {d}', advCoinsGot: 'monet już na twoim saldzie', advSaleGot: 'zniżki na dowolny plan', advUntil: 'Ważne do {t}', advExpired: 'Wygasło',
+    advCopy: 'Kopiuj', advCopied: 'Kod skopiowany', advApply: 'Użyj przy zakupie', advApplied: 'Kod zastosowany — wybierz plan', advClose: 'Zamknij',
+    advPhrases: ['Każda wielka droga zaczyna się od pierwszych drzwiczek. Już tu jesteś!', 'Mały krok każdego dnia to setka kroków do końca miesiąca.', 'Nie porównuj się z innymi — porównuj się z sobą z wczoraj.', 'Porażka to tylko trening przed zwycięstwem.', 'Jesteś silniejszy, niż myślisz. Axi w ciebie wierzy 🫧', 'Odpoczynek to też część postępu.', 'Odważne pomysły zaczynają się od „a co, jeśli…?”', 'Twoja wytrwałość to twoja supermoc.', 'Błędy to tanio kupione doświadczenie.', 'Najlepszy czas, by zacząć, to teraz.', 'Uśmiechnij się: dziś możesz zrobić coś świetnego.', 'Wielkie cele nie straszą — inspirują.', 'Połowa sukcesu to wiara, że się uda.', 'Bądź sobą: to twój unikalny skin.', 'Nawet najdłuższa noc kończy się świtem.', 'Doceniaj drobiazgi — z nich składa się szczęście.', 'Dzisiejszy wysiłek to jutrzejsze zwycięstwa.', 'Z przyjaciółmi każdy boss jest słabszy.', 'Cisza i skupienie czynią cuda.', 'Nie poddawaj się krok przed metą.', 'Jesteś głównym bohaterem swojej historii.', 'Czyń dobro — wraca jak bumerang.', 'Marz z rozmachem, zaczynaj od małego.', 'Jeszcze chwila i święta! Świetnie ci idzie.', 'Wesołych Świąt! Dziękujemy, że jesteś z Zontas. Niech przyszły rok będzie najlepszy 🎄'] },
+};
+Object.keys(EXTRA_ADVENT).forEach(l => Object.assign(I18N[l], EXTRA_ADVENT[l]));
+
 const EXTRA4 = {
   uk: { accRename: 'Змінити імʼя', renameLabel: 'Нове імʼя (логін для входу)', renameSave: 'Зберегти', renameHint: '3–16 символів: латиниця, цифри, _. Змінювати можна раз на 7 днів.',
     renameBad: 'Тільки латиниця, цифри і _, від 3 до 16 символів', renameTaken: 'Це імʼя вже зайняте', renameSoon: 'Імʼя можна змінювати раз на 7 днів', renameReserved: 'Це імʼя зарезервоване',
@@ -2544,7 +2736,7 @@ $('promoBtn').onclick = async () => {
   const code = $('promoInput').value.trim().toUpperCase();
   if (!code) { appliedPromo = null; discount = 0; delete lastMsgs.promoMsg; $('promoMsg').textContent = ''; renderPrice(); return; }
   try {
-    const res = await postJson(`${API_BASE}/check-promo`, { code });
+    const res = await postJson(`${API_BASE}/check-promo`, buyerBody({ code }));
     if (res.status === 429) { appliedPromo = null; discount = 0; showMsg('promoMsg', 'tooMany', 'text-red-400'); renderPrice(); return; }
     const data = await res.json();
     if (data.valid) { appliedPromo = data.code; discount = data.discount_percent; showMsg('promoMsg', 'promo_ok', 'accent', { code: data.code, discount }); }
@@ -4075,6 +4267,8 @@ function renderAnalytics(d) {
   $('subPriceBlock').classList.toggle('hidden', !isAdminRole);
   $('gwBlock').classList.toggle('hidden', !isAdminRole);
   $('payBlock').classList.toggle('hidden', !isAdminRole);
+  $('newsBlock').classList.toggle('hidden', !isAdminRole);
+  if (isAdminRole) loadNewsAdmin();
   if (isAdminRole) loadPayouts();
   if (isAdminRole) loadCosPrices();
   if (isAdminRole) loadSubPrices();
@@ -4226,6 +4420,83 @@ $('cosBulkApply').onclick = () => {
   const v = Math.round(Number($('cosBulkPct').value));
   if (!Number.isFinite(v) || v < 1 || v === 100) return $('cosBulkPct').focus();
   cosBulk({ percent: v }, $('cosBulkApply'));
+};
+
+/* ============ НОВИНИ ЛАУНЧЕРА (адмінка) ============ */
+let nwRows = [];
+const NW_TAG_KEY = { update: 'nwTagUpdate', event: 'nwTagEvent', sale: 'nwTagSale', info: 'nwTagInfo' };
+async function nwCall(payload) {
+  const res = await postJson(`${API_BASE}/admin-generate`, authBody(payload));
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error === 'news_title' ? t('nwNeedTitle') : (d.error || t('nwNoSql')));
+  nwRows = d.rows || [];
+  renderNews();
+}
+async function loadNewsAdmin() {
+  try { await nwCall({ action: 'news_list' }); }
+  catch { $('nwList').innerHTML = `<p class="text-sm" style="color:#FF8A80">${esc(t('nwNoSql'))}</p>`; }
+}
+function nwForm(n) {
+  $('nwId').value = n ? n.id : '';
+  $('nwHead').value = n ? n.title : '';
+  $('nwBody').value = n ? (n.body || '') : '';
+  $('nwTag').value = n ? n.tag : 'update';
+  $('nwUrl').value = n ? (n.url || '') : '';
+  $('nwImg').value = n ? (n.image || '') : '';
+  $('nwPinned').checked = !!(n && n.pinned);
+  $('nwPub').checked = n ? n.published !== false : true;
+  $('nwSave').textContent = t(n ? 'nwUpdate' : 'nwSave');
+  $('nwCancel').classList.toggle('hidden', !n);
+  if (n) $('newsBlock').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function renderNews() {
+  const box = $('nwList');
+  if (!nwRows.length) { box.innerHTML = `<p class="text-sm" style="color:var(--muted2)">${esc(t('nwEmpty'))}</p>`; return; }
+  box.innerHTML = nwRows.map(n => `
+    <div class="gw-card flex gap-3 items-start" style="${n.published ? '' : 'opacity:.55'}">
+      ${n.image ? `<img src="${esc(n.image)}" alt="" style="width:72px;height:48px;object-fit:cover;border-radius:10px;flex-shrink:0">` : ''}
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          ${n.pinned ? '<span class="pill beta">📌</span>' : ''}
+          <span class="pill ${n.tag === 'sale' ? 'wait' : n.tag === 'event' ? 'beta' : 'ok'}">${esc(t(NW_TAG_KEY[n.tag] || 'nwTagInfo'))}</span>
+          ${n.published ? '' : `<span class="pill bad">${esc(t('nwHidden'))}</span>`}
+          <b class="truncate">${esc(n.title)}</b>
+        </div>
+        <p class="text-xs mt-1.5 line-clamp-2" style="color:var(--muted)">${esc(n.body || '')}</p>
+        <div class="gw-meta"><span>${esc(new Date(n.created_at).toLocaleString(LOCALES[lang]))}</span>${n.author ? `<span>✍ ${esc(n.author)}</span>` : ''}</div>
+      </div>
+      <div class="flex gap-1.5 flex-shrink-0">
+        <button class="btn-ghost px-3 py-1.5 text-xs" data-nw-edit="${n.id}">✎</button>
+        <button class="btn-ghost px-3 py-1.5 text-xs" data-nw-pub="${n.id}">${n.published ? '🙈' : '👁'}</button>
+        <button class="btn-ghost btn-danger px-3 py-1.5 text-xs" data-nw-del="${n.id}">✕</button>
+      </div>
+    </div>`).join('');
+  const find = (id) => nwRows.find(r => String(r.id) === String(id));
+  box.querySelectorAll('[data-nw-edit]').forEach(b => b.onclick = () => nwForm(find(b.dataset.nwEdit)));
+  box.querySelectorAll('[data-nw-pub]').forEach(b => b.onclick = async () => {
+    const n = find(b.dataset.nwPub); if (!n) return;
+    b.disabled = true;
+    try { await nwCall({ action: 'news_save', ...n, published: !n.published }); } catch (e) { toast(e.message); b.disabled = false; }
+  });
+  box.querySelectorAll('[data-nw-del]').forEach(b => b.onclick = async () => {
+    const n = find(b.dataset.nwDel); if (!n) return;
+    if (!(await askConfirm(tf('nwDelQ', { title: n.title })))) return;
+    try { await nwCall({ action: 'news_delete', id: n.id }); toast(t('nwDeleted')); } catch (e) { toast(e.message); }
+  });
+}
+$('nwReload').onclick = () => loadNewsAdmin();
+$('nwCancel').onclick = () => nwForm(null);
+$('nwSave').onclick = async () => {
+  const title = $('nwHead').value.trim();
+  if (!title) { $('nwHead').focus(); return toast(t('nwNeedTitle')); }
+  const btn = $('nwSave'); btn.disabled = true;
+  try {
+    await nwCall({ action: 'news_save', id: $('nwId').value || undefined, title, body: $('nwBody').value,
+      tag: $('nwTag').value, url: $('nwUrl').value, image: $('nwImg').value, pinned: $('nwPinned').checked, published: $('nwPub').checked });
+    toast(t($('nwId').value ? 'nwUpdated' : 'nwPosted'));
+    nwForm(null);
+  } catch (e) { toast(e.message || t('conn_error')); }
+  finally { btn.disabled = false; }
 };
 
 /* ціни підписок + % продажу ключа (zv_settings) */
@@ -4796,6 +5067,121 @@ function countUp(el) {
     const t0 = performance.now(); const anim = (now) => { const p = (now - t0) / 1600; if (p >= 1 || drag) return; set(50 + Math.sin(p * Math.PI * 2) * 22); requestAnimationFrame(anim); }; requestAnimationFrame(anim); }, { threshold: .5 });
   ob.observe(box);
 })();
+
+/* ============ АДВЕНТ-КАЛЕНДАР (1–25 грудня) ============ */
+const ADV_ORDER = [7, 19, 3, 24, 12, 1, 15, 9, 21, 5, 17, 11, 25, 2, 14, 8, 22, 4, 18, 10, 13, 20, 6, 23, 16];
+let adv = { today: 0, month: 0, opened: {}, loaded: false };
+function kyivNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' })
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { year: +p.year, month: +p.month, day: +p.day, h: +p.hour, m: +p.minute, s: +p.second };
+}
+function advPhrase(day) { const arr = t('advPhrases'); return Array.isArray(arr) ? arr[(day - 1) % arr.length] : ''; }
+function advRewardText(o) {
+  if (!o) return '';
+  return o.kind === 'coins' ? `+${o.amount} ZC` : `−${o.amount}%`;
+}
+function renderAdvent() {
+  const sec = $('advent'); if (!sec) return;
+  const k = kyivNow();
+  const month = adv.month || k.month, today = adv.today || k.day;
+  const live = month === 12 && today <= 25;
+  sec.classList.toggle('hidden', !live);
+  if (!live) return;
+  $('advGrid').innerHTML = ADV_ORDER.map(d => {
+    const o = adv.opened[d];
+    const state = o ? 'opened' : d <= today ? 'ready' : 'locked';
+    const back = o ? `<span class="v">${esc(advRewardText(o))}</span><span class="c">${esc(o.kind === 'coins' ? t('advOnBalance') : (o.promo_code || ''))}</span>` : '';
+    return `<button type="button" class="door ${state} ${d === today && !o ? 'today' : ''} ${d === 25 ? 'big' : ''}" data-day="${d}" aria-label="${d}">
+      <span class="f">${d === 25 ? '<span class="bow">⭐</span>' : !o && d > today ? '<span class="bow">🔒</span>' : '<span class="bow">🎀</span>'}<span class="n">${d}</span><span class="s">${d === today && !o ? esc(t('advToday')) : d > today ? esc(t('advSoon')) : !o ? esc(t('advOpen')) : ''}</span></span>
+      <span class="b">${back}</span></button>`;
+  }).join('');
+  $('advGrid').querySelectorAll('.door').forEach(b => b.onclick = () => advClick(+b.dataset.day, b));
+  const left = Object.keys(adv.opened).length;
+  $('advNote').textContent = canBuy() ? tf('advProgress', { n: left }) : t('advLoginNote');
+  advTick();
+}
+function advTick() {
+  const el = $('advNext'); if (!el) return;
+  const k = kyivNow();
+  if (k.month !== 12 || k.day >= 25) { el.textContent = '🎄 ' + t('advLast'); return; }
+  const sec = 86400 - (k.h * 3600 + k.m * 60 + k.s);
+  const p = (n) => String(n).padStart(2, '0');
+  el.textContent = '⏳ ' + tf('advNext', { t: `${p(Math.floor(sec / 3600))}:${p(Math.floor(sec % 3600 / 60))}:${p(sec % 60)}` });
+}
+setInterval(() => { const k = kyivNow(); if (adv.today && k.day !== adv.today) { adv.today = k.day; renderAdvent(); } else advTick(); }, 1000);
+async function loadAdvent() {
+  const k = kyivNow();
+  if (k.month !== 12 || k.day > 25) { renderAdvent(); return; }
+  adv.opened = {};
+  if (canBuy()) {
+    try {
+      const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'advent' }));
+      if (r.ok) { const d = await r.json(); adv.today = d.today; adv.month = d.month; (d.opened || []).forEach(o => { adv.opened[o.day] = o; }); }
+    } catch {}
+  }
+  adv.loaded = true;
+  renderAdvent();
+}
+async function advClick(day, btn) {
+  if (btn.classList.contains('locked')) { toast(tf('advWait', { d: day })); return; }
+  const o = adv.opened[day];
+  if (o) { advShow(day, o, false); return; }
+  if (!canBuy()) { toast(t('advLoginNote')); openAuth('in'); return; }
+  if (btn.classList.contains('busy')) return;
+  btn.classList.add('busy');
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'advent_open', day }));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok && d.error !== 'already') throw new Error(t(d.error === 'too_early' ? 'advTooEarly' : d.error === 'season_over' ? 'advOver' : 'advErr'));
+    adv.opened[day] = { day, kind: d.kind, amount: d.amount, promo_code: d.promo_code, expires_at: d.expires_at };
+    btn.classList.remove('busy', 'ready', 'today');
+    btn.classList.add('opened');
+    btn.querySelector('.b').innerHTML = `<span class="v">${esc(advRewardText(adv.opened[day]))}</span><span class="c">${esc(d.kind === 'coins' ? t('advOnBalance') : (d.promo_code || ''))}</span>`;
+    setTimeout(() => advShow(day, adv.opened[day], true), 550);
+    if (d.kind === 'coins' && typeof loadWallet === 'function') loadWallet();
+    $('advNote').textContent = tf('advProgress', { n: Object.keys(adv.opened).length });
+  } catch (e) { btn.classList.remove('busy'); toast(e.message || t('advErr')); }
+}
+function advShow(day, o, fresh) {
+  $('advDay').textContent = tf('advDayN', { d: day });
+  $('advPhrase').textContent = advPhrase(day);
+  $('advAxi').src = o.kind === 'coins' ? 'assets/axi/cheer.webp' : 'assets/axi/love.webp';
+  const expired = o.expires_at && new Date(o.expires_at).getTime() < Date.now();
+  $('advReward').innerHTML = o.kind === 'coins'
+    ? `<span class="coin" style="width:34px;height:34px;font-size:15px;vertical-align:6px">Z</span> +${o.amount}<small>${esc(t('advCoinsGot'))}</small>`
+    : `−${o.amount}%<small>${esc(t('advSaleGot'))}</small>`;
+  $('advCodeBox').classList.toggle('hidden', o.kind !== 'discount');
+  if (o.kind === 'discount') {
+    $('advCode').textContent = o.promo_code || '';
+    $('advExp').textContent = expired ? t('advExpired') : tf('advUntil', { t: new Date(o.expires_at).toLocaleString(LOCALES[lang], { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) });
+    $('advApply').classList.toggle('hidden', !!expired);
+  }
+  const cf = $('advConfetti'); cf.innerHTML = '';
+  if (fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cols = ['#A78BFA', '#E879F9', '#FACC15', '#38BDF8', '#30D158', '#fff'];
+    for (let i = 0; i < 40; i++) { const c = document.createElement('i'); c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % cols.length]; c.style.animationDelay = Math.random() * .4 + 's'; c.style.transform = `rotate(${Math.random() * 180}deg)`; cf.append(c); }
+  }
+  $('advModal').classList.add('open'); $('advModal').setAttribute('aria-hidden', 'false');
+}
+function advClose() { $('advModal').classList.remove('open'); $('advModal').setAttribute('aria-hidden', 'true'); }
+document.querySelectorAll('[data-adv-close]').forEach(b => b.onclick = advClose);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') advClose(); });
+$('advCopy').onclick = async () => { try { await navigator.clipboard.writeText($('advCode').textContent); toast(t('advCopied')); } catch { toast($('advCode').textContent); } };
+$('advApply').onclick = () => {
+  advClose();
+  $('promoInput').value = $('advCode').textContent;
+  location.hash = '#/pricing';
+  setTimeout(() => { $('promoBtn').click(); toast(t('advApplied')); }, 400);
+};
+SECTIONS.advent = 'advent';
+(function hookAuth() {
+  const orig = renderAccount;
+  let tm;
+  renderAccount = function () { const r = orig.apply(this, arguments); clearTimeout(tm); tm = setTimeout(loadAdvent, 300); return r; };
+})();
+loadAdvent();
+(function hookLang() { const orig = applyLang; applyLang = function () { const r = orig.apply(this, arguments); try { renderAdvent(); } catch {} return r; }; })();
 
 /* ============ INIT ============ */
 (function init() {

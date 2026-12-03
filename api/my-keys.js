@@ -6,6 +6,7 @@ import { walletInfo, buyWithCoins, mergeWallets, redeemKey, keySellAmount } from
 import { authorAction } from '../lib/authors.js';
 import { marketAction, launcherPackUrl } from '../lib/market.js';
 import { cosmeticAction } from '../lib/cosmetics.js';
+import { adventState, adventOpen } from '../lib/promo.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -26,6 +27,14 @@ export default async function handler(req, res) {
   if (action) {
     try {
       if (action === 'wallet') return res.json(await walletInfo(buyer));
+      // адвент-календар (1–25 грудня): стан і відкриття дверцят; нагорода рахується в базі
+      if (action === 'advent') return res.json(await adventState(buyer));
+      if (action === 'advent_open') {
+        if (await limited(req, res, 'advent', 40, 3600)) return;
+        await mergeWallets(buyer);
+        const r = await adventOpen(buyer, req.body.day);
+        return r && r.ok ? res.json(r) : res.status(400).json(r || { error: 'error' });
+      }
       if (action === 'wallet_buy') {
         if (await limited(req, res, 'wallet-buy', 10, 600)) return;
         const r = await buyWithCoins(buyer, req.body.tariffId, req.body.promo);

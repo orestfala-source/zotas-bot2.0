@@ -75,6 +75,9 @@ export default async function handler(req, res) {
     if (action === 'bot_setup') { const r = await botSetup(base); if (!r.ok) return res.status(400).json({ error: r.error }); }
     return res.json(await botStatus(base));
   }
+  if (action === 'news_list') return newsList(res);
+  if (action === 'news_save') return newsSave(body, res, issuer);
+  if (action === 'news_delete') return newsDelete(body, res);
   if (action === 'update') return update(body, res, issuer);
   return generate(body, res, issuer);
 }
@@ -238,4 +241,42 @@ async function payouts(res) {
     earnings: earn || [],
     sales: (sales || []).map(x => ({ ...x, title: titles[x.item_id] || `#${x.item_id}`, owner: String(x.owner).replace(/^(acc|tg):(.{6}).*$/, '$1:$2…') })),
   });
+}
+
+/* ---------- новини лаунчера (zv_news) ---------- */
+const NEWS_FIELDS = 'id, title, body, tag, url, image, pinned, published, created_at, updated_at, author';
+const NEWS_TAGS = ['update', 'event', 'sale', 'info'];
+const cleanUrl = (v) => {
+  const s = String(v || '').trim().slice(0, 500);
+  return /^https:\/\/[^\s<>"']+$/i.test(s) ? s : null;
+};
+async function newsList(res) {
+  const { data, error } = await sb.from('zv_news').select(NEWS_FIELDS)
+    .order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(100);
+  if (error) return dbFail(res, 'news_list', error);
+  res.json({ rows: data || [] });
+}
+async function newsSave(body, res, issuer) {
+  const title = String(body.title || '').trim().slice(0, 140);
+  const text = String(body.body || '').trim().slice(0, 4000);
+  if (!title) return res.status(400).json({ error: 'news_title' });
+  const row = {
+    title, body: text,
+    tag: NEWS_TAGS.includes(body.tag) ? body.tag : 'update',
+    url: cleanUrl(body.url), image: cleanUrl(body.image),
+    pinned: !!body.pinned, published: body.published !== false,
+    author: issuer
+  };
+  const id = Number(body.id) || 0;
+  const q = id ? sb.from('zv_news').update(row).eq('id', id) : sb.from('zv_news').insert(row);
+  const { error } = await q;
+  if (error) return dbFail(res, 'news_save', error);
+  return newsList(res);
+}
+async function newsDelete(body, res) {
+  const id = Number(body.id) || 0;
+  if (!id) return res.status(400).json({ error: 'bad_id' });
+  const { error } = await sb.from('zv_news').delete().eq('id', id);
+  if (error) return dbFail(res, 'news_delete', error);
+  return newsList(res);
 }
