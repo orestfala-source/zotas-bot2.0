@@ -556,6 +556,7 @@
     /* ===== VANILLA vs ZONTAS ===== */
     .cmp { position: relative; aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; user-select: none; touch-action: pan-y; cursor: ew-resize; container-type: inline-size;
       box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 40px 120px rgba(0,0,0,.55), 0 0 100px rgba(var(--accent-rgb), .15); background: #0b0c12; }
+    .cmp-layer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
     .cmp canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
     .cmp-layer { position: absolute; inset: 0; }
     .cmp-z { clip-path: inset(0 0 0 var(--cut, 50%)); }
@@ -759,23 +760,8 @@
       <h2 class="h-sec mt-3" data-i18n="cmpTitle"></h2>
       <p class="sub mt-4 max-w-xl mx-auto" data-i18n="cmpSub"></p></div>
       <div id="cmpBox" class="cmp mt-12" tabindex="0" role="slider" aria-label="Vanilla / Zontas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-        <div class="cmp-layer cmp-v">
-          <canvas></canvas>
-          <div class="vh v-txt">Minecraft 1.21.11<br><span id="vFps">60</span> fps</div>
-          <div class="vh v-xh">+</div>
-          <div class="vh v-hearts">❤❤❤❤❤❤❤❤❤❤</div>
-          <div class="vh v-hotbar"><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-        <div class="cmp-layer cmp-z">
-          <canvas></canvas><div class="sky"></div><div class="grade"></div><div class="bloom"></div><div class="vig"></div>
-          <div class="z-ring"></div>
-          <div class="zh z-wm"><b>Zontas</b><span><span id="zFps">240</span> FPS</span><span>12 ms</span></div>
-          <div class="zh z-music"><div class="art"></div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Lo-fi Nights</div><div class="eqs"><i></i><i></i><i></i><i></i></div></div></div>
-          <div class="zh z-target"><div class="av"></div><div style="flex:1;min-width:0"><div>Player_228</div><div class="hp"><i></i></div></div></div>
-          <div class="zh z-keys"><span>W</span><span>A</span><span>S</span><span>D</span></div>
-          <div class="zh z-hotbar"><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="z-xh"></div>
-        </div>
+        <div class="cmp-layer cmp-v"><img src="assets/compare/vanilla.webp" srcset="assets/compare/vanilla-sm.webp 800w, assets/compare/vanilla.webp 1600w" sizes="(max-width: 800px) 100vw, 1100px" alt="vanilla" loading="lazy" draggable="false"></div>
+        <div class="cmp-layer cmp-z"><img src="assets/compare/zontas.webp" srcset="assets/compare/zontas-sm.webp 800w, assets/compare/zontas.webp 1600w" sizes="(max-width: 800px) 100vw, 1100px" alt="zontas" loading="lazy" draggable="false"></div>
         <div class="cmp-tag l">VANILLA</div><div class="cmp-tag r">ZONTAS</div>
         <div class="cmp-handle"><b>⟷</b></div>
       </div>
@@ -1996,16 +1982,16 @@ const EXTRA_DESIGN = {
 };
 Object.keys(EXTRA_DESIGN).forEach(l => Object.assign(I18N[l], EXTRA_DESIGN[l]));
 const EXTRA_DESIGN2 = {
-  uk: { cmpEyebrow: 'Порівняй сам', cmpTitle: 'Vanilla проти Zontas', cmpSub: 'Той самий світ — інша картинка. Потягни повзунок.', cmpHint: '← тягни, щоб порівняти →',
+  uk: { cmpEyebrow: 'Порівняй сам', cmpTitle: 'Vanilla проти Zontas', cmpSub: 'Справжні скріншоти з тієї самої точки. Потягни повзунок.', cmpHint: '← тягни, щоб порівняти →',
     faqAxi: 'Привіт, я Аксі! Живу в тамагочі всередині моду 🫧', ctaAxi: 'Аксі вже чекає тебе в грі',
     rarCommon: 'Common', rarRare: 'Rare', rarEpic: 'Epic', rarLegendary: 'Legendary' },
-  ru: { cmpEyebrow: 'Сравни сам', cmpTitle: 'Vanilla против Zontas', cmpSub: 'Тот же мир — другая картинка. Потяни ползунок.', cmpHint: '← тяни, чтобы сравнить →',
+  ru: { cmpEyebrow: 'Сравни сам', cmpTitle: 'Vanilla против Zontas', cmpSub: 'Настоящие скриншоты с одной и той же точки. Потяни ползунок.', cmpHint: '← тяни, чтобы сравнить →',
     faqAxi: 'Привет, я Акси! Живу в тамагочи внутри мода 🫧', ctaAxi: 'Акси уже ждёт тебя в игре',
     rarCommon: 'Common', rarRare: 'Rare', rarEpic: 'Epic', rarLegendary: 'Legendary' },
-  en: { cmpEyebrow: 'See for yourself', cmpTitle: 'Vanilla vs Zontas', cmpSub: 'Same world — a different picture. Drag the slider.', cmpHint: '← drag to compare →',
+  en: { cmpEyebrow: 'See for yourself', cmpTitle: 'Vanilla vs Zontas', cmpSub: 'Real screenshots from the same spot. Drag the slider.', cmpHint: '← drag to compare →',
     faqAxi: 'Hi, I’m Axi! I live in the tamagotchi inside the mod 🫧', ctaAxi: 'Axi is already waiting in game',
     rarCommon: 'Common', rarRare: 'Rare', rarEpic: 'Epic', rarLegendary: 'Legendary' },
-  pl: { cmpEyebrow: 'Porównaj sam', cmpTitle: 'Vanilla kontra Zontas', cmpSub: 'Ten sam świat — inny obraz. Przeciągnij suwak.', cmpHint: '← przeciągnij, by porównać →',
+  pl: { cmpEyebrow: 'Porównaj sam', cmpTitle: 'Vanilla kontra Zontas', cmpSub: 'Prawdziwe zrzuty z tego samego miejsca. Przeciągnij suwak.', cmpHint: '← przeciągnij, by porównać →',
     faqAxi: 'Cześć, jestem Axi! Mieszkam w tamagotchi w modzie 🫧', ctaAxi: 'Axi już czeka na ciebie w grze',
     rarCommon: 'Common', rarRare: 'Rare', rarEpic: 'Epic', rarLegendary: 'Legendary' },
 };
@@ -4795,46 +4781,6 @@ function countUp(el) {
 (function compare() {
   const box = document.getElementById('cmpBox');
   if (!box) return;
-  const W = 480, H = 270;
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const c0 = document.createElement('canvas'); c0.width = W; c0.height = H;
-  const g = c0.getContext('2d');
-  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#6fa3f7'); sky.addColorStop(.62, '#bcd9ff'); sky.addColorStop(1, '#d8ecff');
-  g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#fff6b0'; g.fillRect(352, 34, 26, 26); g.fillStyle = '#ffe36e'; g.fillRect(356, 38, 18, 18);
-  g.fillStyle = 'rgba(255,255,255,.92)';
-  [[40, 40, 60], [150, 26, 80], [250, 54, 50], [420, 30, 46]].forEach(([x, y, w]) => { g.fillRect(x, y, w, 8); g.fillRect(x + 8, y - 6, w - 20, 6); });
-  // далекі гори
-  let h = 120;
-  for (let x = 0; x < W; x += 8) { h += (rnd() - .5) * 18; h = Math.max(90, Math.min(150, h)); g.fillStyle = '#7d98bd'; g.fillRect(x, h, 8, H - h); g.fillStyle = '#e9f1ff'; if (h < 105) g.fillRect(x, h, 8, 4); }
-  // пагорби з травою
-  const B = 12; let hh = 170; const tops = [];
-  for (let x = 0; x < W; x += B) {
-    hh += Math.round((rnd() - .5) * 2.4) * B / 2; hh = Math.max(150, Math.min(196, hh)); hh = Math.round(hh / 6) * 6; tops.push(hh);
-    for (let y = hh; y < H; y += 6) for (let xx = 0; xx < B; xx += 6) {
-      const top = y < hh + 6; const v = rnd() * 18 - 9;
-      g.fillStyle = top ? `rgb(${92 + v},${160 + v},${58 + v})` : `rgb(${134 + v},${96 + v},${67 + v})`;
-      g.fillRect(x + xx, y, 6, 6);
-    }
-  }
-  // дерева
-  [3, 9, 15, 27, 33].forEach(i => {
-    const x = i * B, y = tops[i];
-    g.fillStyle = '#6b4a2b'; g.fillRect(x + 3, y - 24, 6, 24);
-    for (let yy = y - 44; yy < y - 18; yy += 6) for (let xx = x - 9; xx < x + 21; xx += 6) { if (rnd() < .12) continue; const v = rnd() * 20 - 10; g.fillStyle = `rgb(${46 + v},${110 + v},${38 + v})`; g.fillRect(xx, yy, 6, 6); }
-  });
-  // передній план
-  for (let x = 0; x < W; x += 6) for (let y = 232; y < H; y += 6) { const v = rnd() * 16 - 8; g.fillStyle = y < 238 ? `rgb(${88 + v},${150 + v},${52 + v})` : `rgb(${120 + v},${86 + v},${60 + v})`; g.fillRect(x, y, 6, 6); }
-  box.querySelectorAll('canvas').forEach(cv => { cv.width = W; cv.height = H; cv.getContext('2d').drawImage(c0, 0, 0); });
-  // частинки
-  const z = box.querySelector('.cmp-z');
-  for (let i = 0; i < 14; i++) { const p = document.createElement('i'); p.className = 'z-pt'; p.style.left = (5 + Math.random() * 90) + '%'; p.style.top = (60 + Math.random() * 35) + '%'; p.style.animationDelay = (-Math.random() * 5) + 's'; z.append(p); }
-  // FPS тікер
-  const fps = box.querySelector('#zFps'), vf = box.querySelector('#vFps');
-  setInterval(() => { if (fps) fps.textContent = 230 + Math.round(Math.random() * 40); if (vf) vf.textContent = 58 + Math.round(Math.random() * 6); }, 700);
-  // клавіші
-  const keys = [...box.querySelectorAll('.z-keys span')]; let ki = 0;
-  setInterval(() => { keys.forEach(k => k.classList.remove('on')); const k = keys[[0, 2, 0, 3, 1][ki++ % 5]]; if (k) k.classList.add('on'); }, 600);
   // слайдер
   const set = (pct) => { pct = Math.max(2, Math.min(98, pct)); box.style.setProperty('--cut', pct + '%'); box.setAttribute('aria-valuenow', Math.round(pct)); };
   const fromEvt = (e) => { const r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
