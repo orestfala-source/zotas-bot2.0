@@ -58,6 +58,21 @@ export async function launcherPackUrl(body, res) {
   return url ? res.json({ url }) : res.status(404).json({ error: 'no_file' });
 }
 
+/** Лаунчер: ключ + ПК → тимчасове (90 с) посилання на jar моду + його SHA-256.
+ *  Jar лежить у приватному сховищі mod-files; без дійсного ключа посилання не видається. */
+export async function launcherModUrl(body, res) {
+  const key = String(body.key || '').trim().toUpperCase().slice(0, 40), hwid = String(body.hwid || '').slice(0, 128);
+  const channel = body.channel === 'beta' ? 'beta' : 'release';
+  const { data: st } = await sb.rpc('zv_check_license', { p_key: key, p_hwid: hwid });
+  if (!st || !st.ok) return res.status(401).json({ error: 'license' });
+  let { data: rel } = await sb.from('zv_mod_release').select('version, storage_path, sha256, size').eq('channel', channel).maybeSingle();
+  if (!rel && channel !== 'release') ({ data: rel } = await sb.from('zv_mod_release').select('version, storage_path, sha256, size').eq('channel', 'release').maybeSingle());
+  if (!rel || !rel.storage_path) return res.status(404).json({ error: 'no_build' });
+  const { data, error } = await sb.storage.from('mod-files').createSignedUrl(rel.storage_path, 90);
+  if (error || !data) return res.status(404).json({ error: 'no_file' });
+  return res.json({ url: data.signedUrl, sha256: String(rel.sha256 || '').toLowerCase(), size: Number(rel.size) || 0, version: rel.version });
+}
+
 export async function marketAction(action, body, buyer, res) {
   if (action === 'item_buy') {
     await mergeWallets(buyer);
