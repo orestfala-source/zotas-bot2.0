@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,7 +9,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* ===================== LIQUID GLASS ===================== */
     :root {
@@ -365,16 +365,286 @@
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chips button { padding: 7px 12px; border-radius: 11px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
     .chips button.active { background: rgba(var(--accent-rgb), .3); box-shadow: inset 0 0 0 1px var(--accent); }
+
+    /* ===================== ZONTAS 2.0 — новий шар дизайну ===================== */
+    :root { --head: 'Unbounded', 'Inter', system-ui, sans-serif; --r-xl: 28px; --ease: cubic-bezier(.2,.8,.2,1); }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+    ::selection { background: rgba(var(--accent-rgb), .45); color: #fff; }
+    html { scrollbar-color: rgba(var(--accent-rgb), .5) transparent; }
+
+    /* фон: аврора + сітка + зерно */
+    .wallpaper { background: radial-gradient(140% 90% at 50% -20%, var(--wall-top) 0%, var(--bg) 60%); }
+    .wallpaper i { filter: blur(110px); opacity: .85; }
+    .wallpaper i:nth-child(1) { animation: drift 26s ease-in-out infinite, hue 18s ease-in-out infinite alternate; }
+    .wallpaper .wp-grid { position: absolute; inset: -2px; opacity: .55;
+      background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 64px 64px; -webkit-mask: radial-gradient(90% 60% at 50% 0%, #000 20%, transparent 75%); mask: radial-gradient(90% 60% at 50% 0%, #000 20%, transparent 75%); }
+    .wallpaper .wp-beam { position: absolute; left: 50%; top: -30vh; width: 140vmax; height: 140vmax; margin-left: -70vmax; opacity: .22;
+      background: conic-gradient(from 180deg at 50% 50%, transparent 0deg, rgba(var(--accent-rgb), .8) 25deg, transparent 60deg, transparent 180deg, rgba(232,121,249,.6) 210deg, transparent 250deg);
+      filter: blur(60px); animation: beam 40s linear infinite; -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent); }
+    @keyframes beam { to { transform: rotate(360deg); } }
+    @keyframes hue { to { filter: blur(110px) hue-rotate(35deg); } }
+
+    /* прогрес прокрутки */
+    #scrollBar { position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 95; transform-origin: 0 50%; transform: scaleX(0);
+      background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 12px rgba(var(--accent-rgb), .8); pointer-events: none; }
+
+    /* навігація */
+    .island { max-width: 1280px; transition: box-shadow .4s, background .4s, transform .4s; }
+    .island.scrolled { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 20px 50px rgba(0,0,0,.5); }
+    .navlinks { display: none; align-items: center; gap: 2px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+    .navlink { position: relative; padding: 7px 11px; border-radius: 10px; font-size: 13.5px; white-space: nowrap; transition: color .2s, background .2s; }
+    .navlink:hover { background: rgba(255,255,255,.06); }
+    .navlink.on { background: rgba(var(--accent-rgb), .22); }
+    @media (min-width: 1180px) { .navlinks { display: inline-flex; } }
+    @media (min-width: 1180px) and (max-width: 1599px) { .seg.nav-lang { display: none; } .seg.pop-lang { display: inline-flex; } .adm-label { display: none; } }
+    @media (min-width: 1180px) and (max-width: 1359px) { .nav-dl { display: none !important; } }
+    .logo { font-family: var(--head); font-weight: 700; letter-spacing: -.02em; font-size: 17px; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+    .logo-mark { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+      background: conic-gradient(from 210deg, var(--accent), var(--accent2), var(--accent)); box-shadow: 0 6px 18px rgba(var(--accent-rgb), .45), inset 0 1px 0 rgba(255,255,255,.5); }
+    .logo-mark svg { width: 17px; height: 17px; }
+    @media (max-width: 400px) { .logo-mark { display: none; } }
+
+    /* типографіка */
+    .h-hero { font-family: var(--head); font-size: clamp(32px, 6.2vw, 80px); font-weight: 800; letter-spacing: -.04em; line-height: 1.06; }
+    .h-sec { font-family: var(--head); font-size: clamp(28px, 4.2vw, 50px); font-weight: 700; letter-spacing: -.035em; line-height: 1.08; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    .eyebrow::before { content: ''; width: 22px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), transparent); }
+    .grad-anim { background: linear-gradient(100deg, var(--accent) 0%, var(--accent2) 30%, #fff 50%, var(--accent2) 70%, var(--accent) 100%); background-size: 220% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent; animation: gradMove 7s linear infinite; }
+    @keyframes gradMove { to { background-position: -220% 0; } }
+    .stat-big { font-family: var(--head); font-weight: 700; }
+
+    /* кнопки: без зсуву при натисканні (фікс «не регає клік») */
+    .btn-accent, .btn-ghost { overflow: hidden; isolation: isolate; transition: filter .2s, box-shadow .25s, background .2s, opacity .2s; }
+    .btn-accent:active:not(:disabled), .btn-ghost:active, .seg button:active, .stepper button:active, .theme-card:active, .cos3d-open:active { transform: none !important; }
+    .btn-accent:active:not(:disabled) { filter: brightness(.92); box-shadow: inset 0 2px 8px rgba(0,0,0,.25), 0 6px 18px rgba(var(--accent-rgb), .3); }
+    .btn-ghost:active { background: rgba(255,255,255,.18); }
+    .seg button:active, .stepper button:active, .theme-card:active { filter: brightness(1.25); }
+    .btn-accent::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: -1; pointer-events: none;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-20deg); transition: left .7s var(--ease); }
+    .btn-accent:hover:not(:disabled)::after { left: 130%; }
+    .btn-accent:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 14px 40px rgba(var(--accent-rgb), .55); }
+    .btn-accent.loading::after { left: 50%; width: 18px; transform: none; background: none; z-index: 2; }
+    .btn-lg { display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; font-size: 15px; border-radius: 18px; }
+    .btn-lg svg { width: 18px; height: 18px; transition: transform .3s var(--ease); }
+    .btn-lg:hover svg { transform: translateX(3px); }
+    /* увесь контент кнопки клікабельний як одна ціль */
+    button svg, a svg, .btn-accent > span, .btn-ghost > span { pointer-events: none; }
+
+    /* картки: градієнтна рамка, що світиться за курсором */
+    .glass.spot::after, .card.spot::after { background: radial-gradient(380px circle at var(--x, 50%) var(--y, 50%), rgba(var(--accent-rgb), .16), transparent 60%); }
+    .lift { transition: box-shadow .4s, filter .4s, transform .5s var(--ease); }
+    @media (hover: hover) { .lift:hover { transform: translateY(-4px); } }
+
+    /* HERO */
+    .hero { position: relative; padding-top: clamp(64px, 11vh, 120px); }
+    .hero-pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 8px 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+      background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+    .hero-pill .tag { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+    .hero-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin-top: 28px; font-size: 13px; color: var(--muted); }
+    .hero-trust span { display: inline-flex; align-items: center; gap: 7px; }
+    .hero-trust svg { width: 16px; height: 16px; color: var(--accent); }
+    .hero-stage { position: relative; margin: 64px auto 0; max-width: 1080px; perspective: 1400px; }
+    .hero-win { transform: rotateX(var(--rx, 8deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .6s var(--ease); will-change: transform;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 40px 120px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06), 0 0 120px rgba(var(--accent-rgb), .18) !important; }
+    .hero-glow { position: absolute; left: 10%; right: 10%; top: 12%; height: 70%; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--accent-rgb), .55), transparent); filter: blur(60px); z-index: -1; }
+    .floaty { position: absolute; width: clamp(84px, 11vw, 150px); aspect-ratio: 1; border-radius: 26px; display: grid; place-items: center; z-index: 2;
+      background: linear-gradient(150deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 24px 60px rgba(0,0,0,.45); animation: floaty 7s ease-in-out infinite; pointer-events: none; }
+    .floaty img { width: 86%; height: 86%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0,0,0,.45)); }
+    .floaty.f1 { left: -5%; top: -14%; animation-delay: -1s; --r: -8deg; }
+    .floaty.f2 { right: -5%; top: -8%; animation-delay: -3s; --r: 7deg; }
+    .floaty.f3 { left: -7%; bottom: -34%; animation-delay: -5s; --r: 6deg; width: clamp(70px, 8vw, 116px); }
+    .floaty.f4 { right: -6%; bottom: -30%; animation-delay: -2s; --r: -6deg; width: clamp(70px, 8vw, 116px); }
+    @keyframes floaty { 0%,100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-16px) rotate(calc(var(--r) * -.4)); } }
+    @media (max-width: 700px) { .floaty.f1, .floaty.f3 { left: -10px; } .floaty.f2, .floaty.f4 { right: -10px; } .floaty { width: 72px !important; border-radius: 18px; } .floaty.f3, .floaty.f4 { display: none; } .hero-win { --rx: 0deg !important; } }
+
+    /* MARQUEE модулів */
+    .marquee { position: relative; overflow: hidden; padding: 6px 0; -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+    .marquee-track { display: flex; gap: 12px; width: max-content; animation: marq 48s linear infinite; }
+    .marquee.rev .marquee-track { animation-direction: reverse; animation-duration: 56s; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    .mchip { display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; white-space: nowrap;
+      background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); color: rgba(235,235,245,.85); }
+    .mchip i { width: 8px; height: 8px; border-radius: 3px; transform: rotate(45deg); background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 10px rgba(var(--accent-rgb), .8); }
+    @keyframes marq { to { transform: translateX(-50%); } }
+
+    /* BENTO */
+    .bento { display: grid; gap: 16px; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .bento { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (min-width: 1024px) { .bento { grid-template-columns: repeat(4, minmax(0,1fr)); grid-auto-rows: minmax(190px, auto); }
+      .bento .b-big { grid-column: span 2; grid-row: span 2; } .bento .b-wide { grid-column: span 2; } }
+    .bento .glass { padding: 26px; overflow: hidden; display: flex; flex-direction: column; }
+    .bento h3 { font-family: var(--head); font-weight: 600; font-size: 18px; letter-spacing: -.02em; margin-top: 18px; }
+    .b-big h3 { font-size: 24px; }
+    .bento p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-top: 8px; }
+    .b-vis { position: relative; margin-top: auto; padding-top: 22px; }
+    .launch-mock { border-radius: 18px; padding: 16px; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+    .launch-mock .row { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 8px 0; color: rgba(235,235,245,.85); }
+    .launch-mock .row b { margin-left: auto; font-size: 11.5px; color: #30D158; font-weight: 700; }
+    .launch-mock .pbar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 12px; }
+    .launch-mock .pbar i { display: block; height: 100%; width: 40%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent2)); animation: load 3.2s var(--ease) infinite; }
+    @keyframes load { 0% { width: 6%; } 70%,100% { width: 100%; } }
+    .eq { display: flex; align-items: flex-end; gap: 5px; height: 46px; }
+    .eq i { flex: 1; border-radius: 4px; background: linear-gradient(180deg, var(--accent2), var(--accent)); animation: eq 1.1s ease-in-out infinite; transform-origin: bottom; }
+    .eq i:nth-child(2n) { animation-delay: -.3s; } .eq i:nth-child(3n) { animation-delay: -.6s; } .eq i:nth-child(5n) { animation-delay: -.8s; }
+    @keyframes eq { 0%,100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+    .hud-mock { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hud-mock span { padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    .hud-mock span b { color: var(--accent); }
+
+    /* КРОКИ */
+    .steps { display: grid; gap: 16px; position: relative; }
+    @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); }
+      .steps::before { content: ''; position: absolute; left: 16%; right: 16%; top: 47px; height: 2px; z-index: -1;
+        background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .7), rgba(232,121,249,.6), transparent); } }
+    .step { padding: 26px; text-align: center; }
+    .step .n { width: 48px; height: 48px; margin: 0 auto; border-radius: 16px; display: grid; place-items: center; font-family: var(--head); font-weight: 700; font-size: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 10px 30px rgba(var(--accent-rgb), .45), inset 0 1px 0 rgba(255,255,255,.5); }
+    .step h3 { font-family: var(--head); font-weight: 600; font-size: 17px; margin-top: 18px; }
+    .step p { color: var(--muted); font-size: 14px; margin-top: 8px; line-height: 1.6; }
+
+    /* СТАТИСТИКА */
+    .stats-band { position: relative; overflow: hidden; }
+    .stats-band > div + div { position: relative; }
+    @media (min-width: 768px) { .stats-band > div + div::before { content: ''; position: absolute; left: 0; top: 15%; bottom: 15%; width: 1px; background: var(--hair); } }
+
+    /* ТАРИФИ */
+    .plan { transition: transform .5s var(--ease), box-shadow .4s; }
+    .plan .p-price { font-family: var(--head); font-size: 38px; font-weight: 700; letter-spacing: -.04em; }
+    .plan .p-day { font-size: 12px; color: var(--muted2); margin-top: 4px; }
+    .plan.sel { background: linear-gradient(160deg, rgba(var(--accent-rgb), .26), rgba(255,255,255,.04) 55%) !important; }
+    @media (min-width: 1024px) { .plan.sel { transform: translateY(-8px); } }
+    .plan-badge { position: absolute; top: 14px; right: 14px; z-index: 2; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .03em; }
+    .plan-badge.hit { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 6px 18px rgba(var(--accent-rgb), .45); }
+    .plan-badge.save { color: #30D158; background: rgba(48,209,88,.14); box-shadow: inset 0 0 0 1px rgba(48,209,88,.3); }
+    .plan .p-title { font-family: var(--head); font-weight: 600; font-size: 19px; }
+
+    /* CTA */
+    .cta-box { position: relative; overflow: hidden; }
+    .cta-box::before { content: ''; position: absolute; inset: -50%; z-index: -1; opacity: .5; pointer-events: none;
+      background: conic-gradient(from 0deg, transparent, rgba(var(--accent-rgb), .55), transparent 30%, rgba(232,121,249,.45), transparent 60%); animation: beam 18s linear infinite; filter: blur(50px); }
+
+    /* стагер появи */
+    .reveal { transition: opacity .9s var(--ease), transform .9s var(--ease); }
+    .reveal .stagger > * { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease), box-shadow .4s, filter .4s; }
+    .reveal.in .stagger > * { opacity: 1; transform: none; }
+    .reveal.in .stagger > *:nth-child(2) { transition-delay: .06s; } .reveal.in .stagger > *:nth-child(3) { transition-delay: .12s; }
+    .reveal.in .stagger > *:nth-child(4) { transition-delay: .18s; } .reveal.in .stagger > *:nth-child(5) { transition-delay: .24s; }
+    .reveal.in .stagger > *:nth-child(6) { transition-delay: .3s; }
+    @media (hover: hover) { .reveal.in .stagger > .lift:hover { transform: translateY(-4px); transition-delay: 0s; } }
+
+    /* FAQ */
+    #faq details summary { font-size: 15.5px; padding: 2px 0; }
+    #faq details summary::after { content: '+'; font-size: 1.4rem; color: var(--accent); transition: transform .35s var(--ease); }
+    #faq details[open] summary::after { transform: rotate(45deg); }
+    #faq details[open] p { animation: viewIn .4s var(--ease); }
+
+    /* FOOTER */
+    .foot-grid { display: grid; gap: 28px; grid-template-columns: 1fr; }
+    @media (min-width: 768px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+    .foot-grid h4 { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted2); margin-bottom: 12px; }
+    .foot-grid a { display: block; padding: 5px 0; font-size: 14px; color: var(--muted); transition: color .2s; }
+    .foot-grid a:hover { color: #fff; }
+    .foot-grid a.logo { display: inline-flex; }
+    .foot-big { font-family: var(--head); font-weight: 800; font-size: clamp(44px, 12vw, 160px); letter-spacing: -.05em; line-height: .9; text-align: center; margin-top: 48px;
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; pointer-events: none; }
+
+    @media (prefers-reduced-motion: reduce) { .hero-win { transform: none !important; } .marquee-track { animation: none !important; } }
+
+    /* ===== VANILLA vs ZONTAS ===== */
+    .cmp { position: relative; aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; user-select: none; touch-action: pan-y; cursor: ew-resize; container-type: inline-size;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 40px 120px rgba(0,0,0,.55), 0 0 100px rgba(var(--accent-rgb), .15); background: #0b0c12; }
+    .cmp canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+    .cmp-layer { position: absolute; inset: 0; }
+    .cmp-z { clip-path: inset(0 0 0 var(--cut, 50%)); }
+    .cmp-z canvas { filter: saturate(1.45) contrast(1.12) brightness(1.04); }
+    .cmp-z .grade { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+      background: linear-gradient(180deg, rgba(255,120,60,.85), rgba(255,170,90,.5) 35%, rgba(140,60,220,.45) 62%, rgba(20,10,60,.75)); }
+    .cmp-z .sky { position: absolute; inset: 0 0 45% 0; pointer-events: none; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(120,80,200,.55), rgba(255,150,110,.35) 70%, transparent); }
+    .cmp-z .bloom { position: absolute; left: 57%; top: -18%; width: 34%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(255,220,140,.75), rgba(255,160,80,.25) 45%, transparent); mix-blend-mode: screen; }
+    .cmp-z .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55)); }
+    .cmp-handle { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 18px rgba(var(--accent-rgb), .9); z-index: 5; pointer-events: none; }
+    .cmp-handle b { position: absolute; top: 50%; left: 50%; width: clamp(30px, 4.6cqw, 46px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 8px 26px rgba(0,0,0,.45), 0 0 0 4px rgba(255,255,255,.25); color: #fff; font-size: clamp(11px, 1.5cqw, 15px); font-weight: 900; }
+    .cmp-tag { position: absolute; top: max(8px, 1.6cqw); z-index: 4; padding: .5em 1em; border-radius: 99px; font-size: clamp(9px, 1.15cqw, 12px); font-weight: 800; letter-spacing: .04em; pointer-events: none; }
+    .cmp-tag.l { left: max(8px, 1.6cqw); color: #ddd; background: rgba(0,0,0,.55); }
+    .cmp-tag.r { right: max(8px, 1.6cqw); color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+    .cmp:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    /* vanilla HUD */
+    .vh { position: absolute; font-family: 'Courier New', monospace; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; font-weight: 700; }
+    .v-hotbar { left: 50%; bottom: 2.5%; transform: translateX(-50%); display: flex; gap: 0; padding: .35cqw; background: rgba(0,0,0,.45); border: .25cqw solid #222; }
+    .v-hotbar i { width: 3.6cqw; height: 3.6cqw; border: .2cqw solid #8b8b8b; background: rgba(139,139,139,.35); }
+    .v-hotbar i.s { border-color: #fff; }
+    .v-hearts { left: 50%; bottom: 8.8%; transform: translateX(-100%); font-size: 1.9cqw; color: #e02020; letter-spacing: -.1em; text-shadow: .15cqw .15cqw 0 #400; }
+    .v-xh { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 3cqw; font-weight: 400; text-shadow: none; mix-blend-mode: difference; }
+    .v-txt { left: 1.6%; top: 12%; font-size: 1.35cqw; line-height: 1.35; }
+    /* zontas HUD */
+    .zh { position: absolute; color: #fff; border-radius: 1.1cqw; background: rgba(20,16,36,.42); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.08), 0 1cqw 2.5cqw rgba(0,0,0,.3); font-size: 1.25cqw; font-weight: 600; }
+    .z-wm { right: 2%; top: 14.5%; padding: .7cqw 1.1cqw; display: flex; gap: .8cqw; align-items: center; }
+    .z-wm b { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
+    .z-wm span { color: rgba(255,255,255,.75); }
+    .z-music { right: 2%; top: 26%; width: 23%; padding: .9cqw; display: flex; gap: .9cqw; align-items: center; }
+    .z-music .art { width: 3.4cqw; height: 3.4cqw; border-radius: .7cqw; flex-shrink: 0; background: conic-gradient(from 90deg, var(--accent), var(--accent2), #38bdf8, var(--accent)); }
+    .z-music .eqs { display: flex; align-items: flex-end; gap: .25cqw; height: 1.6cqw; margin-top: .4cqw; }
+    .z-music .eqs i { width: .45cqw; border-radius: .2cqw; background: var(--accent); animation: eq 1s ease-in-out infinite; transform-origin: bottom; height: 100%; }
+    .z-music .eqs i:nth-child(2) { animation-delay: -.3s; } .z-music .eqs i:nth-child(3) { animation-delay: -.6s; } .z-music .eqs i:nth-child(4) { animation-delay: -.15s; }
+    .z-target { left: 57%; top: 54%; width: 19%; padding: .9cqw; display: flex; gap: .8cqw; align-items: center; }
+    .z-target .av { width: 3.6cqw; height: 3.6cqw; border-radius: .8cqw; background: linear-gradient(135deg, #3b82f6, #22d3ee); flex-shrink: 0; }
+    .z-target .hp { height: .55cqw; border-radius: 1cqw; background: rgba(255,255,255,.12); margin-top: .5cqw; overflow: hidden; }
+    .z-target .hp i { display: block; height: 100%; width: 70%; background: linear-gradient(90deg, #30D158, #a3e635); border-radius: inherit; animation: hp 4s ease-in-out infinite; }
+    @keyframes hp { 0%,100% { width: 78%; } 50% { width: 41%; } }
+    .z-keys { right: 2%; bottom: 4%; display: grid; grid-template-columns: repeat(3, 3.4cqw); gap: .4cqw; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .z-keys span { grid-column: 2; height: 3.4cqw; border-radius: .8cqw; display: grid; place-items: center; background: rgba(20,16,36,.42); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .z-keys span:nth-child(1) { grid-column: 2; grid-row: 1; } .z-keys span:nth-child(2) { grid-column: 1; grid-row: 2; } .z-keys span:nth-child(3) { grid-column: 2; grid-row: 2; } .z-keys span:nth-child(4) { grid-column: 3; grid-row: 2; }
+    .z-keys span.on { background: rgba(var(--accent-rgb), .7); }
+    .z-hotbar { left: 50%; bottom: 3%; transform: translateX(-50%); display: flex; gap: .45cqw; padding: .55cqw; }
+    .z-hotbar i { width: 3.3cqw; height: 3.3cqw; border-radius: .7cqw; background: rgba(255,255,255,.07); }
+    .z-hotbar i.s { background: rgba(var(--accent-rgb), .45); box-shadow: 0 0 1.4cqw rgba(var(--accent-rgb), .8), inset 0 0 0 1px rgba(255,255,255,.5); }
+    .z-xh { position: absolute; left: 50%; top: 50%; width: 2cqw; height: 2cqw; margin: -1cqw 0 0 -1cqw; border-radius: 50%; box-shadow: 0 0 0 .18cqw rgba(255,255,255,.9), 0 0 1cqw rgba(var(--accent-rgb), .9); }
+    .z-xh::after { content: ''; position: absolute; left: 50%; top: 50%; width: .4cqw; height: .4cqw; margin: -.2cqw; border-radius: 50%; background: #fff; }
+    .z-ring { position: absolute; left: 42%; top: 72%; width: 12%; aspect-ratio: 3 / 1; margin-left: -6%; border-radius: 50%; border: .3cqw solid var(--accent); box-shadow: 0 0 1.5cqw var(--accent), inset 0 0 1.5cqw var(--accent);
+      animation: ring 2.2s ease-out infinite; opacity: 0; }
+    @keyframes ring { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+    .z-pt { position: absolute; width: .5cqw; height: .5cqw; border-radius: 50%; background: #fff; box-shadow: 0 0 1cqw var(--accent2); animation: rise 5s linear infinite; opacity: 0; }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-40cqw); opacity: 0; } }
+    .cmp-hint { text-align: center; font-size: 13px; color: var(--muted2); margin-top: 14px; }
+
+    /* маскот Аксі */
+    .axi { image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 14px 22px rgba(0,0,0,.45)); animation: axiBob 3.2s ease-in-out infinite; }
+    @keyframes axiBob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+    .cta-axi { position: absolute; width: clamp(110px, 14vw, 190px); bottom: 10px; }
+    .cta-axi.l { left: 3%; } .cta-axi.r { right: 3%; animation-delay: -1.6s; }
+    @media (max-width: 760px) { .cta-axi { position: static; display: inline-block; width: 110px; margin-top: 20px; } .cta-axi.l { display: none; } }
+    .faq-axi { display: flex; align-items: center; gap: 14px; justify-content: center; margin-bottom: 18px; }
+    .faq-axi img { width: 96px; }
+    .bubble { position: relative; padding: 10px 14px; border-radius: 16px 16px 16px 4px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+
+    /* тарифи: перекреслена ціна «помісячно» */
+    .p-old { font-size: 14px; color: var(--muted2); text-decoration: line-through; text-decoration-color: rgba(255,90,90,.8); margin-top: 4px; height: 20px; }
+
+    /* рідкість косметики */
+    .rar { display: inline-flex; padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; flex-shrink: 0; }
+    .rar.common { color: #cbd5e1; background: rgba(203,213,225,.12); }
+    .rar.rare { color: #60a5fa; background: rgba(96,165,250,.15); }
+    .rar.epic { color: #c084fc; background: rgba(192,132,252,.16); }
+    .rar.legendary { color: #fbbf24; background: rgba(251,191,36,.15); box-shadow: 0 0 14px rgba(251,191,36,.25); }
+    .item-card.r-legendary { box-shadow: inset 0 0 0 1px rgba(251,191,36,.45), 0 18px 50px rgba(251,191,36,.12) !important; }
+    .item-card.r-epic { box-shadow: inset 0 0 0 1px rgba(192,132,252,.35), 0 18px 50px rgba(0,0,0,.35) !important; }
   </style>
 </head>
 <body class="min-h-screen pb-10">
-  <div class="wallpaper"><i></i><i></i><i></i></div>
+  <div class="wallpaper"><i></i><i></i><i></i><b class="wp-beam"></b><b class="wp-grid"></b></div>
+  <div id="scrollBar"></div>
 
   <!-- ============ NAV ============ -->
   <nav class="island glass">
     <div class="px-4 sm:px-5 h-[60px] flex items-center justify-between gap-3">
-      <a href="#/" class="logo text-[19px] font-extrabold tracking-tight">Zontas<b>Visuals</b></a>
-      <div class="hidden min-[1380px]:flex items-center gap-6">
+      <a href="#/" class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12L6 18h12"/></svg></span><span>Zontas<b>Visuals</b></span></a>
+      <div class="navlinks">
         <a href="#/features" class="navlink" data-i18n="navFeatures"></a>
         <a href="#/keys" class="navlink" data-i18n="navKeys"></a>
         <a href="#/pricing" class="navlink" data-i18n="navPricing"></a>
@@ -415,7 +685,7 @@
         <a href="#/cabinet" class="btn-ghost nav-cab h-10 px-4 flex items-center gap-1.5 text-sm" style="border-radius:13px" aria-label="Cabinet">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
           <span class="nav-label" data-i18n="navCabinet"></span></a>
-        <a href="#/cabinet" class="btn-accent px-4 py-2.5 text-sm hidden sm:inline-block" data-i18n="navDownload"></a>
+        <a href="#/cabinet" class="btn-accent nav-dl px-4 py-2.5 text-sm hidden sm:inline-block whitespace-nowrap" data-i18n="navDownload"></a>
       </div>
     </div>
   </nav>
@@ -424,30 +694,46 @@
   <main id="viewHome" class="view">
 
     <!-- HERO -->
-    <section class="max-w-5xl mx-auto text-center px-4 pt-20 sm:pt-28">
-      <div class="glass inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 mb-8" style="border-radius:99px">
-        <span class="live-dot"></span><span data-i18n="heroPill"></span>
-      </div>
-      <h1 class="h-hero"><span data-i18n="heroA"></span><br><span class="grad-text" data-i18n="heroB"></span></h1>
+    <section class="hero max-w-6xl mx-auto text-center px-4">
+      <div class="hero-pill mb-8"><span class="live-dot"></span><span data-i18n="heroPill"></span><span class="tag">1.21.11</span></div>
+      <h1 class="h-hero"><span data-i18n="heroA"></span><br><span class="grad-anim" data-i18n="heroB"></span></h1>
       <p class="sub mt-7 max-w-2xl mx-auto text-[17px]" data-i18n="heroText"></p>
       <div class="flex items-center justify-center gap-3 mt-9 flex-wrap">
-        <a href="#/cabinet" class="btn-accent px-7 py-4 text-[15px]" data-i18n="heroCta1"></a>
-        <a href="#/pricing" class="btn-ghost px-7 py-4 text-[15px]" data-i18n="heroCta2"></a>
+        <a href="#/cabinet" class="btn-accent btn-lg"><span data-i18n="heroCta1"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#/pricing" class="btn-ghost btn-lg"><span data-i18n="heroCta2"></span></a>
+      </div>
+      <div class="hero-trust">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="heroTrust1"></span></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="heroTrust2"></span></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="heroTrust3"></span></span>
       </div>
 
       <!-- інтерактивне превʼю меню моду -->
-      <div class="glass spot mt-16 p-3 sm:p-4 text-left mx-auto max-w-4xl" style="border-radius:28px">
-        <div class="flex items-center gap-1.5 px-2 pb-3">
-          <span class="w-3 h-3 rounded-full" style="background:#FF5F57"></span>
-          <span class="w-3 h-3 rounded-full" style="background:#FEBC2E"></span>
-          <span class="w-3 h-3 rounded-full" style="background:#28C840"></span>
-          <span class="ml-3 text-xs font-semibold" style="color:var(--muted2)">Zontas Visuals · ClickGUI</span>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <div id="prevTabs" class="flex sm:flex-col gap-1 sm:w-44 shrink-0 overflow-x-auto"></div>
-          <div id="prevGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 flex-1"></div>
+      <div class="hero-stage" id="heroStage">
+        <div class="hero-glow"></div>
+        <div class="floaty f1"><img src="assets/cosmetics/thumbs/410.webp" alt="" loading="lazy"></div>
+        <div class="floaty f2"><img src="assets/cosmetics/thumbs/400.webp" alt="" loading="lazy"></div>
+        <div class="floaty f3"><img src="assets/cosmetics/thumbs/430.webp" alt="" loading="lazy"></div>
+        <div class="floaty f4"><img src="assets/cosmetics/thumbs/412.webp" alt="" loading="lazy"></div>
+        <div id="heroWin" class="glass spot hero-win p-3 sm:p-4 text-left mx-auto max-w-4xl" style="border-radius:28px">
+          <div class="flex items-center gap-1.5 px-2 pb-3">
+            <span class="w-3 h-3 rounded-full" style="background:#FF5F57"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#FEBC2E"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#28C840"></span>
+            <span class="ml-3 text-xs font-semibold" style="color:var(--muted2)">Zontas Visuals · ClickGUI</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div id="prevTabs" class="flex sm:flex-col gap-1 sm:w-44 shrink-0 overflow-x-auto"></div>
+            <div id="prevGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 flex-1"></div>
+          </div>
         </div>
       </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <section class="pt-24" aria-hidden="true">
+      <div class="marquee"><div class="marquee-track" id="marq1"></div></div>
+      <div class="marquee rev mt-3"><div class="marquee-track" id="marq2"></div></div>
     </section>
 
     <!-- FEATURES -->
@@ -455,23 +741,65 @@
       <div class="eyebrow" data-i18n="featEyebrow"></div>
       <h2 class="h-sec mt-2" data-i18n="featTitle"></h2>
       <p class="sub mt-4 max-w-2xl" data-i18n="featSub"></p>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
-        <div class="glass spot lift p-6"><div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3 class="font-bold text-lg mt-5" data-i18n="ft1"></h3><p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)" data-i18n="fd1"></p></div>
-        <div class="glass spot lift p-6"><div class="icon-sq"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18M3 12h18"/></svg></div><h3 class="font-bold text-lg mt-5" data-i18n="ft2"></h3><p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)" data-i18n="fd2"></p></div>
-        <div class="glass spot lift p-6"><div class="icon-sq"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8M7 9h5"/></svg></div><h3 class="font-bold text-lg mt-5" data-i18n="ft3"></h3><p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)" data-i18n="fd3"></p></div>
-        <div class="glass spot lift p-6"><div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><h3 class="font-bold text-lg mt-5" data-i18n="ft4"></h3><p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)" data-i18n="fd4"></p></div>
-        <div class="glass spot lift p-6"><div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3 class="font-bold text-lg mt-5" data-i18n="ft5"></h3><p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)" data-i18n="fd5"></p></div>
-        <div class="glass spot lift p-6"><div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3 class="font-bold text-lg mt-5" data-i18n="ft6"></h3><p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)" data-i18n="fd6"></p></div>
+      <div class="bento stagger mt-12">
+        <div class="glass spot lift b-big"><div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3 data-i18n="ft1"></h3><p data-i18n="fd1"></p><div class="b-vis"><div class="launch-mock">
+            <div class="row"><span>Fabric Loader</span><b>✓</b></div><div class="row"><span>Sodium · Iris</span><b>✓</b></div><div class="row"><span>Zontas Visuals</span><b>✓</b></div>
+            <div class="pbar"><i></i></div></div></div></div>
+        <div class="glass spot lift b-wide"><div class="icon-sq"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18M3 12h18"/></svg></div><h3 data-i18n="ft2"></h3><p data-i18n="fd2"></p><div class="b-vis"><div class="hud-mock"><span>Target ESP <b>ON</b></span><span>Trails <b>ON</b></span><span>Jump Circles <b>ON</b></span><span>Hit FX <b>ON</b></span></div></div></div>
+        <div class="glass spot lift "><div class="icon-sq"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8M7 9h5"/></svg></div><h3 data-i18n="ft3"></h3><p data-i18n="fd3"></p></div>
+        <div class="glass spot lift "><div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><h3 data-i18n="ft4"></h3><p data-i18n="fd4"></p></div>
+        <div class="glass spot lift b-wide"><div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3 data-i18n="ft5"></h3><p data-i18n="fd5"></p><div class="b-vis"><div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div class="glass spot lift b-wide"><div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3 data-i18n="ft6"></h3><p data-i18n="fd6"></p></div>
       </div>
+    </section>
+
+    <!-- VANILLA vs ZONTAS -->
+    <section id="compare" class="max-w-6xl mx-auto px-4 pt-32 reveal">
+      <div class="text-center"><div class="eyebrow" data-i18n="cmpEyebrow"></div>
+      <h2 class="h-sec mt-3" data-i18n="cmpTitle"></h2>
+      <p class="sub mt-4 max-w-xl mx-auto" data-i18n="cmpSub"></p></div>
+      <div id="cmpBox" class="cmp mt-12" tabindex="0" role="slider" aria-label="Vanilla / Zontas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="cmp-layer cmp-v">
+          <canvas></canvas>
+          <div class="vh v-txt">Minecraft 1.21.11<br><span id="vFps">60</span> fps</div>
+          <div class="vh v-xh">+</div>
+          <div class="vh v-hearts">❤❤❤❤❤❤❤❤❤❤</div>
+          <div class="vh v-hotbar"><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="cmp-layer cmp-z">
+          <canvas></canvas><div class="sky"></div><div class="grade"></div><div class="bloom"></div><div class="vig"></div>
+          <div class="z-ring"></div>
+          <div class="zh z-wm"><b>Zontas</b><span><span id="zFps">240</span> FPS</span><span>12 ms</span></div>
+          <div class="zh z-music"><div class="art"></div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Lo-fi Nights</div><div class="eqs"><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="zh z-target"><div class="av"></div><div style="flex:1;min-width:0"><div>Player_228</div><div class="hp"><i></i></div></div></div>
+          <div class="zh z-keys"><span>W</span><span>A</span><span>S</span><span>D</span></div>
+          <div class="zh z-hotbar"><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="z-xh"></div>
+        </div>
+        <div class="cmp-tag l">VANILLA</div><div class="cmp-tag r">ZONTAS</div>
+        <div class="cmp-handle"><b>⟷</b></div>
+      </div>
+      <div class="cmp-hint" data-i18n="cmpHint"></div>
     </section>
 
     <!-- LIVE STATS -->
     <section class="max-w-6xl mx-auto px-4 pt-20 reveal">
-      <div class="glass grid grid-cols-2 md:grid-cols-4 gap-y-8 py-8 px-4 text-center" style="border-radius:28px">
+      <div class="glass stats-band grid grid-cols-2 md:grid-cols-4 gap-y-8 py-10 px-4 text-center" style="border-radius:28px">
         <div><div id="statOnline" class="stat-big grad-text num">—</div><div class="text-sm mt-1 flex items-center justify-center gap-1.5" style="color:var(--muted)"><span class="live-dot"></span><span data-i18n="statOnline"></span></div></div>
         <div><div id="statUsers" class="stat-big grad-text num">—</div><div class="text-sm mt-1" style="color:var(--muted)" data-i18n="statUsers"></div></div>
         <div><div class="stat-big grad-text num"><span id="statRating">—</span>★</div><div class="text-sm mt-1" style="color:var(--muted)"><span data-i18n="statRating"></span> <span id="statReviews"></span></div></div>
-        <div><div class="stat-big grad-text">80+</div><div class="text-sm mt-1" style="color:var(--muted)" data-i18n="statModules"></div></div>
+        <div><div class="stat-big grad-text num" data-count="80" data-suffix="+">80+</div><div class="text-sm mt-1" style="color:var(--muted)" data-i18n="statModules"></div></div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="max-w-6xl mx-auto px-4 pt-32 reveal">
+      <div class="text-center"><div class="eyebrow" data-i18n="howEyebrow"></div>
+      <h2 class="h-sec mt-3" data-i18n="howTitle"></h2></div>
+      <div class="steps stagger mt-12">
+        <div class="glass spot step"><div class="n">1</div><h3 data-i18n="how1t"></h3><p data-i18n="how1d"></p></div>
+        <div class="glass spot step"><div class="n">2</div><h3 data-i18n="how2t"></h3><p data-i18n="how2d"></p></div>
+        <div class="glass spot step"><div class="n">3</div><h3 data-i18n="how3t"></h3><p data-i18n="how3d"></p></div>
       </div>
     </section>
 
@@ -480,7 +808,7 @@
       <div class="eyebrow" data-i18n="keysEyebrow"></div>
       <h2 class="h-sec mt-2" data-i18n="keysTitle"></h2>
       <p class="sub mt-4 max-w-2xl" data-i18n="keysSub"></p>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10 stagger">
         <div class="glass spot lift p-6"><div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M22 3 2 11l7 3 3 7z"/><path d="m9 14 13-11"/></svg></div><h3 class="font-bold mt-5" data-i18n="kt1"></h3><p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)" data-i18n="kd1"></p></div>
         <div class="glass spot lift p-6"><div class="icon-sq"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg></div><h3 class="font-bold mt-5" data-i18n="kt2"></h3><p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)" data-i18n="kd2"></p></div>
         <div class="glass spot lift p-6"><div class="icon-sq"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></div><h3 class="font-bold mt-5" data-i18n="kt3"></h3><p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)" data-i18n="kd3"></p></div>
@@ -497,7 +825,7 @@
       <div class="eyebrow" data-i18n="priceEyebrow"></div>
       <h2 class="h-sec mt-2" data-i18n="priceTitle"></h2>
       <p class="sub mt-4 max-w-2xl" data-i18n="priceSub"></p>
-      <div id="tariffs" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10"></div>
+      <div id="tariffs" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12"></div>
       <p class="text-sm mt-6" style="color:var(--muted2)" data-i18n="priceNote"></p>
     </section>
 
@@ -519,7 +847,8 @@
       </div>
       <div id="reviewThanks" class="hidden text-sm accent mt-8" data-i18n="reviewThanks"></div>
 
-      <div class="glass mt-14 px-6 py-14 text-center overflow-hidden" style="border-radius:32px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.32),rgba(232,121,249,.12) 50%,rgba(255,255,255,.04))">
+      <div class="glass cta-box mt-14 px-6 py-16 text-center overflow-hidden" style="border-radius:32px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.32),rgba(232,121,249,.12) 50%,rgba(255,255,255,.04))">
+        <img class="axi cta-axi l" src="assets/axi/cheer.webp" alt=""><img class="axi cta-axi r" src="assets/axi/santa.webp" alt="">
         <h3 class="h-sec" data-i18n="ctaTitle"></h3>
         <p class="sub mt-3" data-i18n="ctaSub"></p>
         <div class="flex items-center justify-center gap-3 mt-8 flex-wrap">
@@ -581,6 +910,7 @@
     <!-- FAQ -->
     <section id="faq" class="max-w-3xl mx-auto px-4 pt-28 reveal">
       <h2 class="h-sec text-center mb-8" data-i18n="faqTitle"></h2>
+      <div class="faq-axi"><img class="axi" src="assets/axi/gaming.webp" alt="Axi"><div class="bubble" data-i18n="faqAxi"></div></div>
       <div class="glass px-6">
         <details><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
         <details><summary data-i18n="q2"></summary><p data-i18n="a2"></p></details>
@@ -954,10 +1284,17 @@
   </main>
 
   <!-- ===================================================== FOOTER -->
-  <footer class="max-w-6xl mx-auto px-4 pt-24">
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-5 pt-8" style="border-top:1px solid var(--hair)">
-      <div class="text-sm" style="color:var(--muted2)" data-i18n="footerTagline"></div>
+  <footer class="max-w-6xl mx-auto px-4 pt-28 overflow-hidden">
+    <div class="foot-grid pt-10" style="border-top:1px solid var(--hair)">
+      <div>
+        <a href="#/" class="logo" style="padding:0;color:#fff"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12L6 18h12"/></svg></span><span>Zontas<b>Visuals</b></span></a>
+        <p class="text-sm mt-4 max-w-xs" style="color:var(--muted2)" data-i18n="footerTagline"></p>
+      </div>
+      <div><h4 data-i18n="footProduct"></h4><a href="#/features" data-i18n="navFeatures"></a><a href="#/pricing" data-i18n="navPricing"></a><a href="#/cosmetics" data-i18n="navCosmetics"></a><a href="#/configs" data-i18n="navConfigs"></a></div>
+      <div><h4 data-i18n="footMore"></h4><a href="#/community" data-i18n="navCommunity"></a><a href="#/arena" data-i18n="navArena"></a><a href="#/faq" data-i18n="faqTitle"></a><a href="#/cabinet" data-i18n="navCabinet"></a></div>
     </div>
+    <div class="foot-big">ZONTAS</div>
+    <div class="text-xs text-center pb-2" style="color:var(--muted2)">© 2026 Zontas Visuals · <span data-i18n="footNote"></span></div>
   </footer>
 
   <!-- ===================================================== CHECKOUT SHEET -->
@@ -1120,7 +1457,7 @@
       try { return JSON.parse(txt); }
       catch {
         const path = (() => { try { return new URL(r.url).pathname; } catch { return ''; } })();
-        const lang = localStorage.getItem('zv_lang') || 'uk';
+        const lang = localStorage.getItem('zv_lang') || 'ru';
         const msg = { uk: 'Сервер не знайшов', ru: 'Сервер не нашёл', en: 'Server could not find', pl: 'Serwer nie znalazł' }[lang] || 'Server error';
         throw new Error(r.status === 404 ? `${msg} ${path} (404). API не задеплоєно.` : `API ${path}: ${r.status}`);
       }
@@ -1627,6 +1964,53 @@ const EXTRA3 = {
 };
 Object.keys(EXTRA3).forEach(l => Object.assign(I18N[l], EXTRA3[l]));
 
+const EXTRA_DESIGN = {
+  uk: { heroTrust1: 'Ключ одразу після оплати', heroTrust2: 'Тільки візуал — без читів', heroTrust3: 'Автооновлення лаунчера',
+    howEyebrow: 'Як почати', howTitle: 'Три кроки до красивої гри',
+    how1t: 'Обери тариф', how1d: 'Оплата за хвилину — ключ одразу зʼявляється в кабінеті.',
+    how2t: 'Завантаж лаунчер', how2d: 'Він сам поставить Fabric, Sodium, Iris і мод — нічого не треба шукати.',
+    how3t: 'Грай красиво', how3d: 'Вмикай модулі, HUD і косметику в меню моду та налаштовуй під себе.',
+    planHit: 'ХІТ', planSave: 'Вигода {p}%', planPerDay: '≈ {p} / день',
+    footProduct: 'Продукт', footMore: 'Ще', footNote: 'Не повʼязано з Mojang чи Microsoft' },
+  ru: { heroTrust1: 'Ключ сразу после оплаты', heroTrust2: 'Только визуал — без читов', heroTrust3: 'Автообновление лаунчера',
+    howEyebrow: 'Как начать', howTitle: 'Три шага до красивой игры',
+    how1t: 'Выбери тариф', how1d: 'Оплата за минуту — ключ сразу появляется в кабинете.',
+    how2t: 'Скачай лаунчер', how2d: 'Он сам поставит Fabric, Sodium, Iris и мод — ничего не нужно искать.',
+    how3t: 'Играй красиво', how3d: 'Включай модули, HUD и косметику в меню мода и настраивай под себя.',
+    planHit: 'ХИТ', planSave: 'Выгода {p}%', planPerDay: '≈ {p} / день',
+    footProduct: 'Продукт', footMore: 'Ещё', footNote: 'Не связано с Mojang или Microsoft' },
+  en: { heroTrust1: 'Key right after payment', heroTrust2: 'Visuals only — no cheats', heroTrust3: 'Launcher auto-updates',
+    howEyebrow: 'Get started', howTitle: 'Three steps to a beautiful game',
+    how1t: 'Pick a plan', how1d: 'Pay in a minute — the key appears in your account right away.',
+    how2t: 'Get the launcher', how2d: 'It installs Fabric, Sodium, Iris and the mod for you — nothing to hunt for.',
+    how3t: 'Play in style', how3d: 'Turn on modules, HUD and cosmetics in the mod menu and tune everything.',
+    planHit: 'HIT', planSave: 'Save {p}%', planPerDay: '≈ {p} / day',
+    footProduct: 'Product', footMore: 'More', footNote: 'Not affiliated with Mojang or Microsoft' },
+  pl: { heroTrust1: 'Klucz zaraz po płatności', heroTrust2: 'Tylko wizualia — bez cheatów', heroTrust3: 'Automatyczne aktualizacje',
+    howEyebrow: 'Jak zacząć', howTitle: 'Trzy kroki do pięknej gry',
+    how1t: 'Wybierz plan', how1d: 'Płatność w minutę — klucz od razu pojawia się w panelu.',
+    how2t: 'Pobierz launcher', how2d: 'Sam zainstaluje Fabric, Sodium, Iris i moda — niczego nie trzeba szukać.',
+    how3t: 'Graj pięknie', how3d: 'Włączaj moduły, HUD i kosmetyki w menu moda i dopasuj je do siebie.',
+    planHit: 'HIT', planSave: 'Oszczędzasz {p}%', planPerDay: '≈ {p} / dzień',
+    footProduct: 'Produkt', footMore: 'Więcej', footNote: 'Niepowiązane z Mojang ani Microsoft' },
+};
+Object.keys(EXTRA_DESIGN).forEach(l => Object.assign(I18N[l], EXTRA_DESIGN[l]));
+const EXTRA_DESIGN2 = {
+  uk: { cmpEyebrow: 'Порівняй сам', cmpTitle: 'Vanilla проти Zontas', cmpSub: 'Той самий світ — інша картинка. Потягни повзунок.', cmpHint: '← тягни, щоб порівняти →',
+    faqAxi: 'Привіт, я Аксі! Живу в тамагочі всередині моду 🫧', ctaAxi: 'Аксі вже чекає тебе в грі',
+    rarCommon: 'Common', rarRare: 'Rare', rarEpic: 'Epic', rarLegendary: 'Legendary' },
+  ru: { cmpEyebrow: 'Сравни сам', cmpTitle: 'Vanilla против Zontas', cmpSub: 'Тот же мир — другая картинка. Потяни ползунок.', cmpHint: '← тяни, чтобы сравнить →',
+    faqAxi: 'Привет, я Акси! Живу в тамагочи внутри мода 🫧', ctaAxi: 'Акси уже ждёт тебя в игре',
+    rarCommon: 'Common', rarRare: 'Rare', rarEpic: 'Epic', rarLegendary: 'Legendary' },
+  en: { cmpEyebrow: 'See for yourself', cmpTitle: 'Vanilla vs Zontas', cmpSub: 'Same world — a different picture. Drag the slider.', cmpHint: '← drag to compare →',
+    faqAxi: 'Hi, I’m Axi! I live in the tamagotchi inside the mod 🫧', ctaAxi: 'Axi is already waiting in game',
+    rarCommon: 'Common', rarRare: 'Rare', rarEpic: 'Epic', rarLegendary: 'Legendary' },
+  pl: { cmpEyebrow: 'Porównaj sam', cmpTitle: 'Vanilla kontra Zontas', cmpSub: 'Ten sam świat — inny obraz. Przeciągnij suwak.', cmpHint: '← przeciągnij, by porównać →',
+    faqAxi: 'Cześć, jestem Axi! Mieszkam w tamagotchi w modzie 🫧', ctaAxi: 'Axi już czeka na ciebie w grze',
+    rarCommon: 'Common', rarRare: 'Rare', rarEpic: 'Epic', rarLegendary: 'Legendary' },
+};
+Object.keys(EXTRA_DESIGN2).forEach(l => Object.assign(I18N[l], EXTRA_DESIGN2[l]));
+
 const EXTRA4 = {
   uk: { accRename: 'Змінити імʼя', renameLabel: 'Нове імʼя (логін для входу)', renameSave: 'Зберегти', renameHint: '3–16 символів: латиниця, цифри, _. Змінювати можна раз на 7 днів.',
     renameBad: 'Тільки латиниця, цифри і _, від 3 до 16 символів', renameTaken: 'Це імʼя вже зайняте', renameSoon: 'Імʼя можна змінювати раз на 7 днів', renameReserved: 'Це імʼя зарезервоване',
@@ -1928,8 +2312,8 @@ Object.keys(KEYS2_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.keys(KEYS
 
 
 /* ============ STATE ============ */
-let lang = localStorage.getItem('zv_lang') || 'uk';
-if (!I18N[lang]) lang = 'uk';
+let lang = localStorage.getItem('zv_lang') || 'ru';
+if (!I18N[lang]) lang = 'ru';
 let selectedTariff = TARIFFS[2];
 let appliedPromo = null;
 let discount = 0;
@@ -2036,13 +2420,21 @@ function planBullets(id) {
   return ['bAll', 'bUpd', 'bSupport'];
 }
 function renderTariffs() {
+  const perDay = (Number(priceOf(30)) || 0) / 30;
   $('tariffs').innerHTML = TARIFFS.map(tr => {
     const popular = tr.id === 90;
+    const days = typeof tr.id === 'number' && tr.id > 30 ? tr.id : 0;
+    const save = days && perDay ? Math.round((1 - Number(priceOf(tr.id)) / (perDay * days)) * 100) : 0;
+    const badge = popular ? `<span class="plan-badge hit">${t('planHit')}</span>` : save >= 5 ? `<span class="plan-badge save">${tf('planSave', { p: save })}</span>` : '';
+    const day = typeof tr.id === 'number' && tr.id > 0 ? `<div class="p-day">${tf('planPerDay', { p: money(+(Number(priceOf(tr.id)) / tr.id).toFixed(2), currency) })}</div>` : `<div class="p-day">&nbsp;</div>`;
     return `
     <div class="glass spot lift plan p-7 flex flex-col text-center ${popular ? 'sel' : ''}">
-      <h3 class="text-xl font-bold">${tariffLabel(tr.id)}</h3>
+      ${badge}
+      <h3 class="p-title">${tariffLabel(tr.id)}</h3>
       <div class="text-sm mt-1.5 ${popular ? 'accent font-semibold' : ''}" style="${popular ? '' : 'color:var(--muted)'}">${t('sub' + tr.id)}</div>
-      <div class="text-[40px] font-extrabold tracking-tight mt-5 num">${money(priceOf(tr.id), currency)}</div>
+      <div class="p-price mt-5 num">${money(priceOf(tr.id), currency)}</div>
+      ${day}
+      ${days ? `<div class="p-old num">${money(+(perDay * days).toFixed(2), currency)}</div>` : '<div class="p-old"></div>'}
       <ul class="text-sm text-left mt-5 space-y-2 flex-1" style="color:var(--muted)">
         ${planBullets(tr.id).map(b => `<li><span class="check">✓</span>${t(b)}</li>`).join('')}
       </ul>
@@ -2154,11 +2546,11 @@ function renderThemeGrid() {
 $('themeBtn').onclick = (e) => { e.stopPropagation(); $('themePop').classList.toggle('hidden'); };
 document.addEventListener('click', (e) => { if (!e.target.closest('#themeWrap')) $('themePop').classList.add('hidden'); });
 document.addEventListener('pointermove', (e) => {
-  document.querySelectorAll('.spot').forEach(el => {
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--x', `${e.clientX - r.left}px`);
-    el.style.setProperty('--y', `${e.clientY - r.top}px`);
-  });
+  const el = e.target.closest && e.target.closest('.spot');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--x', `${e.clientX - r.left}px`);
+  el.style.setProperty('--y', `${e.clientY - r.top}px`);
 }, { passive: true });
 
 /* ============ PROMO + PAYMENT ============ */
@@ -3232,7 +3624,15 @@ function renderCosmetics() {
     desc.className = 'text-sm leading-relaxed';
     desc.style.color = 'var(--muted)';
     desc.textContent = c.description || t('cosHow');
-    body.append(name, desc);
+    const rk = c.price >= 399 ? 'legendary' : c.price >= 299 ? 'epic' : c.price >= 249 ? 'rare' : 'common';
+    card.classList.add('r-' + rk);
+    const nrow = document.createElement('div');
+    nrow.className = 'flex items-center justify-between gap-2';
+    const rar = document.createElement('span');
+    rar.className = 'rar ' + rk;
+    rar.textContent = t('rar' + rk[0].toUpperCase() + rk.slice(1));
+    nrow.append(name, rar);
+    body.append(nrow, desc);
 
     if (owned) {
       const ok = document.createElement('div');
@@ -4307,6 +4707,149 @@ const io = new IntersectionObserver((entries) => {
   entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
 }, { threshold: 0.1 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ============ ZONTAS 2.0: кліки, анімації ============ */
+// 1) посилання на той самий розділ: hashchange не спрацьовує → викликаємо route() самі
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest('a[href^="#/"]');
+  if (!a) return;
+  const href = a.getAttribute('href');
+  const cur = location.hash || '#/';
+  if (href === cur) { e.preventDefault(); route(); }
+});
+SECTIONS.how = 'how';
+
+// 2) біжучий рядок модулів
+(function marquee() {
+  const A = ['Target ESP', 'Jump Circles', 'Trails', 'Hit Color', 'Music Pulse', 'Rain Ripples', 'Break Shards', 'Glass HUD', 'Keystrokes', 'Target HUD', 'Wings', 'China Hat'];
+  const B = ['Freelook', 'Item Physics', 'Shulker Preview', 'Aspect Ratio', 'Custom Swords', 'Zontas Wear', 'Watermark', 'Cooldowns', 'Potions HUD', 'Armor HUD', 'Fullbright', 'Tamagotchi'];
+  const chips = (arr) => { const h = arr.map(n => `<span class="mchip"><i></i>${n}</span>`).join(''); return h + h; };
+  const m1 = document.getElementById('marq1'), m2 = document.getElementById('marq2');
+  if (m1) m1.innerHTML = chips(A);
+  if (m2) m2.innerHTML = chips(B);
+})();
+
+// 3) прогрес прокрутки + стан навігації
+(function scrollFx() {
+  const bar = document.getElementById('scrollBar'), nav = document.querySelector('.island');
+  let ticking = false;
+  const upd = () => {
+    ticking = false;
+    const h = document.documentElement.scrollHeight - innerHeight;
+    if (bar) bar.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`;
+    if (nav) nav.classList.toggle('scrolled', scrollY > 20);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+  upd();
+})();
+
+// 4) нахил вікна ClickGUI за курсором
+(function tilt() {
+  const stage = document.getElementById('heroStage'), win = document.getElementById('heroWin');
+  if (!stage || !win || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  stage.addEventListener('pointermove', (e) => {
+    const r = stage.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    win.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`);
+    win.style.setProperty('--rx', `${(4 - y * 8).toFixed(2)}deg`);
+  });
+  stage.addEventListener('pointerleave', () => { win.style.removeProperty('--ry'); win.style.removeProperty('--rx'); });
+  // на скролі вікно «лягає» рівно
+  addEventListener('scroll', () => {
+    if (stage.matches(':hover')) return;
+    const k = Math.max(0, 1 - scrollY / 500);
+    win.style.setProperty('--rx', `${(8 * k).toFixed(2)}deg`);
+  }, { passive: true });
+})();
+
+// 5) лічильники: числа «набігають», коли блок зʼявляється
+function countUp(el) {
+  if (!el || el.dataset.counted || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const txt = el.textContent.trim();
+  const m = txt.match(/^([\d\s.,  ]+)(.*)$/);
+  if (!m) return;
+  const raw = m[1].replace(/[\s  ]/g, '');
+  const dec = /[.,]\d$/.test(raw) ? 1 : 0;
+  const target = parseFloat(raw.replace(',', '.'));
+  if (!isFinite(target) || target <= 0) return;
+  el.dataset.counted = '1';
+  const nf = new Intl.NumberFormat(LOCALES[lang], { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const t0 = performance.now(), dur = 1300;
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = (dec ? (target * e).toFixed(1) : nf.format(Math.round(target * e))) + m[2];
+    if (p < 1) requestAnimationFrame(step); else el.textContent = txt;
+  };
+  requestAnimationFrame(step);
+}
+(function counters() {
+  const band = document.querySelector('.stats-band');
+  if (!band) return;
+  const run = () => band.querySelectorAll('#statOnline, #statUsers, #statRating, [data-count]').forEach(countUp);
+  const ob = new IntersectionObserver((es) => { es.forEach(e => { if (e.isIntersecting) { run(); setTimeout(run, 1500); } }); }, { threshold: .4 });
+  ob.observe(band);
+})();
+
+// 6) Vanilla vs Zontas: піксельна сцена + слайдер
+(function compare() {
+  const box = document.getElementById('cmpBox');
+  if (!box) return;
+  const W = 480, H = 270;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const c0 = document.createElement('canvas'); c0.width = W; c0.height = H;
+  const g = c0.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#6fa3f7'); sky.addColorStop(.62, '#bcd9ff'); sky.addColorStop(1, '#d8ecff');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff6b0'; g.fillRect(352, 34, 26, 26); g.fillStyle = '#ffe36e'; g.fillRect(356, 38, 18, 18);
+  g.fillStyle = 'rgba(255,255,255,.92)';
+  [[40, 40, 60], [150, 26, 80], [250, 54, 50], [420, 30, 46]].forEach(([x, y, w]) => { g.fillRect(x, y, w, 8); g.fillRect(x + 8, y - 6, w - 20, 6); });
+  // далекі гори
+  let h = 120;
+  for (let x = 0; x < W; x += 8) { h += (rnd() - .5) * 18; h = Math.max(90, Math.min(150, h)); g.fillStyle = '#7d98bd'; g.fillRect(x, h, 8, H - h); g.fillStyle = '#e9f1ff'; if (h < 105) g.fillRect(x, h, 8, 4); }
+  // пагорби з травою
+  const B = 12; let hh = 170; const tops = [];
+  for (let x = 0; x < W; x += B) {
+    hh += Math.round((rnd() - .5) * 2.4) * B / 2; hh = Math.max(150, Math.min(196, hh)); hh = Math.round(hh / 6) * 6; tops.push(hh);
+    for (let y = hh; y < H; y += 6) for (let xx = 0; xx < B; xx += 6) {
+      const top = y < hh + 6; const v = rnd() * 18 - 9;
+      g.fillStyle = top ? `rgb(${92 + v},${160 + v},${58 + v})` : `rgb(${134 + v},${96 + v},${67 + v})`;
+      g.fillRect(x + xx, y, 6, 6);
+    }
+  }
+  // дерева
+  [3, 9, 15, 27, 33].forEach(i => {
+    const x = i * B, y = tops[i];
+    g.fillStyle = '#6b4a2b'; g.fillRect(x + 3, y - 24, 6, 24);
+    for (let yy = y - 44; yy < y - 18; yy += 6) for (let xx = x - 9; xx < x + 21; xx += 6) { if (rnd() < .12) continue; const v = rnd() * 20 - 10; g.fillStyle = `rgb(${46 + v},${110 + v},${38 + v})`; g.fillRect(xx, yy, 6, 6); }
+  });
+  // передній план
+  for (let x = 0; x < W; x += 6) for (let y = 232; y < H; y += 6) { const v = rnd() * 16 - 8; g.fillStyle = y < 238 ? `rgb(${88 + v},${150 + v},${52 + v})` : `rgb(${120 + v},${86 + v},${60 + v})`; g.fillRect(x, y, 6, 6); }
+  box.querySelectorAll('canvas').forEach(cv => { cv.width = W; cv.height = H; cv.getContext('2d').drawImage(c0, 0, 0); });
+  // частинки
+  const z = box.querySelector('.cmp-z');
+  for (let i = 0; i < 14; i++) { const p = document.createElement('i'); p.className = 'z-pt'; p.style.left = (5 + Math.random() * 90) + '%'; p.style.top = (60 + Math.random() * 35) + '%'; p.style.animationDelay = (-Math.random() * 5) + 's'; z.append(p); }
+  // FPS тікер
+  const fps = box.querySelector('#zFps'), vf = box.querySelector('#vFps');
+  setInterval(() => { if (fps) fps.textContent = 230 + Math.round(Math.random() * 40); if (vf) vf.textContent = 58 + Math.round(Math.random() * 6); }, 700);
+  // клавіші
+  const keys = [...box.querySelectorAll('.z-keys span')]; let ki = 0;
+  setInterval(() => { keys.forEach(k => k.classList.remove('on')); const k = keys[[0, 2, 0, 3, 1][ki++ % 5]]; if (k) k.classList.add('on'); }, 600);
+  // слайдер
+  const set = (pct) => { pct = Math.max(2, Math.min(98, pct)); box.style.setProperty('--cut', pct + '%'); box.setAttribute('aria-valuenow', Math.round(pct)); };
+  const fromEvt = (e) => { const r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+  let drag = false;
+  box.addEventListener('pointerdown', (e) => { drag = true; box.setPointerCapture(e.pointerId); fromEvt(e); });
+  box.addEventListener('pointermove', (e) => { if (drag || e.pointerType === 'mouse') fromEvt(e); });
+  box.addEventListener('pointerup', () => { drag = false; });
+  box.addEventListener('pointercancel', () => { drag = false; });
+  box.addEventListener('keydown', (e) => { const cur = parseFloat(box.style.getPropertyValue('--cut')) || 50; if (e.key === 'ArrowLeft') { set(cur - 5); e.preventDefault(); } if (e.key === 'ArrowRight') { set(cur + 5); e.preventDefault(); } });
+  // підказка-анімація при першій появі
+  const ob = new IntersectionObserver((es) => { if (!es[0].isIntersecting) return; ob.disconnect();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t0 = performance.now(); const anim = (now) => { const p = (now - t0) / 1600; if (p >= 1 || drag) return; set(50 + Math.sin(p * Math.PI * 2) * 22); requestAnimationFrame(anim); }; requestAnimationFrame(anim); }, { threshold: .5 });
+  ob.observe(box);
+})();
 
 /* ============ INIT ============ */
 (function init() {
