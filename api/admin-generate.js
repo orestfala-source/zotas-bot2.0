@@ -135,6 +135,7 @@ async function cosmeticsList(res) {
     .from('zv_cosmetics')
     .select('id, name, slot, price, description, enabled, sort')
     .like('id', 'wear_%')
+    .eq('enabled', true)   // тільки поточний каталог; старі предмети в адмінці не показуємо
     .order('sort', { ascending: true });
   if (error) return dbFail(res, 'cosmetics_list', error);
   res.json({ rows: data || [] });
