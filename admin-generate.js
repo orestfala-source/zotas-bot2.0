@@ -75,6 +75,8 @@ export default async function handler(req, res) {
     if (action === 'bot_setup') { const r = await botSetup(base); if (!r.ok) return res.status(400).json({ error: r.error }); }
     return res.json(await botStatus(base));
   }
+  if (action === 'mod_get') return modGet(res);
+  if (action === 'mod_set') return modSet(body, res, issuer);
   if (action === 'news_list') return newsList(res);
   if (action === 'news_save') return newsSave(body, res, issuer);
   if (action === 'news_delete') return newsDelete(body, res);
@@ -279,4 +281,25 @@ async function newsDelete(body, res) {
   const { error } = await sb.from('zv_news').delete().eq('id', id);
   if (error) return dbFail(res, 'news_delete', error);
   return newsList(res);
+}
+
+/* ---------- реліз моду (zv_mod_release): версія, шлях у сховищі, SHA-256 ---------- */
+async function modGet(res) {
+  const { data, error } = await sb.from('zv_mod_release').select('channel, version, storage_path, sha256, size, published_at').order('channel');
+  if (error) return dbFail(res, 'mod_get', error);
+  res.json({ rows: data || [] });
+}
+async function modSet(body, res, issuer) {
+  const channel = body.channel === 'beta' ? 'beta' : 'release';
+  const version = String(body.version || '').trim().slice(0, 40);
+  const storage_path = String(body.storage_path || 'zontasvisuals-runtime.jar').trim().slice(0, 200);
+  const sha256 = String(body.sha256 || '').trim().toLowerCase();
+  const size = Math.round(Number(body.size) || 0);
+  if (!version) return res.status(400).json({ error: 'need_version' });
+  if (!/^[0-9a-f]{64}$/.test(sha256)) return res.status(400).json({ error: 'bad_sha256' });
+  if (size < 100000) return res.status(400).json({ error: 'bad_size' });
+  const { error } = await sb.from('zv_mod_release')
+    .upsert({ channel, version, storage_path, sha256, size, updated_by: issuer, published_at: new Date().toISOString() }, { onConflict: 'channel' });
+  if (error) return dbFail(res, 'mod_set', error);
+  return modGet(res);
 }
