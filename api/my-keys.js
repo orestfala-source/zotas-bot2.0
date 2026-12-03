@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { resolveBuyer, accountKeysQuery } from '../lib/account.js';
 import { finalizePending } from '../lib/payments.js';
 import { dbFail, limited } from '../lib/security.js';
-import { walletInfo, buyWithCoins, mergeWallets } from '../lib/wallet.js';
+import { walletInfo, buyWithCoins, mergeWallets, redeemKey, keySellAmount } from '../lib/wallet.js';
 import { authorAction } from '../lib/authors.js';
 import { marketAction, launcherPackUrl } from '../lib/market.js';
 import { cosmeticAction } from '../lib/cosmetics.js';
@@ -30,6 +30,21 @@ export default async function handler(req, res) {
         if (await limited(req, res, 'wallet-buy', 10, 600)) return;
         const r = await buyWithCoins(buyer, req.body.tariffId, req.body.promo);
         return r.error ? res.status(400).json(r) : res.json(r);
+      }
+      if (action === 'key_sell') {
+        // продати свій ще не активований ключ сайту: ключ зникає, на баланс — % від його ціни
+        if (await limited(req, res, 'key-sell', 10, 600)) return;
+        const key = String(req.body.key || '').trim().toUpperCase().slice(0, 40);
+        const { data: lic } = await sb.from('licenses').select('*').eq('key_string', key).maybeSingle();
+        const mine = lic && lic.status === 'active' && (
+          (buyer.uid && (lic.user_id === buyer.uid || (buyer.email && String(lic.email || '').toLowerCase() === buyer.email))) ||
+          (buyer.tg && String(lic.tg_id) === String(buyer.tg.id)));
+        if (!mine) return res.status(404).json({ error: 'not_found' });
+        if (lic.activated_at || lic.zv_hwid) return res.status(400).json({ error: 'already_activated' });
+        if (req.body.quote) return res.json({ coins: await keySellAmount(lic) });
+        await mergeWallets(buyer);
+        const r = await redeemKey(lic, buyer);
+        return r && r.ok ? res.json({ coins: r.amount, balance: r.balance }) : res.status(400).json({ error: (r && r.error) || 'error' });
       }
       if (['item_buy', 'my_items', 'pack_download', 'hwid_reset'].includes(action)) {
         if (action !== 'my_items' && await limited(req, res, 'market', 60, 3600)) return;

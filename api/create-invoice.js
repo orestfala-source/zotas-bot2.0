@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { resolveBuyer } from '../lib/account.js';
-import { PRICE_TABLE } from '../lib/pricing.js';
+import { getPriceTable } from '../lib/pricing.js';
 import { rememberInvoice } from '../lib/payments.js';
 import { limited } from '../lib/security.js';
 
@@ -36,6 +36,7 @@ export default async function handler(req, res) {
     return res.json({ invoice_id: json.result.invoice_id, pay_url: json.result.bot_invoice_url, coins });
   }
 
+  const PRICE_TABLE = await getPriceTable();
   const currency = Object.hasOwn(PRICE_TABLE, String(reqCurrency)) ? String(reqCurrency) : 'RUB';
   const table = PRICE_TABLE[currency];
   // hasOwn, а не `in`: інакше tariffId="constructor" / "toString" проходить перевірку

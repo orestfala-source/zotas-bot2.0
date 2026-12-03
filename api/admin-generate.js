@@ -4,6 +4,7 @@ import { resolveStaff } from '../lib/account.js';
 import { generateKey } from '../lib/keys.js';
 import { rateLimit, clientIp, dbFail } from '../lib/security.js';
 import { giveawayAdmin, botStatus, botSetup } from '../lib/giveaway.js';
+import { getSettings, saveSetting, cleanPriceTable } from '../lib/pricing.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 const VALID_DAYS = [1, 2, 3, 30, 60, 90, 180, 0];
@@ -44,6 +45,23 @@ export default async function handler(req, res) {
   if (action === 'list') return list(body, res);
   if (action === 'cosmetics_list') return cosmeticsList(res);
   if (action === 'cosmetic_price_set') return cosmeticPriceSet(body, res);
+  if (action === 'cosmetic_price_bulk') return cosmeticPriceBulk(body, res);
+  if (action === 'settings_get') return res.json(await getSettings(true));
+  if (action === 'settings_set') {
+    try {
+      if (body.prices !== undefined) {
+        const p = cleanPriceTable(body.prices);
+        if (!p) return res.status(400).json({ error: 'bad_prices' });
+        await saveSetting('prices', p, issuer);
+      }
+      if (body.key_sell_percent !== undefined) {
+        const n = Math.round(Number(body.key_sell_percent));
+        if (!Number.isFinite(n) || n < 0 || n > 100) return res.status(400).json({ error: 'bad_percent' });
+        await saveSetting('key_sell_percent', n, issuer);
+      }
+    } catch (e) { return dbFail(res, 'settings_set', e); }
+    return res.json({ ok: true, ...(await getSettings(true)) });
+  }
   if (action.startsWith('gw_')) return giveawayAdmin(action, body, res, issuer, user);
   if (action === 'payouts') return payouts(res);
   if (action === 'payout_mark') {
@@ -136,6 +154,28 @@ async function cosmeticPriceSet(body, res) {
   if (error) return dbFail(res, 'cosmetic_price_set', error);
   if (!data) return res.status(404).json({ error: 'not_found' });
   res.json({ ok: true, row: data });
+}
+
+// Масова зміна цін косметики: усім предметам слоту (або всім) — одна ціна,
+// або множення поточних цін на відсоток («курс»: 120 = +20 %, 80 = −20 %).
+async function cosmeticPriceBulk(body, res) {
+  const slot = String(body.slot || 'all');
+  if (!['all', 'wings', 'backpack', 'hat'].includes(slot)) return res.status(400).json({ error: 'bad_slot' });
+  const mode = body.percent !== undefined ? 'percent' : 'price';
+  const val = Math.round(Number(mode === 'percent' ? body.percent : body.price));
+  if (!Number.isFinite(val) || val < (mode === 'percent' ? 1 : 0) || val > (mode === 'percent' ? 1000 : 1000000)) {
+    return res.status(400).json({ error: 'bad_value' });
+  }
+  let q = sb.from('zv_cosmetics').select('id, price, slot').like('id', 'wear_%').eq('enabled', true);
+  if (slot !== 'all') q = q.eq('slot', slot);
+  const { data: rows, error } = await q;
+  if (error) return dbFail(res, 'cosmetic_price_bulk', error);
+  for (const r of rows || []) {
+    const price = mode === 'percent' ? Math.max(1, Math.round(Number(r.price || 0) * val / 100)) : val;
+    const { error: e2 } = await sb.from('zv_cosmetics').update({ price }).eq('id', r.id);
+    if (e2) return dbFail(res, 'cosmetic_price_bulk', e2);
+  }
+  return cosmeticsList(res);
 }
 
 async function update(body, res, issuer) {

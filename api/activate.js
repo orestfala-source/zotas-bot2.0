@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { accountFromToken, resolveBuyer } from '../lib/account.js';
-import { hasOtherActiveKey, keyValue, redeemKey, mergeWallets } from '../lib/wallet.js';
+import { hasOtherActiveKey, keySellAmount, redeemKey, mergeWallets } from '../lib/wallet.js';
+import { getSettings } from '../lib/pricing.js';
 import { limited } from '../lib/security.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -22,14 +23,18 @@ export default async function handler(req, res) {
 
   const now = new Date();
 
-  // У тебе вже є інший активний ключ, а цей ще не активований → він стає монетами ZC.
+  // У тебе вже є інший активний ключ, а цей ще не активований → питаємо, що з ним зробити:
+  // активувати теж (activate: true) або продати сайту за % від ціни (convert: true, за замовчуванням 50 %).
   // Без входу (Telegram або акаунт) зарахувати нікуди — тоді звичайна активація.
-  if (!lic.activated_at && !lic.zv_hwid && lic.channel !== 'dev') {
+  if (!lic.activated_at && !lic.zv_hwid && lic.channel !== 'dev' && !req.body?.activate) {
     const buyer = await resolveBuyer(req.body);
     if (buyer && await hasOtherActiveKey(buyer, key)) {
-      const coins = keyValue(lic);
+      const coins = await keySellAmount(lic);
       if (coins > 0) {
-        if (!req.body?.convert) return res.json({ valid: false, reason: 'has_active', coins });
+        if (!req.body?.convert) {
+          const { key_sell_percent: percent } = await getSettings();
+          return res.json({ valid: false, reason: 'has_active', coins, percent });
+        }
         await mergeWallets(buyer);
         const r = await redeemKey(lic, buyer);
         if (!r || !r.ok) return res.json({ valid: false, reason: (r && r.error) || 'convert_failed' });

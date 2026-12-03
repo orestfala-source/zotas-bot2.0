@@ -327,6 +327,19 @@
     .cos3d-open:hover { background: rgba(var(--accent-rgb), .75); }
     .cos3d-open:active { transform: scale(.95); }
     .item-cover .cos-ico { width: 66px; height: 66px; opacity: .92; filter: drop-shadow(0 8px 18px rgba(0,0,0,.35)); }
+    .item-cover .cos-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 14px 18px 30px; image-rendering: auto; filter: drop-shadow(0 16px 22px rgba(0,0,0,.45)); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+    .item-card:hover .cos-thumb { transform: translateY(-4px) scale(1.06) rotate(-1.5deg); }
+    .item-cover.cos-winter { background: radial-gradient(120% 90% at 50% 20%, rgba(150,215,255,.38), rgba(40,70,140,.12) 55%, transparent 75%), linear-gradient(165deg, #1c2c55, #0c1226); }
+    .item-cover.cos-neon { background: radial-gradient(120% 90% at 50% 25%, rgba(255,80,230,.28), rgba(40,240,255,.10) 55%, transparent 75%), linear-gradient(165deg, #221338, #0b0b1c); }
+    .item-cover.cos-winter::before { content: ""; position: absolute; inset: -40px 0 0; pointer-events: none; opacity: .55;
+      background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(1.5px 1.5px at 80px 70px, #dff3ff, transparent),
+        radial-gradient(2px 2px at 140px 20px, #fff, transparent), radial-gradient(1.5px 1.5px at 190px 90px, #e8f7ff, transparent),
+        radial-gradient(1px 1px at 240px 50px, #fff, transparent), radial-gradient(2px 2px at 300px 110px, #fff, transparent);
+      background-size: 320px 140px; animation: cosSnow 9s linear infinite; }
+    @keyframes cosSnow { from { transform: translateY(-20px); } to { transform: translateY(120px); } }
+    @media (prefers-reduced-motion: reduce) { .item-cover.cos-winter::before { animation: none; } }
+    .col-pill { position: absolute; left: 10px; bottom: 10px; padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .03em; color: #eaf7ff; background: rgba(120,200,255,.22); box-shadow: inset 0 0 0 1px rgba(190,230,255,.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .col-pill.neon { color: #ffe8fd; background: rgba(255,80,230,.2); box-shadow: inset 0 0 0 1px rgba(255,140,240,.35); }
 
     /* 3D-огляд косметики */
     .cos3d-modal { position: fixed; inset: 0; z-index: 76; display: none; align-items: center; justify-content: center; padding: 14px; }
@@ -551,6 +564,7 @@
         </div>
         <div class="seg" id="cosTabs">
           <button data-cos="all" class="active" data-i18n="cosAll"></button>
+          <button data-cos="winter" data-i18n="cosWinter"></button>
           <button data-cos="wings" data-i18n="cosWings"></button>
           <button data-cos="backpack" data-i18n="cosBackpacks"></button>
           <button data-cos="hat" data-i18n="cosHats"></button>
@@ -809,11 +823,42 @@
         </div>
       </div>
 
+      <!-- ціни підписок -->
+      <div id="subPriceBlock" class="glass p-6 mt-4 hidden">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div><h3 class="font-bold" data-i18n="admPrTitle"></h3><p class="text-sm mt-1" style="color:var(--muted)" data-i18n="admPrSub"></p></div>
+          <button id="subPriceReload" class="btn-ghost px-3 py-1.5 text-xs" data-i18n="admRefresh"></button>
+        </div>
+        <div class="overflow-x-auto mt-4 -mx-2">
+          <table class="tbl"><thead id="subPriceHead"></thead><tbody id="subPriceRows"></tbody></table>
+        </div>
+        <div class="flex items-end justify-between gap-4 flex-wrap mt-4">
+          <label class="text-xs font-semibold" style="color:var(--muted)"><span data-i18n="admSellPct"></span>
+            <input id="sellPct" class="field px-3 py-2 text-sm mt-1 block" type="number" min="0" max="100" step="1" style="max-width:120px" />
+            <span class="block font-normal mt-1" style="color:var(--muted2)" data-i18n="admSellHint"></span></label>
+          <button id="subPriceSave" class="btn-accent px-5 py-2.5 text-sm font-semibold" data-i18n="admPrSave"></button>
+        </div>
+      </div>
+
       <!-- ціни косметики -->
       <div id="cosPriceBlock" class="glass p-6 mt-4 hidden">
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div><h3 class="font-bold" data-i18n="admCosTitle"></h3><p class="text-sm mt-1" style="color:var(--muted)" data-i18n="admCosSub"></p></div>
           <button id="cosPriceReload" class="btn-ghost px-3 py-1.5 text-xs" data-i18n="admRefresh"></button>
+        </div>
+        <div class="glass-soft p-4 mt-4 flex items-end gap-3 flex-wrap">
+          <span class="text-xs font-bold self-center" data-i18n="admBulkTitle"></span>
+          <label class="text-xs" style="color:var(--muted)"><span data-i18n="admBulkSlot"></span>
+            <select id="cosBulkSlot" class="field px-3 py-2 text-sm mt-1 block">
+              <option value="all" data-i18n="admBulkAll"></option><option value="wings" data-i18n="cosWings"></option>
+              <option value="backpack" data-i18n="cosBackpacks"></option><option value="hat" data-i18n="cosHats"></option></select></label>
+          <label class="text-xs" style="color:var(--muted)"><span data-i18n="admCosPrice"></span>
+            <input id="cosBulkPrice" class="field px-3 py-2 text-sm mt-1 block" type="number" min="0" step="1" style="max-width:110px" /></label>
+          <button id="cosBulkSet" class="btn-ghost px-4 py-2 text-xs" data-i18n="admBulkSet"></button>
+          <label class="text-xs" style="color:var(--muted)"><span data-i18n="admBulkPct"></span>
+            <input id="cosBulkPct" class="field px-3 py-2 text-sm mt-1 block" type="number" min="1" max="1000" step="1" value="100" style="max-width:100px" /></label>
+          <button id="cosBulkApply" class="btn-ghost px-4 py-2 text-xs" data-i18n="admBulkApply"></button>
+          <span class="text-[11px] w-full" style="color:var(--muted2)" data-i18n="admBulkHint"></span>
         </div>
         <div class="overflow-x-auto mt-4 -mx-2">
           <table class="tbl"><thead><tr><th data-i18n="admCosItem"></th><th data-i18n="admCosSlot"></th><th data-i18n="admCosPrice"></th><th></th></tr></thead><tbody id="cosPriceRows"></tbody></table>
@@ -1093,6 +1138,7 @@ const TARIFFS = [
 /* тарифи для адмін-генератора: короткі ключі 1/2/3 дні не продаються публічно */
 const ADMIN_TARIFFS = [1, 2, 3, 30, 60, 90, 180, 0, 'beta'].map(id => ({ id }));
 let PRICE_TABLE = { RUB: { 30: 150, 60: 250, 90: 400, 180: 555, 0: 900, beta: 1500 } }; // запасной вариант
+let KEY_SELL_PERCENT = 50; // скільки % ціни ключа дають монетами при продажу (з /api/prices)
 let CURRENCY_BY_LANG = { ru: 'RUB', uk: 'RUB', en: 'RUB', pl: 'RUB' };
 let currency = 'RUB';
 const LOCALES = { pl: 'pl-PL', uk: 'uk-UA', en: 'en-GB', ru: 'ru-RU' };
@@ -1721,7 +1767,7 @@ const COS_I18N = {
   uk: {
     navCosmetics: 'Косметика', cosEyebrow: 'Косметика', cosTitle: 'Маркет косметики',
     cosSub: 'Крила, рюкзаки та шапки для персонажа. Купуй за монети ZC — предмет назавжди прив’язується до твого ключа і з’являється в грі в розділі Cosmetics.',
-    cosAll: 'Усі', cosWings: 'Крила', cosBackpacks: 'Рюкзаки', cosHats: 'Шапки',
+    cosAll: 'Усі', cosWinter: 'Зима ❄', cosNeon: 'Неон', cosWings: 'Крила', cosBackpacks: 'Рюкзаки', cosHats: 'Шапки',
     cosEmpty: 'Косметика ще не завантажилась або тимчасово недоступна.',
     cosOwned: 'Куплено', cosBuy: 'Купити', cosLogin: 'Увійти, щоб купити',
     cosNoKey: 'Немає активного ключа — купи ключ або активуй його, щоб прив’язати косметику.', cosNoKeyShort: 'Немає ключа',
@@ -1737,7 +1783,7 @@ const COS_I18N = {
   ru: {
     navCosmetics: 'Косметика', cosEyebrow: 'Косметика', cosTitle: 'Маркет косметики',
     cosSub: 'Крылья, рюкзаки и шапки для персонажа. Покупай за монеты ZC — предмет навсегда привязывается к твоему ключу и появляется в игре в разделе Cosmetics.',
-    cosAll: 'Все', cosWings: 'Крылья', cosBackpacks: 'Рюкзаки', cosHats: 'Шапки',
+    cosAll: 'Все', cosWinter: 'Зима ❄', cosNeon: 'Неон', cosWings: 'Крылья', cosBackpacks: 'Рюкзаки', cosHats: 'Шапки',
     cosEmpty: 'Косметика ещё не загрузилась или временно недоступна.',
     cosOwned: 'Куплено', cosBuy: 'Купить', cosLogin: 'Войти, чтобы купить',
     cosNoKey: 'Нет активного ключа — купи ключ или активируй его, чтобы привязать косметику.', cosNoKeyShort: 'Нет ключа',
@@ -1753,7 +1799,7 @@ const COS_I18N = {
   en: {
     navCosmetics: 'Cosmetics', cosEyebrow: 'Cosmetics', cosTitle: 'Cosmetics market',
     cosSub: 'Wings, backpacks and hats for your character. Buy with ZC coins — the item is bound to your key forever and shows up in-game under Cosmetics.',
-    cosAll: 'All', cosWings: 'Wings', cosBackpacks: 'Backpacks', cosHats: 'Hats',
+    cosAll: 'All', cosWinter: 'Winter ❄', cosNeon: 'Neon', cosWings: 'Wings', cosBackpacks: 'Backpacks', cosHats: 'Hats',
     cosEmpty: 'Cosmetics have not loaded yet or are temporarily unavailable.',
     cosOwned: 'Owned', cosBuy: 'Buy', cosLogin: 'Log in to buy',
     cosNoKey: 'No active key — buy or activate a key to bind cosmetics.', cosNoKeyShort: 'No key',
@@ -1769,7 +1815,7 @@ const COS_I18N = {
   pl: {
     navCosmetics: 'Kosmetyki', cosEyebrow: 'Kosmetyki', cosTitle: 'Market kosmetykow',
     cosSub: 'Skrzydla, plecaki i czapki dla postaci. Kupuj za monety ZC — przedmiot na zawsze wiaze sie z Twoim kluczem i pojawia sie w grze w sekcji Cosmetics.',
-    cosAll: 'Wszystkie', cosWings: 'Skrzydla', cosBackpacks: 'Plecaki', cosHats: 'Czapki',
+    cosAll: 'Wszystkie', cosWinter: 'Zima ❄', cosNeon: 'Neon', cosWings: 'Skrzydla', cosBackpacks: 'Plecaki', cosHats: 'Czapki',
     cosEmpty: 'Kosmetyki jeszcze sie nie zaladowaly lub sa tymczasowo niedostepne.',
     cosOwned: 'Kupione', cosBuy: 'Kup', cosLogin: 'Zaloguj sie, aby kupic',
     cosNoKey: 'Brak aktywnego klucza — kup lub aktywuj klucz, aby przypisac kosmetyk.', cosNoKeyShort: 'Brak klucza',
@@ -1784,6 +1830,102 @@ const COS_I18N = {
   },
 };
 Object.keys(COS_I18N).forEach(l => Object.assign(I18N[l], COS_I18N[l]));
+const KEYS2_I18N = {
+ "uk": {
+  "hasActiveQ": "У тебе вже є активний ключ. Що зробити з цим?",
+  "keyActivateBtn": "Активувати",
+  "keySellBtn": "Продати · +{coins} ZC ({p}%)",
+  "keySellQ": "Продати ключ сайту? Ти отримаєш {coins} ZC ({p}% від ціни), а ключ стане недійсним.",
+  "keySold": "Ключ продано: +{coins} ZC. Баланс: {balance} ZC ✓",
+  "keyActivatedOk": "Ключ активовано ✓",
+  "cancel": "Скасувати",
+  "admPrTitle": "Ціни підписок",
+  "admPrSub": "Ціни для кожної валюти. RUB — це ще й ціна в монетах ZC (1 ZC = 1 ₽).",
+  "admPrSave": "Зберегти ціни",
+  "admPrSaved": "Ціни підписок оновлено",
+  "admSellPct": "Продаж ключа, % від ціни",
+  "admSellHint": "Скільки монет отримує людина, якщо продає ключ замість активації.",
+  "admSettingsErr": "Не вдалося зберегти — запусти settings.sql у Supabase.",
+  "admBulkTitle": "Масово",
+  "admBulkSlot": "Для",
+  "admBulkAll": "усіх",
+  "admBulkSet": "Поставити ціну",
+  "admBulkPct": "Курс, %",
+  "admBulkApply": "Застосувати",
+  "admBulkHint": "Курс 120 = усі ціни +20 %, 80 = −20 %."
+ },
+ "ru": {
+  "hasActiveQ": "У тебя уже есть активный ключ. Что сделать с этим?",
+  "keyActivateBtn": "Активировать",
+  "keySellBtn": "Продать · +{coins} ZC ({p}%)",
+  "keySellQ": "Продать ключ сайту? Ты получишь {coins} ZC ({p}% от цены), а ключ станет недействительным.",
+  "keySold": "Ключ продан: +{coins} ZC. Баланс: {balance} ZC ✓",
+  "keyActivatedOk": "Ключ активирован ✓",
+  "cancel": "Отмена",
+  "admPrTitle": "Цены подписок",
+  "admPrSub": "Цены для каждой валюты. RUB — это ещё и цена в монетах ZC (1 ZC = 1 ₽).",
+  "admPrSave": "Сохранить цены",
+  "admPrSaved": "Цены подписок обновлены",
+  "admSellPct": "Продажа ключа, % от цены",
+  "admSellHint": "Сколько монет получает человек, если продаёт ключ вместо активации.",
+  "admSettingsErr": "Не удалось сохранить — запусти settings.sql в Supabase.",
+  "admBulkTitle": "Массово",
+  "admBulkSlot": "Для",
+  "admBulkAll": "всех",
+  "admBulkSet": "Поставить цену",
+  "admBulkPct": "Курс, %",
+  "admBulkApply": "Применить",
+  "admBulkHint": "Курс 120 = все цены +20 %, 80 = −20 %."
+ },
+ "en": {
+  "hasActiveQ": "You already have an active key. What should we do with this one?",
+  "keyActivateBtn": "Activate",
+  "keySellBtn": "Sell · +{coins} ZC ({p}%)",
+  "keySellQ": "Sell the key to the site? You get {coins} ZC ({p}% of its price) and the key stops working.",
+  "keySold": "Key sold: +{coins} ZC. Balance: {balance} ZC ✓",
+  "keyActivatedOk": "Key activated ✓",
+  "cancel": "Cancel",
+  "admPrTitle": "Subscription prices",
+  "admPrSub": "Prices per currency. RUB is also the price in ZC coins (1 ZC = 1 ₽).",
+  "admPrSave": "Save prices",
+  "admPrSaved": "Subscription prices updated",
+  "admSellPct": "Key resale, % of price",
+  "admSellHint": "How many coins a user gets when selling a key instead of activating it.",
+  "admSettingsErr": "Could not save — run settings.sql in Supabase.",
+  "admBulkTitle": "Bulk",
+  "admBulkSlot": "For",
+  "admBulkAll": "all",
+  "admBulkSet": "Set price",
+  "admBulkPct": "Rate, %",
+  "admBulkApply": "Apply",
+  "admBulkHint": "Rate 120 = all prices +20%, 80 = −20%."
+ },
+ "pl": {
+  "hasActiveQ": "Masz już aktywny klucz. Co zrobić z tym?",
+  "keyActivateBtn": "Aktywuj",
+  "keySellBtn": "Sprzedaj · +{coins} ZC ({p}%)",
+  "keySellQ": "Sprzedać klucz stronie? Dostaniesz {coins} ZC ({p}% ceny), a klucz przestanie działać.",
+  "keySold": "Klucz sprzedany: +{coins} ZC. Saldo: {balance} ZC ✓",
+  "keyActivatedOk": "Klucz aktywowany ✓",
+  "cancel": "Anuluj",
+  "admPrTitle": "Ceny subskrypcji",
+  "admPrSub": "Ceny dla każdej waluty. RUB to też cena w monetach ZC (1 ZC = 1 ₽).",
+  "admPrSave": "Zapisz ceny",
+  "admPrSaved": "Ceny subskrypcji zaktualizowane",
+  "admSellPct": "Sprzedaż klucza, % ceny",
+  "admSellHint": "Ile monet dostaje użytkownik, gdy sprzedaje klucz zamiast go aktywować.",
+  "admSettingsErr": "Nie udało się zapisać — uruchom settings.sql w Supabase.",
+  "admBulkTitle": "Masowo",
+  "admBulkSlot": "Dla",
+  "admBulkAll": "wszystkich",
+  "admBulkSet": "Ustaw cenę",
+  "admBulkPct": "Kurs, %",
+  "admBulkApply": "Zastosuj",
+  "admBulkHint": "Kurs 120 = wszystkie ceny +20%, 80 = −20%."
+ }
+};
+Object.keys(KEYS2_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.keys(KEYS2_I18N[l]).forEach(k => { if (!(k in I18N[l])) I18N[l][k] = KEYS2_I18N[l][k]; }); });
+
 
 /* ============ STATE ============ */
 let lang = localStorage.getItem('zv_lang') || 'uk';
@@ -2084,9 +2226,14 @@ $('activateBtn').onclick = async () => {
     let res = await postJson(`${API_BASE}/activate`, buyerBody({ key }));
     let data = await res.json();
     if (data.reason === 'has_active') {
-      const ok = await askConfirm(tf('convertQ', { coins: data.coins }));
-      if (!ok) return showMsg('activateMsg', 'convertNo', 'text-neutral-400');
-      res = await postJson(`${API_BASE}/activate`, buyerBody({ key, convert: true }));
+      const pct = data.percent ?? KEY_SELL_PERCENT;
+      const choice = await askChoice(t('hasActiveQ'), [
+        { id: 'activate', text: t('keyActivateBtn'), kind: 'accent' },
+        { id: 'sell', text: tf('keySellBtn', { coins: coinsFmt(data.coins), p: pct }) },
+        { id: 'cancel', text: t('cancel') },
+      ]);
+      if (!choice) return showMsg('activateMsg', 'convertNo', 'text-neutral-400');
+      res = await postJson(`${API_BASE}/activate`, buyerBody(choice === 'sell' ? { key, convert: true } : { key, activate: true }));
       data = await res.json();
     }
     if (data.converted) {
@@ -2167,12 +2314,37 @@ function renderMyKeys(keys) {
         </div>
         <div class="text-xs mt-2" style="color:var(--muted)">${k.channel === 'beta' ? t('tariffbeta') : tariffLabel(k.tariff_days)} · ${status}</div>
         ${live}
+        ${!k.activated_at && k.channel !== 'dev' ? `<div class="flex items-center justify-end gap-2 mt-3 pt-3 flex-wrap" style="border-top:1px solid var(--hair)">
+          ${keySellCoins(k) > 0 ? `<button data-sell="${esc(k.key)}" class="btn-ghost px-3 py-1.5 text-xs flex items-center gap-1.5">${esc(tf('keySellBtn', { coins: coinsFmt(keySellCoins(k)), p: KEY_SELL_PERCENT }))}</button>` : ''}
+          <button data-act="${esc(k.key)}" class="btn-accent px-3 py-1.5 text-xs">${esc(t('keyActivateBtn'))}</button></div>` : ''}
         ${k.hwid_bound ? `<div class="flex items-center justify-between gap-2 mt-3 pt-3" style="border-top:1px solid var(--hair)">
           <span class="text-xs" style="color:var(--muted)">🖥 ${esc(t('hwidBound'))}</span>
           <button data-hwid="${esc(k.key)}" class="btn-ghost px-3 py-1.5 text-xs flex items-center gap-1.5">${esc(t('hwidReset'))} · <span class="coin" style="width:16px;height:16px;font-size:9px">Z</span>${coinsFmt(hwidPrice())}</button></div>` : ''}
       </div>`;
   }).join('');
   list.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
+  list.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const r = await postJson(`${API_BASE}/activate`, buyerBody({ key: b.dataset.act, activate: true }));
+      const d = await r.json();
+      if (d.valid) { toast(t('keyActivatedOk')); loadMyKeys(); return; }
+      toast(t(d.reason === 'expired' ? 'reason_expired' : d.reason === 'too_many_requests' ? 'tooMany' : 'activate_error'));
+    } catch { toast(t('conn_error')); }
+    b.disabled = false;
+  });
+  list.querySelectorAll('[data-sell]').forEach(b => b.onclick = async () => {
+    const k = myKeys.find(x => x.key === b.dataset.sell);
+    if (!k || !(await askConfirm(tf('keySellQ', { coins: coinsFmt(keySellCoins(k)), p: KEY_SELL_PERCENT })))) return;
+    b.disabled = true;
+    try {
+      const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'key_sell', key: k.key }));
+      const d = await r.json();
+      if (r.ok) { toast(tf('keySold', { coins: coinsFmt(d.coins), balance: coinsFmt(d.balance) })); loadMyKeys(); return; }
+      toast(d.error === 'too_many_requests' ? t('tooMany') : d.error === 'other_account' ? t('convertOther') : t('pay_error'));
+    } catch { toast(t('conn_error')); }
+    b.disabled = false;
+  });
   list.querySelectorAll('[data-hwid]').forEach(b => b.onclick = async () => {
     if (!(await askConfirm(tf('hwidResetQ', { price: coinsFmt(hwidPrice()), balance: coinsFmt(wallet ? wallet.balance : 0) })))) return;
     b.disabled = true;
@@ -2933,13 +3105,40 @@ function cosIconSvg(slot) {
   return wrap('<path d="M19 46h26"/><path d="M24 46V27a8 8 0 0 1 16 0v19"/><path d="M20 27h24v6H20z"/>');
 }
 
+let cosLocal = null;
+async function loadCosLocal() {
+  if (cosLocal) return cosLocal;
+  try {
+    const r = await fetch('assets/cosmetics/index.json', { cache: 'no-cache' });
+    const j = r.ok ? await r.json() : null;
+    cosLocal = j && j.items ? j : { order: [], items: {} };
+  } catch { cosLocal = { order: [], items: {} }; }
+  return cosLocal;
+}
+
 async function loadCosmetics(force) {
   if (cosCatalog === null || force) {
+    const local = await loadCosLocal();
+    let rows = [];
     try {
       const res = await fetch(`${SB_URL}/rest/v1/zv_cosmetics?select=id,name,slot,price,description,sort&enabled=eq.true&id=like.wear_*&order=sort.asc`, { headers: { apikey: SB_KEY } });
-      cosCatalog = res.ok ? await res.json() : [];
-      if (!Array.isArray(cosCatalog)) cosCatalog = [];
-    } catch { cosCatalog = []; }
+      rows = res.ok ? await res.json() : [];
+      if (!Array.isArray(rows)) rows = [];
+    } catch { rows = []; }
+    // only items that ship with the current mod build (have a 3D model on the site)
+    const byId = new Map(rows.map(r => [r.id, r]));
+    const order = local.order || [];
+    cosCatalog = order.map((n, i) => {
+      const it = local.items[String(n)];
+      if (!it) return null;
+      const db = byId.get(it.id);
+      return {
+        id: it.id, n, name: (db && db.name) || it.name, slot: it.slot,
+        price: db ? db.price : (it.price || 0), description: db ? db.description : null,
+        sort: db ? db.sort : i, collection: it.collection || null, buyable: !!db,
+      };
+    }).filter(Boolean);
+    if (!cosCatalog.length) cosCatalog = rows;
   }
   await loadMyCosmetics();
   renderCosmetics();
@@ -2973,7 +3172,7 @@ function renderCosmetics() {
     grid.innerHTML = `<p class="text-sm px-2" style="color:var(--muted2)">${esc(t('cosEmpty'))}</p>`;
     return;
   }
-  const list = cosCatalog.filter(c => cosFilter === 'all' || c.slot === cosFilter);
+  const list = cosCatalog.filter(c => cosFilter === 'all' || (cosFilter === 'winter' ? c.collection === 'winter' : c.slot === cosFilter));
   grid.innerHTML = '';
   if (!list.length) {
     grid.innerHTML = `<p class="text-sm px-2" style="color:var(--muted2)">${esc(t('cosEmpty'))}</p>`;
@@ -2984,11 +3183,28 @@ function renderCosmetics() {
     const card = document.createElement('div');
     card.className = 'glass item-card';
     const cover = document.createElement('div');
-    cover.className = 'item-cover';
+    cover.className = 'item-cover' + (c.collection ? ` cos-${c.collection}` : '');
     cover.style.display = 'grid';
     cover.style.placeItems = 'center';
     cover.style.fontSize = '58px';
-    cover.innerHTML = cosIconSvg(c.slot);
+    const cn = /^wear_(\d+)$/.exec(String(c.id || ''));
+    if (cn) {
+      const img = document.createElement('img');
+      img.className = 'cos-thumb';
+      img.loading = 'lazy';
+      img.alt = c.name || '';
+      img.src = `assets/cosmetics/thumbs/${cn[1]}.webp`;
+      img.onerror = () => { img.replaceWith(document.createRange().createContextualFragment(cosIconSvg(c.slot))); };
+      cover.append(img);
+    } else {
+      cover.innerHTML = cosIconSvg(c.slot);
+    }
+    if (c.collection === 'winter' || c.collection === 'neon') {
+      const col = document.createElement('span');
+      col.className = 'col-pill' + (c.collection === 'neon' ? ' neon' : '');
+      col.textContent = c.collection === 'winter' ? t('cosWinter') : t('cosNeon');
+      cover.append(col);
+    }
     const price = document.createElement('span');
     price.className = 'price-pill' + (owned ? ' free' : '');
     price.textContent = owned ? `✓ ${t('cosOwned')}` : `${coinsFmt(c.price)} ZC`;
@@ -3029,6 +3245,7 @@ function renderCosmetics() {
       buy.className = 'btn-accent px-4 py-2.5 text-sm font-semibold mt-auto';
       buy.textContent = !canBuy() ? t('cosLogin') : !cosKey ? t('cosNoKeyShort') : `${t('cosBuy')} · ${coinsFmt(c.price)} ZC`;
       buy.onclick = () => buyCosmetic(c, buy);
+      if (c.buyable === false) { buy.disabled = true; buy.title = t('cosEmpty'); }
       body.append(buy);
     }
     card.append(cover, body);
@@ -3196,8 +3413,12 @@ function mountCos3d(THREE, data, n, c) {
   root.add(buildPlayerModel(THREE));
 
   if (data.quads && data.quads.length) {
-    const geo = quadsGeometry(THREE, data.quads);
+    const glowSet = new Set(data.g || []);
+    const lit = glowSet.size ? data.quads.filter((_, i) => !glowSet.has(i)) : data.quads;
+    const geo = quadsGeometry(THREE, lit);
     cos3d.geometries.push(geo);
+    if (glowSet.size) cos3d.glowQuads = data.quads.filter((_, i) => glowSet.has(i));
+    else cos3d.glowQuads = null;
     const tex = new THREE.TextureLoader().load(`assets/cosmetics/textures/cosmetic_${n}.png`);
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -3207,6 +3428,14 @@ function mountCos3d(THREE, data, n, c) {
     const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide });
     cos3d.materials.push(mat);
     root.add(new THREE.Mesh(geo, mat));
+    if (cos3d.glowQuads && cos3d.glowQuads.length) {
+      // glowing parts (neon, ice cores, lights) ignore scene lighting, like in game
+      const g2 = quadsGeometry(THREE, cos3d.glowQuads);
+      cos3d.geometries.push(g2);
+      const gm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide });
+      cos3d.materials.push(gm);
+      root.add(new THREE.Mesh(g2, gm));
+    }
   }
 
   const shadow = new THREE.Mesh(
@@ -3457,10 +3686,12 @@ function renderAnalytics(d) {
   $('adminTools').classList.toggle('hidden', !isAdminRole);
   $('licBlock').classList.toggle('hidden', !isAdminRole);
   $('cosPriceBlock').classList.toggle('hidden', !isAdminRole);
+  $('subPriceBlock').classList.toggle('hidden', !isAdminRole);
   $('gwBlock').classList.toggle('hidden', !isAdminRole);
   $('payBlock').classList.toggle('hidden', !isAdminRole);
   if (isAdminRole) loadPayouts();
   if (isAdminRole) loadCosPrices();
+  if (isAdminRole) loadSubPrices();
   if (isAdminRole && !gwLoaded) { gwLoaded = true; gwInitForm(); loadGiveaways(); loadBotStatus(); }
 
   $('admCurrency').innerHTML = Object.keys(PRICE_TABLE).map(c => `<button data-c="${c}" class="${c === admCurrency ? 'active' : ''}">${c}</button>`).join('');
@@ -3587,6 +3818,75 @@ function renderCosPrices() {
   });
 }
 $('cosPriceReload').onclick = () => loadCosPrices(true);
+async function cosBulk(payload, btn) {
+  btn.disabled = true;
+  try {
+    const res = await postJson(`${API_BASE}/admin-generate`, authBody({ action: 'cosmetic_price_bulk', slot: $('cosBulkSlot').value, ...payload }));
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || t('pay_error'));
+    cosPriceList = Array.isArray(d.rows) ? d.rows : cosPriceList;
+    renderCosPrices();
+    loadCosmetics(true);
+    toast(t('admCosSaved'));
+  } catch (e) { toast(e.message || t('conn_error')); }
+  finally { btn.disabled = false; }
+}
+$('cosBulkSet').onclick = () => {
+  const v = Math.round(Number($('cosBulkPrice').value));
+  if (!Number.isFinite(v) || v < 0 || $('cosBulkPrice').value === '') return $('cosBulkPrice').focus();
+  cosBulk({ price: v }, $('cosBulkSet'));
+};
+$('cosBulkApply').onclick = () => {
+  const v = Math.round(Number($('cosBulkPct').value));
+  if (!Number.isFinite(v) || v < 1 || v === 100) return $('cosBulkPct').focus();
+  cosBulk({ percent: v }, $('cosBulkApply'));
+};
+
+/* ціни підписок + % продажу ключа (zv_settings) */
+const SUB_TARIFFS = ['30', '60', '90', '180', '0', 'beta'];
+const SUB_CURRENCIES = ['RUB', 'UAH', 'USD', 'PLN'];
+let subSettings = null;
+async function loadSubPrices() {
+  try {
+    const res = await postJson(`${API_BASE}/admin-generate`, authBody({ action: 'settings_get' }));
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || t('pay_error'));
+    subSettings = d;
+  } catch { subSettings = { prices: PRICE_TABLE, key_sell_percent: KEY_SELL_PERCENT }; }
+  renderSubPrices();
+}
+function renderSubPrices() {
+  const p = (subSettings && subSettings.prices) || PRICE_TABLE;
+  $('subPriceHead').innerHTML = `<tr><th></th>${SUB_CURRENCIES.map(c => `<th>${c}</th>`).join('')}</tr>`;
+  $('subPriceRows').innerHTML = SUB_TARIFFS.map(id => `<tr><td class="font-semibold whitespace-nowrap">${esc(id === 'beta' ? t('tariffbeta') : tariffLabel(id))}</td>${SUB_CURRENCIES.map(c =>
+    `<td><input class="field px-2.5 py-2 text-sm" type="number" min="0" step="${c === 'RUB' ? 1 : 0.01}" style="max-width:110px" data-cur="${c}" data-tar="${id}" value="${esc((p[c] || {})[id] ?? '')}" /></td>`).join('')}</tr>`).join('');
+  $('sellPct').value = subSettings ? subSettings.key_sell_percent : KEY_SELL_PERCENT;
+}
+$('subPriceReload').onclick = () => loadSubPrices();
+$('subPriceSave').onclick = async () => {
+  const prices = {};
+  SUB_CURRENCIES.forEach(c => { prices[c] = {}; });
+  let bad = false;
+  $('subPriceRows').querySelectorAll('input[data-cur]').forEach(i => {
+    const v = Number(i.value);
+    if (!Number.isFinite(v) || v <= 0) { bad = true; i.style.boxShadow = '0 0 0 2px #ff6b6b'; } else i.style.boxShadow = '';
+    prices[i.dataset.cur][i.dataset.tar] = v;
+  });
+  const pct = Math.round(Number($('sellPct').value));
+  if (bad || !Number.isFinite(pct) || pct < 0 || pct > 100) return toast(t('pay_error'));
+  const btn = $('subPriceSave'); btn.disabled = true;
+  try {
+    const res = await postJson(`${API_BASE}/admin-generate`, authBody({ action: 'settings_set', prices, key_sell_percent: pct }));
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error === 'bad_prices' ? t('pay_error') : t('admSettingsErr'));
+    subSettings = d;
+    PRICE_TABLE = d.prices; KEY_SELL_PERCENT = d.key_sell_percent;
+    renderSubPrices();
+    try { applyLang(); } catch {}
+    toast(t('admPrSaved'));
+  } catch (e) { toast(e.message || t('conn_error')); }
+  finally { btn.disabled = false; }
+};
 
 /* ліцензії */
 const FILTERS = [['all', 'fAll'], ['active', 'fActive'], ['expired', 'fExpired'], ['admin', 'fAdmin'], ['payment', 'fPayment'], ['revoked', 'fRevoked']];
@@ -3780,6 +4080,54 @@ function renderGiveaways() {
     }
   });
 }
+/** Діалог з кількома кнопками: повертає id вибраної або null. buttons: [{ id, text, kind: 'accent'|'ghost'|'danger' }] */
+function askChoice(text, buttons) {
+  return new Promise(resolve => {
+    if (tg && inTg && tg.showPopup) {
+      try {
+        return tg.showPopup({ message: text.slice(0, 256), buttons: buttons.slice(0, 3).map(b => ({ id: b.id, type: b.kind === 'danger' ? 'destructive' : b.id === 'cancel' ? 'cancel' : 'default', text: b.text.slice(0, 64) })) },
+          id => resolve(id && id !== 'cancel' ? id : null));
+      } catch {}
+    }
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px';
+    const box = document.createElement('div');
+    box.className = 'glass p-6';
+    box.style.cssText = 'max-width:420px;width:100%';
+    const p = document.createElement('p');
+    p.className = 'text-sm leading-relaxed';
+    p.textContent = text;
+    const row = document.createElement('div');
+    row.className = 'flex flex-col gap-2 mt-5';
+    const done = (v) => { wrap.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
+    const onKey = (e) => { if (e.key === 'Escape') done(null); };
+    buttons.forEach(b => {
+      const el = document.createElement('button');
+      el.className = (b.kind === 'accent' ? 'btn-accent' : 'btn-ghost') + ' px-4 py-2.5 text-sm font-semibold';
+      el.textContent = b.text;
+      el.onclick = () => done(b.id === 'cancel' ? null : b.id);
+      row.append(el);
+    });
+    box.append(p, row);
+    wrap.append(box);
+    wrap.onclick = (e) => { if (e.target === wrap) done(null); };
+    document.addEventListener('keydown', onKey);
+    document.body.append(wrap);
+  });
+}
+
+// вартість ключа в монетах (як на сервері) і скільки дадуть при продажу
+function keyCoinValue(k) {
+  const RUB = PRICE_TABLE.RUB || {};
+  if (k.channel === 'beta') return Number(RUB.beta) || 0;
+  const d = Number(k.tariff_days);
+  if (d === 0) return Number(RUB[0]) || 0;
+  if (RUB[d]) return Number(RUB[d]);
+  if (!d || d < 0) return 0;
+  return Math.min(Number(RUB[0]) || 0, Math.round((Number(RUB[30]) / 30) * d));
+}
+const keySellCoins = (k) => Math.floor(keyCoinValue(k) * KEY_SELL_PERCENT / 100);
+
 function askConfirm(text) {
   return new Promise(resolve => {
     if (tg && inTg && tg.showConfirm) { try { return tg.showConfirm(text, ok => resolve(!!ok)); } catch {} }
@@ -3948,6 +4296,7 @@ async function loadPrices() {
     const res = await fetch(`${API_BASE}/prices`);
     const data = await res.json();
     if (data.prices) PRICE_TABLE = data.prices;
+    if (data.key_sell_percent !== undefined) KEY_SELL_PERCENT = Number(data.key_sell_percent);
     if (data.currencies) CURRENCY_BY_LANG = data.currencies;
     // launcher_url больше не публикуется в /api/prices
   } catch (_) {}

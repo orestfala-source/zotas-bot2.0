@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { CURRENCY_BY_LANG, PRICE_TABLE } from '../lib/pricing.js';
+import { CURRENCY_BY_LANG, getSettings } from '../lib/pricing.js';
 import { launcherUrl } from '../lib/launcher-config.js';
 
 // GET /api/prices — ціни; GET /api/prices?stats=1 — публічна статистика для головної.
@@ -18,9 +18,11 @@ export default async function handler(req, res) {
   }
   // Ссылку на лаунчер здесь НЕ отдаём: публичный /api/prices обходил бы
   // требование «скачивание только после покупки». Флаг — просто для UI.
+  const st = await getSettings();
   res.json({
     currencies: CURRENCY_BY_LANG,
-    prices: PRICE_TABLE,
+    prices: st.prices,
+    key_sell_percent: st.key_sell_percent,
     launcher_available: !!(launcherUrl() || process.env.LAUNCHER_BUCKET),
   });
 }
