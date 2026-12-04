@@ -77,6 +77,8 @@ export default async function handler(req, res) {
   }
   if (action === 'mod_get') return modGet(res);
   if (action === 'mod_set') return modSet(body, res, issuer);
+  if (action === 'tamper_list') return tamperList(body, res);
+  if (action === 'ban_remove') return banRemove(body, res);
   if (action === 'news_list') return newsList(res);
   if (action === 'news_save') return newsSave(body, res, issuer);
   if (action === 'news_delete') return newsDelete(body, res);
@@ -243,6 +245,34 @@ async function payouts(res) {
     earnings: earn || [],
     sales: (sales || []).map(x => ({ ...x, title: titles[x.item_id] || `#${x.item_id}`, owner: String(x.owner).replace(/^(acc|tg):(.{6}).*$/, '$1:$2…') })),
   });
+}
+
+/* ---------- спроби злому (zv_tamper_reports): останні сигнали від лаунчера/мода ---------- */
+async function tamperList(body, res) {
+  const q = String(body.q || '').trim().replace(/^@/, '').slice(0, 64);
+  let query = sb.from('zv_tamper_reports')
+    .select('id, created_at, key_string, hwid, tg_id, tg_username, nick, source, reason, detail, ip')
+    .order('created_at', { ascending: false }).limit(200);
+  if (q) {
+    const safe = q.replace(/[^A-Za-z0-9_@.\-+]/g, '');
+    query = query.or(`key_string.ilike.%${safe}%,tg_username.ilike.%${safe}%,nick.ilike.%${safe}%,reason.ilike.%${safe}%`);
+  }
+  const { data, error } = await query;
+  if (error) return res.status(500).json({ error: 'Таблиці немає — запусти tamper.sql у Supabase' });
+  res.json({ rows: data || [] });
+}
+
+// Зняти бан за HWID та/або IP (ручне розблокування з адмінки)
+async function banRemove(body, res) {
+  const hwid = String(body.hwid || '').slice(0, 128);
+  const ip = String(body.ip || '').slice(0, 64);
+  const ors = [];
+  if (hwid) ors.push(`hwid.eq.${hwid}`);
+  if (ip) ors.push(`ip.eq.${ip}`);
+  if (!ors.length) return res.status(400).json({ error: 'no_target' });
+  const { error } = await sb.from('zv_bans').delete().or(ors.join(','));
+  if (error) return res.status(500).json({ error: 'Таблиці немає — запусти bans.sql у Supabase' });
+  res.json({ ok: true });
 }
 
 /* ---------- новини лаунчера (zv_news) ---------- */
