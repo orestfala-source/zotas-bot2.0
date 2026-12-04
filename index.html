@@ -1283,18 +1283,6 @@
         </div>
       </div>
 
-      <!-- спроби злому -->
-      <div id="tamperBlock" class="glass p-6 mt-4 hidden">
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div><h3 class="font-bold">🛡️ Попытки взлома</h3><p class="text-sm mt-1" style="color:var(--muted)">Сигналы от лаунчера и мода. Те же уведомления приходят админам в Telegram.</p></div>
-          <div class="flex gap-2">
-            <input id="tmpSearch" class="field" style="max-width:200px" placeholder="Ключ / @ник / причина" />
-            <button id="tmpReload" class="btn-ghost px-3 py-1.5 text-xs">Обновить</button>
-          </div>
-        </div>
-        <div id="tmpList" class="mt-4 grid gap-2"></div>
-      </div>
-
       <!-- новини лаунчера -->
       <div id="newsBlock" class="glass p-6 mt-4 hidden">
         <div class="flex items-center justify-between gap-3 flex-wrap">
@@ -4280,8 +4268,6 @@ function renderAnalytics(d) {
   $('gwBlock').classList.toggle('hidden', !isAdminRole);
   $('payBlock').classList.toggle('hidden', !isAdminRole);
   $('newsBlock').classList.toggle('hidden', !isAdminRole);
-  $('tamperBlock').classList.toggle('hidden', !isAdminRole);
-  if (isAdminRole) loadTamper();
   if (isAdminRole) loadNewsAdmin();
   if (isAdminRole) loadPayouts();
   if (isAdminRole) loadCosPrices();
@@ -4435,56 +4421,6 @@ $('cosBulkApply').onclick = () => {
   if (!Number.isFinite(v) || v < 1 || v === 100) return $('cosBulkPct').focus();
   cosBulk({ percent: v }, $('cosBulkApply'));
 };
-
-/* ============ ПОПЫТКИ ВЗЛОМА (адмінка) ============ */
-const TMP_REASONS = {
-  debugger: 'Дебагер', inspector: 'Инспектор / DevTools', devtools: 'DevTools',
-  unpacked: 'Подменённые файлы лаунчера', integrity_fail: 'Файлы лаунчера изменены',
-  env_inject: 'JVM-инъекция через env', injection: 'Инъекция в игру',
-  bad_location: 'Мод не из лаунчера', bad_token: 'Поддельный токен запуска', no_launcher: 'Запуск без лаунчера',
-};
-let tmpRows = [];
-async function loadTamper() {
-  try {
-    const res = await postJson(`${API_BASE}/admin-generate`, authBody({ action: 'tamper_list', q: ($('tmpSearch').value || '').trim() }));
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(d.error || t('conn_error'));
-    tmpRows = d.rows || [];
-    renderTamper();
-  } catch (e) { $('tmpList').innerHTML = `<p class="text-sm" style="color:#FF8A80">${esc(e.message)}</p>`; }
-}
-function renderTamper() {
-  const box = $('tmpList');
-  if (!box) return;
-  if (!tmpRows.length) { box.innerHTML = `<p class="text-sm" style="color:var(--muted2)">Пока чисто — попыток взлома не было.</p>`; return; }
-  box.innerHTML = tmpRows.map(r => {
-    const who = r.tg_username ? `@${esc(r.tg_username)}` : (r.tg_id ? `id ${esc(r.tg_id)}` : '—');
-    const when = new Date(r.created_at).toLocaleString(LOCALES[lang]);
-    return `<div class="gw-card">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="pill bad">${esc(TMP_REASONS[r.reason] || r.reason)}</span>
-        <span class="pill ${r.source === 'mod' ? 'beta' : 'ok'}">${r.source === 'mod' ? 'мод' : 'лаунчер'}</span>
-        <b class="truncate">${who}</b>
-        <span class="text-xs ml-auto" style="color:var(--muted2)">${esc(when)}</span>
-        <button class="btn-ghost px-3 py-1 text-xs" data-unban="${r.id}">Снять бан</button>
-      </div>
-      <div class="text-xs mt-1.5" style="color:var(--muted)">Ключ: <code>${esc(r.key_string || '—')}</code>${r.nick ? ` · ник: ${esc(r.nick)}` : ''}${r.detail ? ` · ${esc(r.detail)}` : ''}</div>
-    </div>`;
-  }).join('');
-  box.querySelectorAll('[data-unban]').forEach(b => b.onclick = async () => {
-    const r = tmpRows.find(x => String(x.id) === b.dataset.unban);
-    if (!r) return;
-    b.disabled = true;
-    try {
-      const res = await postJson(`${API_BASE}/admin-generate`, authBody({ action: 'ban_remove', hwid: r.hwid || '', ip: r.ip || '' }));
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(d.error || t('conn_error'));
-      toast('Бан снят');
-    } catch (e) { toast(e.message); b.disabled = false; }
-  });
-}
-$('tmpReload').onclick = () => loadTamper();
-$('tmpSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadTamper(); });
 
 /* ============ НОВИНИ ЛАУНЧЕРА (адмінка) ============ */
 let nwRows = [];
