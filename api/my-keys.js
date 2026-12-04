@@ -2,7 +2,6 @@ import { createClient } from '@supabase/supabase-js';
 import { resolveBuyer, accountKeysQuery } from '../lib/account.js';
 import { finalizePending } from '../lib/payments.js';
 import { dbFail, limited, clientIp } from '../lib/security.js';
-import { reportTamper } from '../lib/tamper.js';
 import { walletInfo, buyWithCoins, mergeWallets, redeemKey, keySellAmount } from '../lib/wallet.js';
 import { authorAction } from '../lib/authors.js';
 import { marketAction, launcherPackUrl, launcherModUrl } from '../lib/market.js';
@@ -18,11 +17,6 @@ export default async function handler(req, res) {
   if (req.body?.action === 'pack_url') {
     if (await limited(req, res, 'pack-url', 120, 3600)) return;
     try { return await launcherPackUrl(req.body, res); } catch (e) { return dbFail(res, 'pack_url', e); }
-  }
-  // лаунчер / мод: сигнал про спробу злому → журнал + сповіщення адмінам у Telegram
-  if (req.body?.action === 'tamper') {
-    if (await limited(req, res, 'tamper', 20, 600)) return;
-    try { return await reportTamper(req.body, res, clientIp(req)); } catch (e) { return dbFail(res, 'tamper', e); }
   }
   // лаунчер: тимчасове посилання на jar моду (перевірка ключа + ПК)
   if (req.body?.action === 'mod_url') {
