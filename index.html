@@ -694,6 +694,328 @@
       #advNote { grid-column: 1 / -1; margin-top: 0; }
     }
     .door .b .v { white-space: nowrap; font-size: clamp(11px, 1.7vw, 21px); }
+
+    /* ===================== ZONTAS / RED CABINET REDESIGN ===================== */
+    :root {
+      --dz-bg: #08080a; --dz-panel: #101013; --dz-panel2: #16161a;
+      --dz-line: rgba(255,255,255,.07); --dz-line2: rgba(255,255,255,.11);
+      --dz-red: var(--accent); --dz-red-rgb: var(--accent-rgb); --dz-muted: #8b8b93; --dz-dim: #5f5f68;
+    }
+    html, body { background: var(--dz-bg) !important; }
+    body { color: #f4f4f5; }
+    body.in-cab footer, body.in-cab #scrollBar { display: none !important; }
+    .wallpaper { background:
+        radial-gradient(120% 80% at 50% -20%, rgba(var(--accent-rgb),.17), transparent 55%),
+        radial-gradient(90% 70% at 100% 100%, rgba(var(--accent-rgb),.06), transparent 60%),
+        #08080a !important; }
+    .wallpaper i { opacity: .16 !important; filter: blur(140px) !important; background: var(--dz-red) !important; }
+    .wallpaper i:nth-child(2) { background: color-mix(in srgb, var(--accent) 42%, #000) !important; }
+    .wallpaper i:nth-child(3) { background: color-mix(in srgb, var(--accent) 22%, #000) !important; }
+    .wallpaper .wp-grid { opacity: .14 !important;
+      background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) !important;
+      background-size: 70px 70px !important; }
+    .wallpaper .wp-beam { opacity: .07 !important; filter: blur(90px) !important; }
+
+    /* turn the old liquid glass into solid Zontas panels */
+    .glass, .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.032), rgba(255,255,255,.012)) !important;
+      border: 1px solid var(--dz-line) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 20px 50px rgba(0,0,0,.32) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(140%) !important; backdrop-filter: blur(14px) saturate(140%) !important;
+    }
+    .glass::before, .card::before { display: none !important; }
+    .glass-soft { background: rgba(255,255,255,.028) !important; border: 1px solid var(--dz-line); border-radius: 12px !important; box-shadow: none !important; }
+
+    .btn-accent .btn-accent, .btn-accent {
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 62%, #000)) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 10px 30px rgba(var(--accent-rgb),.28), inset 0 1px 0 rgba(255,255,255,.28) !important;
+    }
+    .btn-ghost { background: rgba(255,255,255,.04) !important; border: 1px solid rgba(255,255,255,.08); border-radius: 12px !important; box-shadow: none !important; }
+    .btn-ghost:hover { background: rgba(255,255,255,.075) !important; }
+    .field { background: #0b0b0e !important; border: 1px solid rgba(255,255,255,.08); border-radius: 11px !important; box-shadow: none !important; }
+    .field:focus { border-color: rgba(var(--accent-rgb),.6); box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.12) !important; }
+    .seg { background: rgba(255,255,255,.035) !important; border: 1px solid rgba(255,255,255,.06); border-radius: 10px !important; }
+    .seg button.active, .lang-btn.active { background: rgba(var(--accent-rgb),.2) !important; color:#fff !important; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.35) !important; }
+    .accent { color: var(--dz-red) !important; }
+    .accent-bg { background: var(--dz-red) !important; }
+    .eyebrow { color: var(--dz-red) !important; }
+    .grad-text, .grad-anim { background-image: linear-gradient(95deg,var(--accent),var(--accent) 55%,#fff) !important; }
+    .switch.on { --accent-follow: 1; }
+    .meter b { background: linear-gradient(90deg,var(--accent),var(--accent)) !important; }
+    .ring { background: conic-gradient(var(--dz-red) calc(var(--p) * 1%), rgba(255,255,255,.08) 0) !important; }
+    .check, .live-dot { color: var(--dz-red); }
+    .key-chip.active, .item-card.r-legendary { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.45), 0 18px 50px rgba(var(--accent-rgb),.12) !important; }
+    .plan.sel { box-shadow: inset 0 0 0 1.5px var(--dz-red), 0 20px 60px rgba(var(--accent-rgb),.24) !important;
+      background: linear-gradient(160deg, rgba(var(--accent-rgb),.18), rgba(255,255,255,.03) 55%) !important; }
+
+    /* ---------------- TOP NAV ---------------- */
+    .dz-nav { position: sticky; top: 14px; z-index: 60; max-width: 1260px; width: calc(100% - 24px); margin: 14px auto 0;
+      border-radius: 18px !important; background: rgba(11,11,13,.78) !important; border: 1px solid rgba(255,255,255,.07) !important;
+      box-shadow: 0 18px 50px rgba(0,0,0,.5) !important; -webkit-backdrop-filter: blur(22px) saturate(150%) !important; backdrop-filter: blur(22px) saturate(150%) !important; }
+    .dz-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 66px; padding: 0 12px 0 18px; }
+    .dz-logo { font-family: var(--head); font-weight: 700; letter-spacing: -.02em; font-size: 17px; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; flex-shrink: 0; }
+    .dz-logo b { color: var(--dz-red); margin-left: 0; }
+    .dz-logo .logo-mark { background: linear-gradient(140deg,var(--accent),color-mix(in srgb, var(--accent) 52%, #000)) !important; border-radius: 9px !important;
+      box-shadow: 0 6px 18px rgba(var(--accent-rgb),.35), inset 0 1px 0 rgba(255,255,255,.4) !important; }
+    .dz-navlinks { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.055); }
+    .dz-navlinks .navlink { padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: #9d9da6; white-space: nowrap; }
+    .dz-navlinks .navlink:hover { color: #fff; background: rgba(255,255,255,.05); }
+    .dz-navlinks .navlink.on { color: #fff; background: rgba(var(--accent-rgb),.15); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.32); }
+    .dz-nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .dz-icon-btn { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); color: #b7b7bf; transition: .2s; }
+    .dz-icon-btn:hover { color: #fff; background: rgba(255,255,255,.08); }
+    .dz-cab-btn { padding: 11px 20px; border-radius: 12px; font-size: 13.5px; font-weight: 700; color: #fff; white-space: nowrap;
+      background: linear-gradient(135deg,var(--accent),color-mix(in srgb, var(--accent) 62%, #000)) !important; box-shadow: 0 8px 24px rgba(var(--accent-rgb),.35), inset 0 1px 0 rgba(255,255,255,.3) !important; }
+    .dz-cab-btn:hover { filter: brightness(1.08); }
+    @media (max-width: 1120px) { .dz-navlinks { display: none; } }
+    @media (max-width: 760px) {
+      .dz-nav-inner { height: 58px; gap: 8px; padding: 0 10px 0 12px; }
+      .dz-cab-btn { padding: 9px 13px; font-size: 12.5px; }
+      .dz-icon-btn { width: 36px; height: 36px; }
+      .dz-logo { font-size: 14px; }
+      .dz-logo .logo-mark { width: 26px; height: 26px; }
+      #cmdkBtn, .seg.nav-lang { display: none; }
+    }
+
+    /* ---------------- CABINET SHELL ---------------- */
+    #viewCabinet { max-width: none !important; padding: 0 !important; }
+    .dz-cab-shell { display: grid; grid-template-columns: 256px minmax(0,1fr); gap: 20px; max-width: 1260px;
+      margin: 0 auto; padding: 24px 16px 80px; align-items: start; }
+    .dz-sidebar { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 20px; padding: 16px 14px;
+      border-radius: 20px; background: var(--dz-panel); border: 1px solid var(--dz-line); box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    .dz-side-title { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--dz-dim); font-weight: 700; margin: 0 0 8px 11px; }
+    .dz-side-group { display: flex; flex-direction: column; gap: 3px; }
+    .dz-side-link { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 11px; font-size: 13.5px;
+      font-weight: 600; color: #94949d; background: transparent; border: 0; text-align: left; width: 100%; transition: .18s; }
+    .dz-side-link svg { width: 17px; height: 17px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+    .dz-side-link:hover { color: #fff; background: rgba(255,255,255,.04); }
+    .dz-side-link.active { color: #fff; background: linear-gradient(90deg, rgba(var(--accent-rgb),.18), rgba(var(--accent-rgb),.03)); box-shadow: inset 2px 0 0 var(--dz-red); }
+    .dz-side-link.active svg { color: var(--dz-red); opacity: 1; }
+    .dz-side-link .dz-side-badge { margin-left: auto; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: rgba(var(--accent-rgb),.18); color: color-mix(in srgb, var(--accent) 55%, #fff); }
+    .dz-cab-content { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    .dz-note { padding: 13px 16px; border-radius: 13px; font-size: 12.5px; line-height: 1.5; color: color-mix(in srgb, var(--accent) 55%, #fff);
+      background: rgba(var(--accent-rgb),.08); border: 1px solid rgba(var(--accent-rgb),.22); }
+    .dz-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+      padding: 46px 24px; border-radius: 18px; background: linear-gradient(180deg, rgba(255,255,255,.032), rgba(255,255,255,.012));
+      border: 1px solid var(--dz-line); box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    .dz-empty-ic { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center;
+      background: rgba(var(--accent-rgb),.1); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.22); margin-bottom: 4px; }
+    .dz-empty-ic svg { width: 26px; height: 26px; stroke: var(--dz-red); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .dz-empty h3 { font-family: var(--head); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+    .dz-empty p { font-size: 13px; line-height: 1.55; color: var(--dz-muted); max-width: 360px; }
+    .dz-empty .btn-accent { margin-top: 8px; padding: 11px 22px; font-size: 13px; font-weight: 700; }
+    #cabAccEmpty:not(.hidden) ~ .dz-cab-hero,
+    #cabAccEmpty:not(.hidden) ~ .glass { display: none; }
+    .dz-pane[data-pane="balance"]:has(#walletCard:not(.hidden)) #cabBalEmpty,
+    .dz-pane[data-pane="earn"]:has(#authorStudio:not(.hidden)) #cabEarnEmpty { display: none; }
+
+    .dz-pane { display: none; flex-direction: column; gap: 16px; }
+    .dz-pane.active { display: flex; animation: viewIn .35s var(--ease); }
+    .dz-pane-head h2 { font-family: var(--head); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+    .dz-pane-head p { font-size: 13.5px; color: var(--dz-muted); margin-top: 4px; }
+    .dz-pane-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .dz-pane .pt-32 { padding-top: 0 !important; }
+    .dz-pane #cosmetics, .dz-pane #configs, .dz-pane #advent { max-width: none !important; padding: 0 !important; }
+    .dz-pane .h-sec { font-size: 20px !important; }
+
+    /* hero */
+    .dz-cab-hero { position: relative; border-radius: 22px; overflow: hidden; background: #101013; border: 1px solid var(--dz-line); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+    .dz-banner { position: relative; height: 158px; overflow: hidden;
+      background: radial-gradient(120% 160% at 82% -30%, rgba(var(--accent-rgb),.5), transparent 58%),
+                  radial-gradient(90% 120% at 12% 130%, rgba(var(--accent-rgb),.16), transparent 60%),
+                  linear-gradient(120deg,color-mix(in srgb, var(--accent) 16%, #0c0c0f),#0c0c0f 62%); }
+    .dz-banner::before { content: ''; position: absolute; inset: 0; opacity: .5;
+      background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 38px 38px; -webkit-mask: radial-gradient(80% 100% at 50% 0%, #000, transparent 80%); mask: radial-gradient(80% 100% at 50% 0%, #000, transparent 80%); }
+    .dz-banner-tag { position: absolute; left: 24px; top: 20px; font: 800 10.5px/1 var(--head); letter-spacing: .22em; color: rgba(255,255,255,.5); z-index: 2; }
+    .dz-banner-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity .35s var(--ease); }
+    .dz-banner.has-img .dz-banner-bg { opacity: 1; }
+    .dz-banner.has-img::before { opacity: .22; }
+    .dz-banner.has-img::after { opacity: 0; }
+    .dz-banner.busy { opacity: .65; pointer-events: none; }
+    .dz-banner-edit { position: absolute; right: 16px; bottom: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 700; color: #fff; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.22); background: rgba(10,10,13,.62); backdrop-filter: blur(10px);
+      opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s, background .25s; }
+    .dz-banner:hover .dz-banner-edit, .dz-banner-edit:focus-visible { opacity: 1; transform: none; }
+    .dz-banner-edit:hover { background: rgba(var(--accent-rgb),.35); border-color: rgba(var(--accent-rgb),.55); }
+    .dz-banner-edit svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    @media (hover: none) { .dz-banner-edit { opacity: 1; transform: none; } }
+    .dz-banner::after { content: 'ZONTAS'; position: absolute; right: 22px; bottom: -20px; font-family: var(--head); font-size: 92px; font-weight: 800;
+      letter-spacing: -.06em; color: rgba(255,255,255,.045); pointer-events: none; }
+    .dz-hero-body { display: flex; align-items: flex-end; gap: 16px; padding: 0 24px 20px; margin-top: -42px; position: relative; flex-wrap: wrap; }
+    .dz-avatar { position: relative; width: 88px; height: 88px; border-radius: 20px; overflow: hidden; cursor: pointer; padding: 0;
+      border: 3px solid #101013 !important; background: linear-gradient(145deg,#2a0d11,#17171b); display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+    .dz-avatar svg { width: 38px; height: 38px; stroke: color-mix(in srgb, var(--accent) 55%, #fff); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .dz-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .dz-hero-meta { flex: 1; min-width: 170px; padding-bottom: 3px; }
+    .dz-hero-name-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .dz-hero-name { font-family: var(--head); font-size: 23px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+    .dz-hero-text { font-size: 12.5px; color: var(--dz-muted); margin-top: 4px; max-width: 100%; }
+    .dz-hero-action { padding: 9px 16px; font-size: 12.5px; }
+    .dz-rename { padding: 0 24px 20px; border-top: 1px solid var(--dz-line); margin-top: 4px; padding-top: 16px; }
+
+    /* info */
+    .dz-sec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .dz-sec-title { font-size: 15px; font-weight: 700; }
+    .dz-sec-sub { font-size: 12px; color: var(--dz-muted); margin-top: 3px; }
+    .dz-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      color: color-mix(in srgb, var(--accent) 55%, #fff); background: rgba(var(--accent-rgb),.12); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.25); white-space: nowrap; }
+    .dz-pill.ok { color: #6ee7a0; background: rgba(48,209,88,.12); box-shadow: inset 0 0 0 1px rgba(48,209,88,.25); }
+    .dz-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+    .dz-info-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px;
+      border-radius: 11px; background: #0b0b0e; border: 1px solid var(--dz-line); min-width: 0; }
+    .dz-info-row span { font-size: 12px; color: var(--dz-muted); white-space: nowrap; }
+    .dz-info-row b { font-size: 12.5px; font-weight: 700; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dz-info-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .dz-info-actions button { flex: 1; min-width: 130px; padding: 11px; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .dz-info-actions svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* products */
+    .dz-products { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .dz-prod { position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 16px; background: #101013; border: 1px solid var(--dz-line); transition: .2s; }
+    .dz-prod:hover { border-color: rgba(var(--accent-rgb),.35); transform: translateY(-2px); }
+    .dz-prod.hot { border-color: rgba(var(--accent-rgb),.45); background: linear-gradient(160deg, rgba(var(--accent-rgb),.1), #101013 55%); }
+    .dz-prod-tag { position: absolute; top: 12px; right: 12px; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 55%, #fff); }
+    .dz-prod h3 { font-family: var(--head); font-size: 16px; font-weight: 700; }
+    .dz-prod .dz-prod-price { font-family: var(--head); font-size: 26px; font-weight: 700; margin-top: 12px; }
+    .dz-prod .dz-prod-price small { font-size: 12px; color: var(--dz-muted); font-family: Inter, sans-serif; font-weight: 600; }
+    .dz-prod ul { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--dz-muted); flex: 1; }
+    .dz-prod li::before { content: '✓'; color: var(--dz-red); margin-right: 6px; font-weight: 800; }
+    .dz-prod button { margin-top: 14px; padding: 10px; font-size: 12.5px; font-weight: 700; }
+    @media (max-width: 900px) { .dz-products { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width: 560px) { .dz-products { grid-template-columns: 1fr; } }
+
+    /* config builder */
+    .dz-config-builder .dz-cfg-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+    .dz-check { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 11px; background: #0b0b0e;
+      border: 1px solid var(--dz-line); font-size: 13px; cursor: pointer; user-select: none; }
+    .dz-check input { width: 17px; height: 17px; accent-color: var(--dz-red); }
+    .dz-check.on { border-color: rgba(var(--accent-rgb),.35); background: rgba(var(--accent-rgb),.06); }
+    @media (max-width: 560px) { .dz-config-builder .dz-cfg-grid { grid-template-columns: 1fr; } }
+
+    /* promo / support */
+    .dz-promo-result { margin-top: 14px; padding: 14px 16px; border-radius: 12px; font-size: 13px; display: none; }
+    .dz-promo-result.show { display: block; }
+    .dz-promo-result.ok { color: #8ef0b3; background: rgba(48,209,88,.08); border: 1px solid rgba(48,209,88,.25); }
+    .dz-promo-result.bad { color: color-mix(in srgb, var(--accent) 55%, #fff); background: rgba(var(--accent-rgb),.08); border: 1px solid rgba(var(--accent-rgb),.25); }
+    .dz-support-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .dz-support-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 16px; background: #101013; border: 1px solid var(--dz-line); }
+    .dz-support-card h3 { font-size: 14px; font-weight: 700; }
+    .dz-support-card p { font-size: 12.5px; color: var(--dz-muted); line-height: 1.55; flex: 1; }
+    .dz-support-card a, .dz-support-card button { margin-top: 4px; padding: 10px; font-size: 12.5px; font-weight: 700; text-align: center; }
+    @media (max-width: 620px) { .dz-info-grid, .dz-support-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) {
+      .dz-cab-shell { grid-template-columns: minmax(0,1fr); padding-top: 16px; }
+      .dz-sidebar { position: static; flex-direction: row; gap: 12px; overflow-x: auto; padding: 10px; scrollbar-width: none; }
+      .dz-sidebar::-webkit-scrollbar { display: none; }
+      .dz-sidebar > div { flex-shrink: 0; }
+      .dz-side-title { display: none; }
+      .dz-side-group { flex-direction: row; }
+      .dz-side-link { white-space: nowrap; padding: 9px 12px; }
+      .dz-side-link .dz-side-badge { display: none; }
+    }
+
+    /* home/global polish to match red style */
+    .dz-nav .dz-navlinks { box-shadow: inset 0 1px 0 rgba(255,255,255,.03); }
+    #faq details summary::after { color: var(--dz-red); }
+    .foot-big { color: rgba(255,255,255,.05); }
+    .foot-grid h4 { color: var(--dz-dim); }
+    .hero-pill .tag { background: linear-gradient(135deg,var(--accent),color-mix(in srgb, var(--accent) 62%, #000)); }
+    .logo-mark { background: conic-gradient(from 210deg,var(--accent),color-mix(in srgb, var(--accent) 42%, #000),var(--accent)) !important; }
+    .icon-sq { background: linear-gradient(145deg, rgba(var(--accent-rgb),.28), rgba(var(--accent-rgb),.08)) !important; }
+    .theme-card.active { box-shadow: inset 0 0 0 1.5px var(--dz-red), 0 6px 20px rgba(var(--accent-rgb),.22) !important; }
+
+    /* mobile safety */
+    .dz-sidebar { min-width: 0; }
+    @media (max-width: 760px) {
+      #navAdmin { display: none !important; }
+      .dz-logo { font-size: 14px; }
+      .dz-hero-body { padding: 0 16px 18px; gap: 12px; }      .dz-banner { height: 128px; }
+      .dz-banner::after { font-size: 62px; right: 12px; bottom: -12px; }
+      .dz-banner-tag { left: 16px; top: 14px; }
+      .dz-cab-content { min-width: 0; }
+      .dz-avatar { width: 72px; height: 72px; border-radius: 17px; }
+      .dz-hero-name { font-size: 20px; }
+      .dz-cab-shell { gap: 14px; }
+    }
+    @media (max-width: 520px) {
+      .dz-nav-right { gap: 6px; }
+      .dz-logo { font-size: 13px; }
+      .dz-logo .logo-mark { width: 24px; height: 24px; }
+      .dz-cab-btn { padding: 9px 11px; font-size: 11.5px; }
+      .dz-pane-head h2 { font-size: 19px; }
+      .dz-info-actions button { min-width: 0; }
+    }
+
+    /* nav safety: logo always full, secondary controls fold away before they can collide */
+    .dz-nav-inner { min-width: 0; }
+    .dz-nav-inner > * { min-width: 0; }
+    .dz-logo { min-width: 0; flex-shrink: 0; }
+    .dz-navlinks { min-width: 0; }
+    .dz-nav-right { min-width: 0; flex-shrink: 0; }
+    .dz-cab-btn { flex-shrink: 0; }
+    @media (max-width: 1320px) {
+      .seg.nav-lang, #cmdkBtn { display: none; }
+    }
+    @media (max-width: 440px) {
+      .dz-logo { max-width: none; }
+      .dz-logo > span:last-child b { display: none; }
+    }
+    @media (max-width: 420px) {
+      .dz-logo > span:last-child { display: none; }
+      .dz-logo { gap: 0; }
+    }
+
+    /* hero wordmark */
+    .hero-wordmark { letter-spacing: -.045em; line-height: .98; }
+    .hero-wordmark .wm-a { text-shadow: 0 18px 70px rgba(255,255,255,.07); }
+    .hero-wordmark .wm-b { display: inline-block; filter: drop-shadow(0 16px 48px rgba(var(--accent-rgb), .30)); }
+    .hero-wordmark::after { content: ""; display: block; width: 86px; height: 4px; margin: 24px auto 0; border-radius: 99px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .92; }
+
+    /* promo / revenue (admin only) */
+    .dz-promo-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; }
+    .dz-promo-kpi { padding: 18px; border-radius: 16px; background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border: 1px solid var(--dz-line2); }
+    .dz-promo-kpi span { display: block; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--dz-muted); }
+    .dz-promo-kpi b { display: block; margin-top: 8px; font-size: 24px; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+    .dz-promo-kpi.accent b { color: color-mix(in srgb, var(--accent) 60%, #fff); }
+    .dz-promo-list { display: flex; flex-direction: column; gap: 9px; }
+    .dz-promo-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 15px;
+      border-radius: 13px; background: rgba(255,255,255,.035); border: 1px solid var(--dz-line); }
+    .dz-promo-item-main { min-width: 0; }
+    .dz-promo-item-main b { display: block; font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 13.5px; letter-spacing: .02em; }
+    .dz-promo-item-main span { display: block; margin-top: 4px; font-size: 11.5px; color: var(--dz-muted); }
+    .dz-promo-item-owner { color: var(--dz-dim); }
+    .dz-promo-item-num { text-align: right; flex-shrink: 0; }
+    .dz-promo-item-num b { display: block; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .dz-promo-item-num span { display: block; font-size: 11.5px; color: var(--dz-muted); }
+    .dz-promo-bind-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .dz-promo-bind-row .field { flex: 1 1 180px; min-width: 0; }
+    .dz-promo-bind-row #cabPromoBindCode { flex: 0 1 190px; }
+    /* umbrella logo */
+    .logo-mark.dz-umb { background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+    .logo-mark.dz-umb img { width: 100% !important; height: 100% !important; object-fit: contain; display: block; }
+    /* themed top nav */
+    .dz-nav { border-color: rgba(var(--accent-rgb), .16) !important;
+      background: linear-gradient(180deg, rgba(var(--accent-rgb), .055), rgba(11,11,13,.84)) !important; }
+    .dz-navlinks { border-color: rgba(var(--accent-rgb), .10) !important; }
+    #cosTabs { flex-wrap: wrap; }
+    .dz-cab-btn { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 80%, #000)) !important;
+      box-shadow: 0 8px 22px rgba(var(--accent-rgb), .26), inset 0 1px 0 rgba(255,255,255,.3) !important; }
+    .light-accent .dz-cab-btn { color: #0b0b0b !important; }
+    /* opaque theme popover so page content does not bleed through */
+    #themePop { background: #0e0e12 !important; border: 1px solid rgba(var(--accent-rgb), .2) !important;
+      box-shadow: 0 24px 70px rgba(0,0,0,.72) !important;
+      -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    #themePop .theme-card { background: rgba(255,255,255,.04); }
+
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -701,33 +1023,25 @@
   <div id="scrollBar"></div>
 
   <!-- ============ NAV ============ -->
-  <nav class="island glass">
-    <div class="px-4 sm:px-5 h-[60px] flex items-center justify-between gap-3">
-      <a href="#/" class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12L6 18h12"/></svg></span><span>Zontas<b>Visuals</b></span></a>
-      <div class="navlinks">
-        <a href="#/features" class="navlink" data-i18n="navFeatures"></a>
-        <a href="#/keys" class="navlink" data-i18n="navKeys"></a>
-        <a href="#/pricing" class="navlink" data-i18n="navPricing"></a>
-        <a href="#/community" class="navlink" data-i18n="navCommunity"></a>
-        <a href="#/arena" class="navlink" data-i18n="navArena"></a>
-        <a href="#/configs" class="navlink" data-i18n="navConfigs"></a>
-        <a href="#/cosmetics" class="navlink" data-i18n="navCosmetics"></a>
+  <nav class="island glass dz-nav">
+    <div class="dz-nav-inner">
+      <a href="#/" class="logo dz-logo" aria-label="Zontas Visuals">
+        <span class="logo-mark dz-umb"><img src="assets/brand/umbrella.png" alt="Zontas" width="30" height="30" decoding="async" /></span>
+        <span>Zontas <b>Visuals</b></span>
+      </a>
+      <div class="dz-navlinks">
+        <a href="#/" class="navlink" data-i18n="dzHome"></a>
+        <a href="#/features" class="navlink" data-i18n="dzFeatures"></a>
+        <a href="#/pricing" class="navlink" data-i18n="dzProducts"></a>
+        <a href="#/community" class="navlink" data-i18n="dzVideos"></a>
+        <a href="#/faq" class="navlink" data-i18n="dzFaq"></a>
       </div>
-      <div class="flex items-center gap-2">
-        <div class="seg nav-lang" id="langSwitcher">
-          <button class="lang-btn" data-lang="uk">UK</button>
-          <button class="lang-btn" data-lang="ru">RU</button>
-          <button class="lang-btn" data-lang="en">EN</button>
-          <button class="lang-btn" data-lang="pl">PL</button>
-        </div>
-        <button id="cmdkBtn" class="btn-ghost w-10 h-10 grid place-items-center" style="border-radius:13px" aria-label="Search" title="Ctrl + K">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        </button>
+      <div class="dz-nav-right">
         <div id="themeWrap" style="position:relative">
-          <button id="themeBtn" class="btn-ghost w-10 h-10 grid place-items-center" style="border-radius:13px" aria-label="Theme">
+          <button id="themeBtn" class="dz-icon-btn" aria-label="Theme">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></svg>
           </button>
-          <div id="themePop" class="glass hidden p-3" style="position:absolute;right:0;top:50px;z-index:60;border-radius:18px;min-width:300px">
+          <div id="themePop" class="glass hidden p-3" style="position:absolute;right:0;top:50px;z-index:60;border-radius:16px;min-width:290px">
             <div class="pop-label" data-i18n="themeLabel"></div>
             <div class="theme-grid" id="themeGrid"></div>
             <div class="seg mt-3 pop-lang" id="langSwitcherM">
@@ -738,14 +1052,20 @@
             </div>
           </div>
         </div>
-        <a href="#/admin" id="navAdmin" class="btn-ghost h-10 px-3 flex items-center gap-1.5 text-sm" style="border-radius:13px" title="Admin">
+        <div class="seg nav-lang" id="langSwitcher">
+          <button class="lang-btn" data-lang="uk">UK</button>
+          <button class="lang-btn" data-lang="ru">RU</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="pl">PL</button>
+        </div>
+        <button id="cmdkBtn" class="dz-icon-btn" aria-label="Search" title="Ctrl + K">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <a href="#/admin" id="navAdmin" class="dz-icon-btn" title="Admin">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          <span class="adm-label" data-i18n="navAdmin"></span></a>
-        <button id="navLogin" class="btn-ghost px-4 py-2.5 text-sm hidden" data-i18n="navLogin"></button>
-        <a href="#/cabinet" class="btn-ghost nav-cab h-10 px-4 flex items-center gap-1.5 text-sm" style="border-radius:13px" aria-label="Cabinet">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-          <span class="nav-label" data-i18n="navCabinet"></span></a>
-        <a href="#/cabinet" class="btn-accent nav-dl px-4 py-2.5 text-sm hidden sm:inline-block whitespace-nowrap" data-i18n="navDownload"></a>
+        </a>
+        <button id="navLogin" class="btn-ghost px-4 py-2.5 text-sm" data-i18n="navLogin"></button>
+        <a href="#/cabinet" id="navCabinet" class="btn-accent dz-cab-btn hidden" data-i18n="dzCabinet"></a>
       </div>
     </div>
   </nav>
@@ -756,7 +1076,7 @@
     <!-- HERO -->
     <section class="hero max-w-6xl mx-auto text-center px-4">
       <div class="hero-pill mb-8"><span class="live-dot"></span><span data-i18n="heroPill"></span><span class="tag">1.21.11</span></div>
-      <h1 class="h-hero"><span data-i18n="heroA"></span><br><span class="grad-anim" data-i18n="heroB"></span></h1>
+      <h1 class="h-hero hero-wordmark"><span class="wm-a" data-i18n="heroA"></span> <span class="wm-b grad-anim" data-i18n="heroB"></span></h1>
       <p class="sub mt-7 max-w-2xl mx-auto text-[17px]" data-i18n="heroText"></p>
       <div class="flex items-center justify-center gap-3 mt-9 flex-wrap">
         <a href="#/cabinet" class="btn-accent btn-lg"><span data-i18n="heroCta1"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -981,6 +1301,7 @@
         </div>
         <div class="seg" id="cosTabs">
           <button data-cos="all" class="active" data-i18n="cosAll"></button>
+          <button data-cos="owned" data-i18n="cosOwned"></button>
           <button data-cos="winter" data-i18n="cosWinter"></button>
           <button data-cos="wings" data-i18n="cosWings"></button>
           <button data-cos="backpack" data-i18n="cosBackpacks"></button>
@@ -1010,159 +1331,382 @@
   </main>
 
   <!-- ===================================================== CABINET -->
-  <main id="viewCabinet" class="view hidden max-w-3xl mx-auto px-4 pt-16">
-    <div class="eyebrow" data-i18n="navCabinet"></div>
-    <h1 class="h-sec mt-2" data-i18n="cabTitle"></h1>
-    <p class="sub mt-3" data-i18n="cabSub"></p>
-    <div id="cabTgNote" class="glass-soft px-4 py-3 mt-6 text-sm hidden" style="color:var(--muted)" data-i18n="cabTgNote"></div>
-
-    <div id="accCard" class="glass p-6 sm:p-7 mt-8 hidden">
-      <div class="flex items-center gap-4">
-        <button id="accAvatar" type="button" class="icon-sq acc-avatar" disabled>
-          <svg id="accAvatarIcon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-          <img id="accAvatarImg" class="hidden" alt="" />
-          <span class="acc-edit hidden" id="accAvatarEdit" data-i18n="accAvatarEdit"></span>
-        </button>
-        <input id="accAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2 min-w-0">
-            <h3 id="accName" class="text-lg font-bold truncate" data-i18n="accTitle"></h3>
-            <button id="accRename" type="button" class="acc-pen hidden" aria-label="Rename">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-              <span data-i18n="accRename"></span>
+  <main id="viewCabinet" class="view hidden">
+    <div class="dz-cab-shell">
+      <aside class="dz-sidebar">
+        <div>
+          <div class="dz-side-title" data-i18n="cabGroupMain"></div>
+          <nav class="dz-side-group">
+            <button type="button" class="dz-side-link active" data-cab="account">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+              <span data-i18n="cabTabAccount"></span>
             </button>
+            <button type="button" class="dz-side-link" data-cab="balance">
+              <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14h2"/></svg>
+              <span data-i18n="cabTabBalance"></span>
+            </button>
+            <button type="button" class="dz-side-link" data-cab="daily">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M12 14l1 2 2 .3-1.5 1.5.4 2-1.9-1-1.9 1 .4-2L9 16.3l2-.3z"/></svg>
+              <span data-i18n="cabTabDaily"></span>
+              <span class="dz-side-badge">+</span>
+            </button>
+            <button type="button" class="dz-side-link" data-cab="products">
+              <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+              <span data-i18n="cabTabProducts"></span>
+            </button>
+            <button type="button" class="dz-side-link" data-cab="cosmetics">
+              <svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.4L20 9l-4.2 3.9L17 19l-5-3-5 3 1.2-6.1L4 9l5.8-.6z"/></svg>
+              <span data-i18n="cabTabCosmetics"></span>
+            </button>
+            <button type="button" class="dz-side-link" data-cab="market">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5L4 7z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+              <span data-i18n="cabTabMarket"></span>
+            </button>
+            <button type="button" class="dz-side-link hidden" data-cab="earn">
+              <svg viewBox="0 0 24 24"><path d="M12 2v20M17 6.5C17 4.6 14.8 3 12 3S7 4.6 7 6.5 9.2 10 12 10s5 1.6 5 3.5S14.8 17 12 17s-5-1.6-5-3.5"/></svg>
+              <span data-i18n="cabTabEarn"></span>
+            </button>
+            <button type="button" class="dz-side-link hidden" data-cab="promo">
+              <svg viewBox="0 0 24 24"><path d="M20 12a2 2 0 0 0 0-4V5H4v3a2 2 0 0 0 0 4 2 2 0 0 0 0 4v3h16v-3a2 2 0 0 0 0-4z"/><path d="M13 5v14"/></svg>
+              <span data-i18n="cabTabPromo"></span>
+            </button>
+          </nav>
+        </div>
+        <div>
+          <div class="dz-side-title" data-i18n="cabGroupClient"></div>
+          <nav class="dz-side-group">
+            <button type="button" class="dz-side-link" data-cab="launcher">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              <span data-i18n="cabTabLauncher"></span>
+            </button>
+            <button type="button" class="dz-side-link" data-cab="support">
+              <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/></svg>
+              <span data-i18n="cabTabSupport"></span>
+            </button>
+            <a href="#/admin" class="dz-side-link">
+              <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+              <span data-i18n="cabTabAdmin"></span>
+            </a>
+          </nav>
+        </div>
+      </aside>
+
+      <section class="dz-cab-content">
+        <!-- ACCOUNT -->
+        <section class="dz-pane active" data-pane="account">
+          <div id="cabAccEmpty" class="dz-empty">
+            <div class="dz-empty-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+            <h3 data-i18n="cabLoginNeeded"></h3>
+            <p data-i18n="cabLoginNeededText"></p>
+            <button type="button" class="btn-accent" data-cab-login data-i18n="cabGoLogin"></button>
           </div>
-          <p id="accText" class="text-sm mt-0.5 truncate" style="color:var(--muted)"></p>
-          <span id="accUid" class="acc-uid hidden"></span>
-        </div>
-        <button id="accAction" class="btn-ghost px-4 py-2.5 text-sm shrink-0"></button>
-      </div>
-      <div id="renameBox" class="hidden mt-5 pt-5" style="border-top:1px solid var(--hair)">
-        <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="renameLabel"></div>
-        <div class="flex gap-2">
-          <input id="renameInput" class="field" maxlength="16" autocomplete="off" spellcheck="false" />
-          <button id="renameSave" class="btn-accent px-5 text-sm shrink-0" data-i18n="renameSave"></button>
-          <button id="renameCancel" class="btn-ghost px-4 text-sm shrink-0" aria-label="Cancel">✕</button>
-        </div>
-        <p id="renameMsg" class="text-xs mt-2 min-h-4" style="color:var(--muted2)" data-i18n="renameHint"></p>
-      </div>
-    </div>
-
-    <div id="walletCard" class="glass p-6 sm:p-7 mt-4 hidden">
-      <div class="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <div class="text-sm font-semibold" style="color:var(--muted)" data-i18n="walTitle"></div>
-          <div class="flex items-center gap-2.5 mt-2"><span class="coin">Z</span><span id="walBalance" class="bal">0</span><span class="text-sm font-bold" style="color:var(--muted)">ZC</span></div>
-          <p class="text-xs mt-3 max-w-md leading-relaxed" style="color:var(--muted2)" data-i18n="walHint"></p>
-        </div>
-        <div class="flex flex-col gap-2">
-          <a href="#/pricing" class="btn-accent px-5 py-2.5 text-sm text-center" data-i18n="walSpend"></a>
-          <button id="walTopBtn" class="btn-ghost px-5 py-2.5 text-sm" data-i18n="walTopup"></button>
-          <button id="walHistBtn" class="btn-ghost px-5 py-2.5 text-sm" data-i18n="walHistory"></button>
-        </div>
-      </div>
-      <div id="walTopBox" class="hidden mt-5 pt-5" style="border-top:1px solid var(--hair)">
-        <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="walTopLabel"></div>
-        <div class="chips" id="walTopChips"><button data-v="100">100</button><button data-v="300" class="active">300</button><button data-v="500">500</button><button data-v="1000">1 000</button><button data-v="2000">2 000</button></div>
-        <div class="flex gap-2 mt-3">
-          <input id="walTopInput" type="number" min="50" max="50000" step="10" value="300" class="field" />
-          <button id="walTopPay" class="btn-accent px-5 text-sm shrink-0" data-i18n="walTopPay"></button>
-        </div>
-        <p id="walTopMsg" class="text-xs mt-2 min-h-4" style="color:var(--muted2)" data-i18n="walTopHint"></p>
-      </div>
-      <div id="walTx" class="hidden mt-5"></div>
-    </div>
-
-    <div id="authorStudio" class="glass p-6 sm:p-7 mt-4 hidden">
-      <div class="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h3 class="text-lg font-bold">🎨 <span data-i18n="auTitle"></span></h3>
-          <p class="text-xs mt-1 max-w-lg leading-relaxed" style="color:var(--muted)" id="auSub"></p>
-        </div>
-        <button id="auNewBtn" class="btn-accent px-4 py-2.5 text-sm" data-i18n="auNew"></button>
-      </div>
-      <div id="auForm" class="hidden mt-6 space-y-4">
-        <div class="seg" id="auKind"><button data-k="config" class="active" data-i18n="auKindConfig"></button><button data-k="resourcepack" data-i18n="auKindPack"></button></div>
-        <div class="grid sm:grid-cols-[1fr_140px] gap-3">
-          <input id="auTitle" class="field" maxlength="60" data-i18n-ph="auTitlePh" />
-          <input id="auMc" class="field" maxlength="8" placeholder="1.21.11" />
-        </div>
-        <div>
-          <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="auPrice"></div>
-          <div class="flex items-center gap-3 flex-wrap">
-            <div class="flex items-center gap-2"><input id="auPriceInput" type="number" min="0" max="10000" step="10" value="0" class="field" style="width:130px" /><span class="font-bold" style="color:var(--muted)">ZC</span></div>
-            <span id="auPriceHint" class="text-xs" style="color:var(--muted2)"></span>
+          <div class="dz-cab-hero">
+            <div class="dz-banner" id="accBanner">
+              <div class="dz-banner-bg" id="accBannerBg"></div>
+              <span class="dz-banner-tag">ZONTAS VISUALS</span>
+              <button id="accBannerEdit" type="button" class="dz-banner-edit hidden">
+                <svg viewBox="0 0 24 24"><path d="M4 16l4.5-4.5a2 2 0 0 1 2.8 0L16 16"/><path d="M14 14l1.7-1.7a2 2 0 0 1 2.8 0L20 13.8"/><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.4"/></svg>
+                <span data-i18n="accBannerEdit"></span>
+              </button>
+            </div>
+            <input id="accBannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+            <div id="accCard" class="dz-hero-body hidden">
+              <button id="accAvatar" type="button" class="dz-avatar" disabled>
+                <svg id="accAvatarIcon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+                <img id="accAvatarImg" class="hidden" alt="" />
+                <span class="acc-edit hidden" id="accAvatarEdit" data-i18n="accAvatarEdit"></span>
+              </button>
+              <input id="accAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+              <div class="dz-hero-meta">
+                <div class="dz-hero-name-row">
+                  <h1 id="accName" class="dz-hero-name truncate" data-i18n="accTitle"></h1>
+                  <button id="accRename" type="button" class="acc-pen hidden" aria-label="Rename">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                    <span data-i18n="accRename"></span>
+                  </button>
+                </div>
+                <p id="accText" class="dz-hero-text truncate"></p>
+                <span id="accUid" class="acc-uid hidden"></span>
+              </div>
+              <button id="accAction" class="btn-ghost dz-hero-action shrink-0"></button>
+            </div>
+            <div id="renameBox" class="hidden dz-rename">
+              <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="renameLabel"></div>
+              <div class="flex gap-2">
+                <input id="renameInput" class="field" maxlength="16" autocomplete="off" spellcheck="false" />
+                <button id="renameSave" class="btn-accent px-5 text-sm shrink-0" data-i18n="renameSave"></button>
+                <button id="renameCancel" class="btn-ghost px-4 text-sm shrink-0" aria-label="Cancel">✕</button>
+              </div>
+              <p id="renameMsg" class="text-xs mt-2 min-h-4" style="color:var(--muted2)" data-i18n="renameHint"></p>
+            </div>
           </div>
-        </div>
-        <textarea id="auDesc" rows="3" maxlength="600" class="field resize-none" data-i18n-ph="auDescPh"></textarea>
-        <div>
-          <div class="text-xs mb-2" style="color:var(--muted)" id="auFileLabel"></div>
-          <label class="drop" id="auFileDrop"><input id="auFile" type="file" class="hidden" /><span id="auFileName"></span></label>
-        </div>
-        <div>
-          <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="auImages"></div>
-          <div class="thumbs" id="auThumbs"></div>
-          <label class="drop mt-2" id="auImgDrop"><input id="auImgs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" /><span data-i18n="auAddImages"></span></label>
-        </div>
-        <div class="flex gap-2">
-          <button id="auSave" class="btn-accent flex-1 py-3.5" data-i18n="auPublish"></button>
-          <button id="auCancel" class="btn-ghost px-5" data-i18n="gwBtnCancel"></button>
-        </div>
-        <p id="auMsg" class="text-xs min-h-4"></p>
-      </div>
-      <div id="auList" class="space-y-2.5 mt-5"></div>
 
-      <div class="mt-7 pt-6" style="border-top:1px solid var(--hair)">
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <h4 class="font-bold">💸 <span data-i18n="auEarnTitle"></span></h4>
-          <span class="text-xs" style="color:var(--muted2)" id="auEarnHint"></span>
-        </div>
-        <div class="earn-grid mt-4" id="auEarn"></div>
-        <div class="flex gap-2 mt-4 flex-wrap">
-          <input id="auPayAmount" type="number" min="100" step="10" class="field" style="max-width:150px" data-i18n-ph="auPayAmountPh" />
-          <input id="auPayContact" class="field flex-1" maxlength="120" data-i18n-ph="auPayContactPh" />
-          <button id="auPayBtn" class="btn-accent px-5 text-sm" data-i18n="auPayBtn"></button>
-        </div>
-        <p id="auPayMsg" class="text-xs mt-2 min-h-4 leading-relaxed" style="color:var(--muted2)"></p>
-        <div id="auPayouts" class="mt-2"></div>
-      </div>
-    </div>
+          <div class="glass p-6">
+            <div class="dz-sec-head">
+              <div>
+                <h3 class="dz-sec-title" data-i18n="cabInfoTitle"></h3>
+                <p class="dz-sec-sub" data-i18n="cabInfoSub"></p>
+              </div>
+              <span id="cabStatusPill" class="dz-pill"></span>
+            </div>
+            <div class="dz-info-grid">
+              <div class="dz-info-row"><span data-i18n="cabSubscription"></span><b id="cabInfoSubValue">—</b></div>
+              <div class="dz-info-row"><span data-i18n="cabEmail"></span><b id="cabInfoEmail">—</b></div>
+              <div class="dz-info-row"><span data-i18n="cabCreated"></span><b id="cabInfoCreated">—</b></div>
+              <div class="dz-info-row"><span data-i18n="cabHwid"></span><b id="cabInfoHwid">—</b></div>
+              <div class="dz-info-row"><span data-i18n="cab2fa"></span><b id="cabInfo2fa">—</b></div>
+              <div class="dz-info-row"><span data-i18n="cabTgBind"></span><b id="cabInfoTg">—</b></div>
+            </div>
+            <div class="dz-info-actions">
+              <button id="cab2faBtn" type="button" class="btn-ghost">
+                <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span data-i18n="cab2faBtn"></span>
+              </button>
+              <button id="cabTgBtn" type="button" class="btn-accent">
+                <svg viewBox="0 0 24 24"><path d="M22 3 2 11l7 3 3 7z"/><path d="m9 14 13-11"/></svg>
+                <span data-i18n="cabTgBtn"></span>
+              </button>
+            </div>
+          </div>
 
-    <div id="ratingSection" class="glass p-6 sm:p-7 mt-4 hidden">
-      <div class="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h3 class="text-lg font-bold" data-i18n="rateTitle"></h3>
-          <p class="text-xs mt-1" style="color:var(--muted)" data-i18n="rateHint"></p>
-        </div>
-        <a href="#/arena" class="btn-ghost px-4 py-2 text-xs" data-i18n="rateToArena"></a>
-      </div>
-      <div id="rateKeys" class="flex flex-wrap gap-2 mt-4"></div>
-      <div id="rateTiles" class="grid sm:grid-cols-2 gap-3 mt-4"></div>
-    </div>
+          <div class="glass p-6 sm:p-7">
+            <h3 class="text-lg font-bold" data-i18n="activateTitle"></h3>
+            <p class="text-xs mt-1" style="color:var(--muted)" data-i18n="activateHint"></p>
+            <div class="flex gap-2 mt-5">
+              <input id="activateInput" type="text" data-i18n-ph="activatePh" class="field uppercase font-mono" />
+              <button id="activateBtn" class="btn-accent px-5 text-sm shrink-0" data-i18n="activateBtn"></button>
+            </div>
+            <p id="activateMsg" class="text-xs mt-3 h-4"></p>
+          </div>
 
-    <div class="glass p-6 sm:p-7 mt-4">
-      <div class="flex items-center gap-4">
-        <div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div>
-        <div><h3 class="text-lg font-bold" data-i18n="launcherTitle"></h3><p class="text-xs mt-0.5" style="color:var(--muted)" data-i18n="launcherSub"></p></div>
-      </div>
-      <button id="launcherBtn" class="btn-accent w-full py-3.5 mt-5" data-i18n="launcherBtn"></button>
-      <p id="launcherMsg" class="text-xs mt-3 h-4"></p>
-    </div>
+          <div id="myKeysSection" class="glass p-6 sm:p-7 hidden">
+            <h3 class="text-lg font-bold" data-i18n="myKeysTitle"></h3>
+            <p class="text-xs mt-1" style="color:var(--muted)" data-i18n="myKeysHint"></p>
+            <div id="myKeysList" class="space-y-3 mt-5"></div>
+          </div>
+        </section>
 
-    <div class="glass p-6 sm:p-7 mt-4">
-      <h3 class="text-lg font-bold" data-i18n="activateTitle"></h3>
-      <p class="text-xs mt-1" style="color:var(--muted)" data-i18n="activateHint"></p>
-      <div class="flex gap-2 mt-5">
-        <input id="activateInput" type="text" data-i18n-ph="activatePh" class="field uppercase font-mono" />
-        <button id="activateBtn" class="btn-ghost px-5 text-sm shrink-0" data-i18n="activateBtn"></button>
-      </div>
-      <p id="activateMsg" class="text-xs mt-3 h-4"></p>
-    </div>
+        <!-- BALANCE -->
+        <section class="dz-pane" data-pane="balance">
+          <div class="dz-pane-head">
+            <div><h2 data-i18n="cabTabBalance"></h2><p data-i18n="cabBalanceSub"></p></div>
+          </div>
+          <div id="cabBalEmpty" class="dz-empty">
+            <div class="dz-empty-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14h2"/></svg></div>
+            <h3 data-i18n="cabLoginNeeded"></h3>
+            <p data-i18n="cabBalEmptyText"></p>
+            <button type="button" class="btn-accent" data-cab-login data-i18n="cabGoLogin"></button>
+          </div>
+          <div id="walletCard" class="glass p-6 sm:p-7 hidden">
+            <div class="flex items-start justify-between gap-4 flex-wrap">
+              <div>
+                <div class="text-sm font-semibold" style="color:var(--muted)" data-i18n="walTitle"></div>
+                <div class="flex items-center gap-2.5 mt-2"><span class="coin">Z</span><span id="walBalance" class="bal">0</span><span class="text-sm font-bold" style="color:var(--muted)">ZC</span></div>
+                <p class="text-xs mt-3 max-w-md leading-relaxed" style="color:var(--muted2)" data-i18n="walHint"></p>
+              </div>
+              <div class="flex flex-col gap-2">
+                <a href="#/pricing" class="btn-accent px-5 py-2.5 text-sm text-center" data-i18n="walSpend"></a>
+                <button id="walTopBtn" class="btn-ghost px-5 py-2.5 text-sm" data-i18n="walTopup"></button>
+                <button id="walHistBtn" class="btn-ghost px-5 py-2.5 text-sm" data-i18n="walHistory"></button>
+              </div>
+            </div>
+            <div id="walTopBox" class="hidden mt-5 pt-5" style="border-top:1px solid var(--hair)">
+              <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="walTopLabel"></div>
+              <div class="chips" id="walTopChips"><button data-v="100">100</button><button data-v="300" class="active">300</button><button data-v="500">500</button><button data-v="1000">1 000</button><button data-v="2000">2 000</button></div>
+              <div class="flex gap-2 mt-3">
+                <input id="walTopInput" type="number" min="50" max="50000" step="10" value="300" class="field" />
+                <button id="walTopPay" class="btn-accent px-5 text-sm shrink-0" data-i18n="walTopPay"></button>
+              </div>
+              <p id="walTopMsg" class="text-xs mt-2 min-h-4" style="color:var(--muted2)" data-i18n="walTopHint"></p>
+            </div>
+            <div id="walTx" class="hidden mt-5"></div>
+          </div>
+        </section>
 
-    <div id="myKeysSection" class="glass p-6 sm:p-7 mt-4 hidden">
-      <h3 class="text-lg font-bold" data-i18n="myKeysTitle"></h3>
-      <p class="text-xs mt-1" style="color:var(--muted)" data-i18n="myKeysHint"></p>
-      <div id="myKeysList" class="space-y-3 mt-5"></div>
+        <!-- DAILY BONUS -->
+        <section class="dz-pane" data-pane="daily">
+          <div class="dz-pane-head">
+            <div><h2 data-i18n="cabTabDaily"></h2><p data-i18n="cabDailySub"></p></div>
+          </div>
+          <div id="cabDailyHost"></div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section class="dz-pane" data-pane="products">
+          <div class="dz-pane-head">
+            <div><h2 data-i18n="cabTabProducts"></h2><p data-i18n="cabProductsSub"></p></div>
+            <a href="#/pricing" class="btn-ghost px-4 py-2 text-xs" data-i18n="cabMoreDetails"></a>
+          </div>
+          <div id="cabProductsGrid" class="dz-products"></div>
+          <div id="ratingSection" class="glass p-6 sm:p-7 hidden">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="text-lg font-bold" data-i18n="rateTitle"></h3>
+                <p class="text-xs mt-1" style="color:var(--muted)" data-i18n="rateHint"></p>
+              </div>
+              <a href="#/arena" class="btn-ghost px-4 py-2 text-xs" data-i18n="rateToArena"></a>
+            </div>
+            <div id="rateKeys" class="flex flex-wrap gap-2 mt-4"></div>
+            <div id="rateTiles" class="grid sm:grid-cols-2 gap-3 mt-4"></div>
+          </div>
+        </section>
+
+        <!-- COSMETICS -->
+        <section class="dz-pane" data-pane="cosmetics">
+          <div class="dz-pane-head">
+            <div><h2 data-i18n="cabTabCosmetics"></h2><p data-i18n="cabCosmeticsSub"></p></div>
+          </div>
+          <div id="cabCosmeticsHost"></div>
+        </section>
+
+        <!-- CONFIG MARKET -->
+        <section class="dz-pane" data-pane="market">
+          <div class="dz-pane-head">
+            <div><h2 data-i18n="cabTabMarket"></h2><p data-i18n="cabMarketSub"></p></div>
+            <button id="cabNewConfigBtn" type="button" class="btn-ghost px-4 py-2 text-xs" data-i18n="cabNewConfig"></button>
+          </div>
+          <div id="cabConfigsHost"></div>
+        </section>
+
+        <!-- EARNINGS -->
+        <section class="dz-pane" data-pane="earn">
+          <div class="dz-pane-head">
+            <div><h2 data-i18n="cabTabEarn"></h2><p data-i18n="cabEarnSub"></p></div>
+          </div>
+          <div id="cabEarnEmpty" class="dz-empty">
+            <div class="dz-empty-ic"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6.5C17 4.6 14.8 3 12 3S7 4.6 7 6.5 9.2 10 12 10s5 1.6 5 3.5S14.8 17 12 17s-5-1.6-5-3.5"/></svg></div>
+            <h3 data-i18n="cabLoginNeeded"></h3>
+            <p data-i18n="cabEarnEmptyText"></p>
+            <button type="button" class="btn-accent" data-cab-login data-i18n="cabGoLogin"></button>
+          </div>
+          <div id="authorStudio" class="glass p-6 sm:p-7 hidden">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="text-lg font-bold">🎨 <span data-i18n="auTitle"></span></h3>
+                <p class="text-xs mt-1 max-w-lg leading-relaxed" style="color:var(--muted)" id="auSub"></p>
+              </div>
+              <button id="auNewBtn" class="btn-accent px-4 py-2.5 text-sm" data-i18n="auNew"></button>
+            </div>
+            <div id="auForm" class="hidden mt-6 space-y-4">
+              <div class="seg" id="auKind"><button data-k="config" class="active" data-i18n="auKindConfig"></button><button data-k="resourcepack" data-i18n="auKindPack"></button></div>
+              <div class="grid sm:grid-cols-[1fr_140px] gap-3">
+                <input id="auTitle" class="field" maxlength="60" data-i18n-ph="auTitlePh" />
+                <input id="auMc" class="field" maxlength="8" placeholder="1.21.11" />
+              </div>
+              <div>
+                <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="auPrice"></div>
+                <div class="flex items-center gap-3 flex-wrap">
+                  <div class="flex items-center gap-2"><input id="auPriceInput" type="number" min="0" max="10000" step="10" value="0" class="field" style="width:130px" /><span class="font-bold" style="color:var(--muted)">ZC</span></div>
+                  <span id="auPriceHint" class="text-xs" style="color:var(--muted2)"></span>
+                </div>
+              </div>
+              <textarea id="auDesc" rows="3" maxlength="600" class="field resize-none" data-i18n-ph="auDescPh"></textarea>
+              <div>
+                <div class="text-xs mb-2" style="color:var(--muted)" id="auFileLabel"></div>
+                <label class="drop" id="auFileDrop"><input id="auFile" type="file" class="hidden" /><span id="auFileName"></span></label>
+              </div>
+              <div>
+                <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="auImages"></div>
+                <div class="thumbs" id="auThumbs"></div>
+                <label class="drop mt-2" id="auImgDrop"><input id="auImgs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" /><span data-i18n="auAddImages"></span></label>
+              </div>
+              <div class="flex gap-2">
+                <button id="auSave" class="btn-accent flex-1 py-3.5" data-i18n="auPublish"></button>
+                <button id="auCancel" class="btn-ghost px-5" data-i18n="gwBtnCancel"></button>
+              </div>
+              <p id="auMsg" class="text-xs min-h-4"></p>
+            </div>
+            <div id="auList" class="space-y-2.5 mt-5"></div>
+
+            <div class="mt-7 pt-6" style="border-top:1px solid var(--hair)">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <h4 class="font-bold">💸 <span data-i18n="auEarnTitle"></span></h4>
+                <span class="text-xs" style="color:var(--muted2)" id="auEarnHint"></span>
+              </div>
+              <div class="earn-grid mt-4" id="auEarn"></div>
+              <div class="flex gap-2 mt-4 flex-wrap">
+                <input id="auPayAmount" type="number" min="100" step="10" class="field" style="max-width:150px" data-i18n-ph="auPayAmountPh" />
+                <input id="auPayContact" class="field flex-1" maxlength="120" data-i18n-ph="auPayContactPh" />
+                <button id="auPayBtn" class="btn-accent px-5 text-sm" data-i18n="auPayBtn"></button>
+              </div>
+              <p id="auPayMsg" class="text-xs mt-2 min-h-4 leading-relaxed" style="color:var(--muted2)"></p>
+              <div id="auPayouts" class="mt-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROMO CODES / REVENUE (admin only) -->
+        <section class="dz-pane" data-pane="promo">
+          <div class="dz-pane-head">
+            <div><h2 data-i18n="cabTabPromo"></h2><p data-i18n="cabPromoAdminSub"></p></div>
+          </div>
+          <div class="dz-promo-kpis" id="cabPromoKpis"></div>
+          <div class="glass p-6 sm:p-7 mt-4">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="text-lg font-bold" data-i18n="cabPromoCodes"></h3>
+                <p class="text-xs mt-1" style="color:var(--muted)" data-i18n="cabPromoCodesHint"></p>
+              </div>
+              <button id="cabPromoRefresh" type="button" class="btn-ghost px-3.5 py-2 text-sm" data-i18n="admRefresh"></button>
+            </div>
+            <div id="cabPromoList" class="dz-promo-list mt-5"></div>
+          </div>
+          <div class="glass p-6 sm:p-7 mt-4">
+            <h3 class="text-lg font-bold" data-i18n="cabPromoBindTitle"></h3>
+            <p class="text-xs mt-1" style="color:var(--muted)" data-i18n="cabPromoBindHint"></p>
+            <div class="dz-promo-bind-row">
+              <input id="cabPromoBindCode" class="field uppercase font-mono" maxlength="32" autocomplete="off" spellcheck="false" placeholder="CODE" />
+              <input id="cabPromoBindOwner" class="field" maxlength="80" autocomplete="off" spellcheck="false" placeholder="@username / UID" />
+              <button id="cabPromoBindBtn" type="button" class="btn-accent px-5 text-sm shrink-0" data-i18n="cabPromoBindBtn"></button>
+            </div>
+            <p id="cabPromoBindMsg" class="text-xs mt-2 min-h-4"></p>
+          </div>
+        </section>
+
+        <!-- LAUNCHER -->
+        <section class="dz-pane" data-pane="launcher">
+          <div class="dz-pane-head">
+            <div><h2 data-i18n="cabTabLauncher"></h2><p data-i18n="cabLauncherSub"></p></div>
+          </div>
+          <div class="glass p-6 sm:p-7">
+            <div class="flex items-center gap-4">
+              <div class="icon-sq"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div>
+              <div><h3 class="text-lg font-bold" data-i18n="launcherTitle"></h3><p class="text-xs mt-0.5" style="color:var(--muted)" data-i18n="launcherSub"></p></div>
+            </div>
+            <button id="launcherBtn" class="btn-accent w-full py-3.5 mt-5" data-i18n="launcherBtn"></button>
+            <p id="launcherMsg" class="text-xs mt-3 h-4"></p>
+          </div>
+        </section>
+
+        <!-- SUPPORT -->
+        <section class="dz-pane" data-pane="support">
+          <div class="dz-pane-head">
+            <div><h2 data-i18n="cabTabSupport"></h2><p data-i18n="cabSupportSub"></p></div>
+          </div>
+          <div class="dz-support-grid">
+            <div class="dz-support-card">
+              <h3 data-i18n="cabSupTgTitle"></h3>
+              <p data-i18n="cabSupTgText"></p>
+              <a href="https://t.me/zontasvisuals" target="_blank" rel="noopener" class="btn-accent" data-i18n="cabSupTgBtn"></a>
+            </div>
+            <div class="dz-support-card">
+              <h3 data-i18n="cabSupFaqTitle"></h3>
+              <p data-i18n="cabSupFaqText"></p>
+              <a href="#/faq" class="btn-ghost" data-i18n="cabSupFaqBtn"></a>
+            </div>
+            <div class="dz-support-card">
+              <h3 data-i18n="cabSupDocsTitle"></h3>
+              <p data-i18n="cabSupDocsText"></p>
+              <a href="#/features" class="btn-ghost" data-i18n="cabSupDocsBtn"></a>
+            </div>
+            <div class="dz-support-card">
+              <h3 data-i18n="cabSupStatusTitle"></h3>
+              <p data-i18n="cabSupStatusText"></p>
+              <a href="#/community" class="btn-ghost" data-i18n="cabSupStatusBtn"></a>
+            </div>
+          </div>
+        </section>
+      </section>
     </div>
   </main>
 
@@ -1205,15 +1749,9 @@
         <div class="flex justify-between text-[11px] mt-2" style="color:var(--muted2)"><span id="chartFrom"></span><span id="chartTo"></span></div>
       </div>
 
-      <div class="grid lg:grid-cols-2 gap-4 mt-4">
-        <div class="glass p-6">
-          <h3 class="font-bold" data-i18n="byPeriod"></h3>
-          <div id="tariffStats" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-4"></div>
-        </div>
-        <div class="glass p-6">
-          <h3 class="font-bold" data-i18n="byPromo"></h3>
-          <div id="promoStats" class="space-y-2.5 mt-4"></div>
-        </div>
+      <div class="glass p-6 mt-4">
+        <h3 class="font-bold" data-i18n="byPeriod"></h3>
+        <div id="tariffStats" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-4"></div>
       </div>
 
       <!-- генератор -->
@@ -1405,7 +1943,7 @@
   <footer class="max-w-6xl mx-auto px-4 pt-28 overflow-hidden">
     <div class="foot-grid pt-10" style="border-top:1px solid var(--hair)">
       <div>
-        <a href="#/" class="logo" style="padding:0;color:#fff"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12L6 18h12"/></svg></span><span>Zontas<b>Visuals</b></span></a>
+        <a href="#/" class="logo" style="padding:0;color:#fff"><span class="logo-mark dz-umb"><img src="assets/brand/umbrella.png" alt="Zontas" width="30" height="30" decoding="async" /></span><span>Zontas<b>Visuals</b></span></a>
         <p class="text-sm mt-4 max-w-xs" style="color:var(--muted2)" data-i18n="footerTagline"></p>
       </div>
       <div><h4 data-i18n="footProduct"></h4><a href="#/features" data-i18n="navFeatures"></a><a href="#/pricing" data-i18n="navPricing"></a><a href="#/cosmetics" data-i18n="navCosmetics"></a><a href="#/configs" data-i18n="navConfigs"></a></div>
@@ -1443,7 +1981,6 @@
       </div>
       <button id="cryptoBtn" class="btn-accent w-full py-4 mt-6" data-i18n="payCrypto"></button>
       <button id="coinsBtn" class="btn-ghost w-full py-4 mt-2.5 hidden flex items-center justify-center gap-2"><span class="coin">Z</span><span id="coinsLabel"></span></button>
-      <button id="funpayBtn" class="btn-ghost w-full py-4 mt-2.5" data-i18n="payFunpay"></button>
       <p id="payTgNote" class="text-xs mt-3 text-center hidden" style="color:var(--muted2)" data-i18n="payTgNote"></p>
       <div id="resultBox" class="hidden mt-6 pt-5" style="border-top:1px solid var(--hair)">
         <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="keyLabel"></div>
@@ -1585,8 +2122,7 @@
 })();
 /* ============ CONFIG ============ */
 const API_BASE = '/api';
-const FUNPAY_URL = '';
-let LAUNCHER_URL = null; /* gated: ссылку выдаёт только сервер после проверки ключа */ // пряме посилання на лаунчер (змінна LAUNCHER_URL у Vercel) // вставите ссылку на лот FunPay позже
+let LAUNCHER_URL = null; /* gated: ссылку выдаёт только сервер после проверки ключа */ // пряме посилання на лаунчер (змінна LAUNCHER_URL у Vercel)
 const TARIFFS = [
   { id: 30 }, { id: 60 }, { id: 90 }, { id: 180 }, { id: 0 }, { id: 'beta' },
 ];
@@ -1618,7 +2154,7 @@ const I18N = {
     pricingTitle: 'Ціни', pricingSub: 'Один платіж, один ключ, без підписки.',
     selectedLabel: 'Обраний тариф', promoLabel: 'Промокод', promoPh: 'Наприклад MEDIA10',
     apply: 'Застосувати', total: 'Разом', payCrypto: 'Оплатити через CryptoBot',
-    payFunpay: 'Купити через FunPay', keyLabel: 'Ваш ліцензійний ключ', copy: 'Копіювати',
+    keyLabel: 'Ваш ліцензійний ключ', copy: 'Копіювати',
     tariff30: '30 днів', tariff60: '60 днів', tariff90: '90 днів', tariff180: '180 днів', tariff0: 'Назавжди',
     tariff1: '1 день', tariff2: '2 дні', tariff3: '3 дні',
     popular: 'Популярний',
@@ -1643,7 +2179,7 @@ const I18N = {
     promo_ok: 'Промокод {code} застосовано: знижка {discount}% ✓', promo_invalid: 'Промокод недійсний',
     promo_error: 'Помилка перевірки промокоду', pay_creating: 'Створюємо рахунок...',
     pay_error: 'Помилка створення рахунку', paid: 'Оплату підтверджено ✓',
-    funpay_soon: 'Оплата через FunPay незабаром', copied: 'Скопійовано ✓', copy_fail: 'Не вдалося скопіювати',
+    copied: 'Скопійовано ✓', copy_fail: 'Не вдалося скопіювати',
     key_created: 'Ключ створено ✓', activate_empty: 'Введіть ключ',
     activate_forever: 'Ключ активовано: безстроково ✓', activate_until: 'Ключ активовано до {date} ✓',
     reason_not_found: 'Ключ не знайдено', reason_expired: 'Строк ключа минув',
@@ -1667,7 +2203,7 @@ const I18N = {
     pricingTitle: 'Цены', pricingSub: 'Один платёж, один ключ, без подписки.',
     selectedLabel: 'Выбранный тариф', promoLabel: 'Промокод', promoPh: 'Например MEDIA10',
     apply: 'Применить', total: 'Итого', payCrypto: 'Оплатить через CryptoBot',
-    payFunpay: 'Купить через FunPay', keyLabel: 'Ваш лицензионный ключ', copy: 'Копировать',
+    keyLabel: 'Ваш лицензионный ключ', copy: 'Копировать',
     tariff30: '30 дней', tariff60: '60 дней', tariff90: '90 дней', tariff180: '180 дней', tariff0: 'Навсегда',
     tariff1: '1 день', tariff2: '2 дня', tariff3: '3 дня',
     popular: 'Популярный',
@@ -1692,7 +2228,7 @@ const I18N = {
     promo_ok: 'Промокод {code} применён: скидка {discount}% ✓', promo_invalid: 'Промокод недействителен',
     promo_error: 'Ошибка проверки промокода', pay_creating: 'Создаём счёт...',
     pay_error: 'Ошибка создания счёта', paid: 'Оплата подтверждена ✓',
-    funpay_soon: 'Оплата через FunPay скоро будет доступна', copied: 'Скопировано ✓', copy_fail: 'Не удалось скопировать',
+    copied: 'Скопировано ✓', copy_fail: 'Не удалось скопировать',
     key_created: 'Ключ создан ✓', activate_empty: 'Введите ключ',
     activate_forever: 'Ключ активирован: бессрочно ✓', activate_until: 'Ключ активирован до {date} ✓',
     reason_not_found: 'Ключ не найден', reason_expired: 'Срок ключа истёк',
@@ -1716,7 +2252,7 @@ const I18N = {
     pricingTitle: 'Pricing', pricingSub: 'One payment, one key, no subscription.',
     selectedLabel: 'Selected plan', promoLabel: 'Promo code', promoPh: 'For example MEDIA10',
     apply: 'Apply', total: 'Total', payCrypto: 'Pay with CryptoBot',
-    payFunpay: 'Buy on FunPay', keyLabel: 'Your license key', copy: 'Copy',
+    keyLabel: 'Your license key', copy: 'Copy',
     tariff30: '30 days', tariff60: '60 days', tariff90: '90 days', tariff180: '180 days', tariff0: 'Lifetime',
     tariff1: '1 day', tariff2: '2 days', tariff3: '3 days',
     popular: 'Popular',
@@ -1741,7 +2277,7 @@ const I18N = {
     promo_ok: 'Promo {code} applied: {discount}% off ✓', promo_invalid: 'Invalid promo code',
     promo_error: 'Could not check the promo code', pay_creating: 'Creating invoice...',
     pay_error: 'Could not create invoice', paid: 'Payment confirmed ✓',
-    funpay_soon: 'FunPay checkout will be available soon', copied: 'Copied ✓', copy_fail: 'Could not copy',
+    copied: 'Copied ✓', copy_fail: 'Could not copy',
     key_created: 'Key created ✓', activate_empty: 'Enter a key',
     activate_forever: 'Key activated: lifetime ✓', activate_until: 'Key activated until {date} ✓',
     reason_not_found: 'Key not found', reason_expired: 'This key has expired',
@@ -1765,7 +2301,7 @@ const I18N = {
     pricingTitle: 'Ceny', pricingSub: 'Jedna płatność, jeden klucz, bez subskrypcji.',
     selectedLabel: 'Wybrany plan', promoLabel: 'Kod promocyjny', promoPh: 'Np. MEDIA10',
     apply: 'Zastosuj', total: 'Razem', payCrypto: 'Zapłać przez CryptoBot',
-    payFunpay: 'Kup przez FunPay', keyLabel: 'Twój klucz licencyjny', copy: 'Kopiuj',
+    keyLabel: 'Twój klucz licencyjny', copy: 'Kopiuj',
     tariff30: '30 dni', tariff60: '60 dni', tariff90: '90 dni', tariff180: '180 dni', tariff0: 'Dożywotnio',
     tariff1: '1 dzień', tariff2: '2 dni', tariff3: '3 dni',
     popular: 'Popularny',
@@ -1790,7 +2326,7 @@ const I18N = {
     promo_ok: 'Kod {code} zastosowany: rabat {discount}% ✓', promo_invalid: 'Nieprawidłowy kod promocyjny',
     promo_error: 'Błąd sprawdzania kodu', pay_creating: 'Tworzenie rachunku...',
     pay_error: 'Błąd tworzenia rachunku', paid: 'Płatność potwierdzona ✓',
-    funpay_soon: 'Płatność przez FunPay wkrótce', copied: 'Skopiowano ✓', copy_fail: 'Nie udało się skopiować',
+    copied: 'Skopiowano ✓', copy_fail: 'Nie udało się skopiować',
     key_created: 'Klucz wygenerowany ✓', activate_empty: 'Wpisz klucz',
     activate_forever: 'Klucz aktywowany: bezterminowo ✓', activate_until: 'Klucz aktywny do {date} ✓',
     reason_not_found: 'Nie znaleziono klucza', reason_expired: 'Okres ważności klucza minął',
@@ -1802,8 +2338,8 @@ const I18N = {
 const EXTRA = {
   uk: {
     navFeatures: 'Функції', navKeys: 'Ключі', navPricing: 'Тарифи', navCommunity: 'Спільнота', navCabinet: 'Кабінет', navDownload: 'Завантажити', navAdmin: 'Адмінка',
-    heroPill: 'Візуальний мод для Minecraft 1.21.11', heroA: 'Твій Minecraft.', heroB: 'Чиста картинка.',
-    heroText: 'Понад 80 візуальних модулів, скляний HUD і косметика, яку бачать інші гравці. Лаунчер ставить усе в один клік і сам оновлює мод.',
+    heroPill: 'Візуальний мод для Minecraft 1.21.11', heroA: 'Zontas', heroB: 'Visuals',
+    heroText: 'Твій стиль. Твої емоції. Твоя гра. Створи картинку, яку запам’ятають.',
     heroCta1: 'Завантажити лаунчер', heroCta2: 'Тарифи',
     tabVisuals: 'Visuals', tabHud: 'HUD', tabCosmetics: 'Cosmetics', tabUtils: 'Utilities',
     featEyebrow: 'Усе в одному місці', featTitle: 'Усе для гарної гри', featSub: 'Лаунчер, модулі, HUD і косметика працюють разом — без ручного встановлення.',
@@ -1850,8 +2386,8 @@ const EXTRA = {
   },
   ru: {
     navFeatures: 'Функции', navKeys: 'Ключи', navPricing: 'Тарифы', navCommunity: 'Сообщество', navCabinet: 'Кабинет', navDownload: 'Скачать', navAdmin: 'Админка',
-    heroPill: 'Визуальный мод для Minecraft 1.21.11', heroA: 'Твой Minecraft.', heroB: 'Чистая картинка.',
-    heroText: 'Больше 80 визуальных модулей, стеклянный HUD и косметика, которую видят другие игроки. Лаунчер ставит всё в один клик и сам обновляет мод.',
+    heroPill: 'Визуальный мод для Minecraft 1.21.11', heroA: 'Zontas', heroB: 'Visuals',
+    heroText: 'Твой стиль. Твои эмоции. Твоя игра. Собери картинку, которую запомнят.',
     heroCta1: 'Скачать лаунчер', heroCta2: 'Тарифы',
     tabVisuals: 'Visuals', tabHud: 'HUD', tabCosmetics: 'Cosmetics', tabUtils: 'Utilities',
     featEyebrow: 'Всё в одном месте', featTitle: 'Всё для красивой игры', featSub: 'Лаунчер, модули, HUD и косметика работают вместе — без ручной установки.',
@@ -1898,8 +2434,8 @@ const EXTRA = {
   },
   en: {
     navFeatures: 'Features', navKeys: 'Keys', navPricing: 'Pricing', navCommunity: 'Community', navCabinet: 'Account', navDownload: 'Download', navAdmin: 'Admin',
-    heroPill: 'Visual mod for Minecraft 1.21.11', heroA: 'Your Minecraft.', heroB: 'Crystal clear.',
-    heroText: '80+ visual modules, a glass HUD and cosmetics other players can see. The launcher installs everything in one click and keeps the mod updated.',
+    heroPill: 'Visual mod for Minecraft 1.21.11', heroA: 'Zontas', heroB: 'Visuals',
+    heroText: 'Your style. Your vibe. Your game. Build a look they won’t forget.',
     heroCta1: 'Download launcher', heroCta2: 'Pricing',
     tabVisuals: 'Visuals', tabHud: 'HUD', tabCosmetics: 'Cosmetics', tabUtils: 'Utilities',
     featEyebrow: 'All in one place', featTitle: 'Everything for a beautiful game', featSub: 'Launcher, modules, HUD and cosmetics work together — no manual setup.',
@@ -1946,10 +2482,11 @@ const EXTRA = {
   },
   pl: {
     navFeatures: 'Funkcje', navKeys: 'Klucze', navPricing: 'Cennik', navCommunity: 'Społeczność', navCabinet: 'Konto', navDownload: 'Pobierz', navAdmin: 'Admin',
-    heroPill: 'Mod wizualny do Minecraft 1.21.11', heroA: 'Twój Minecraft.', heroB: 'Czysty obraz.',
-    heroText: 'Ponad 80 modułów wizualnych, szklany HUD i kosmetyki widoczne dla innych graczy. Launcher instaluje wszystko jednym kliknięciem i sam aktualizuje moda.',
+    heroPill: 'Mod wizualny do Minecraft 1.21.11', heroA: 'Zontas', heroB: 'Visuals',
+    heroText: 'Twój styl. Twoje emocje. Twoja gra. Stwórz obraz, którego nie zapomną.',
     heroCta1: 'Pobierz launcher', heroCta2: 'Cennik',
-    featEyebrow: 'Wszystko w jednym miejscu', featTitle: 'Wszystko do pięknej gry', featSub: 'Launcher, moduły, HUD i kosmetyki działają razem — bez ręcznej instalacji.',
+    tabVisuals: 'Visuals', tabHud: 'HUD', tabCosmetics: 'Cosmetics', tabUtils: 'Utilities',
+    featEyebrow: 'Wszystko w jednym miejscu', featTitle: 'Wszystko dla pięknej gry', featSub: 'Launcher, moduły, HUD i kosmetyki działają razem — bez ręcznej instalacji.',
     ft1: 'Launcher jednym kliknięciem', fd1: 'Instaluje Fabric, Sodium, Iris i moda. Aktualizacje przychodzą same.',
     ft2: 'Moduły wizualne', fd2: 'Target ESP z błyskawicami, smugi, cząsteczki, kręgi od skoków, efekty uderzeń.',
     ft3: 'Szklany HUD', fd3: 'Każdy widżet: rozmiar, przezroczystość, rozmycie, kolor szkła.',
@@ -2488,6 +3025,239 @@ const KEYS2_I18N = {
 };
 Object.keys(KEYS2_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.keys(KEYS2_I18N[l]).forEach(k => { if (!(k in I18N[l])) I18N[l][k] = KEYS2_I18N[l][k]; }); });
 
+/* ============ ZONTAS UI STRINGS ============ */
+const ZONTAS_I18N = {
+  ru: {
+    dzHome: 'Главная', dzFeatures: 'Преимущества', dzProducts: 'Продукты', dzVideos: 'Видеообзоры', dzFaq: 'FAQ', dzCabinet: 'Личный кабинет',
+    cabGroupMain: 'Меню', cabGroupClient: 'Клиент',
+    cabTabAccount: 'Аккаунт', cabTabBalance: 'Баланс', cabTabDaily: 'Ежедневный бонус', cabTabProducts: 'Продукты', cabTabCosmetics: 'Косметика',
+    cabTabMarket: 'Магазин конфигов', cabTabConfig: 'Настройка конфигов', cabTabEarn: 'Заработок с Zontas', cabTabPromo: 'Промокоды',
+    cabTabLauncher: 'Скачать лаунчер', cabTabSupport: 'Поддержка', cabTabAdmin: 'Админ панель',
+    cabInfoTitle: 'Информация', cabInfoSub: 'Данные вашего аккаунта и подписки',
+    cabSubscription: 'Подписка', cabEmail: 'Почта', cabCreated: 'Создан', cabHwid: 'HWID', cab2fa: '2FA', cabTgBind: 'Привязка к Telegram',
+    cab2faBtn: 'Настроить 2FA', cabTgBtn: 'Привязать Telegram', cab2faSoon: 'Двухфакторная защита появится в ближайшем обновлении',
+    cabNotBound: 'Не привязан', cabNotEnabled: 'Не включена', cabNoKey: 'Нет активного ключа', cabBound: 'Привязан', cabFree: 'Свободен',
+    cabActive: 'Активен', cabInactive: 'Не активен',
+    cabBalanceSub: 'Пополните баланс и оплачивайте покупки в ZC', cabDailySub: 'Забирайте ежедневную награду и промокоды',
+    cabProductsSub: 'Выберите подходящий срок подписки', cabMoreDetails: 'Подробнее',
+    cabCosmeticsSub: 'Официальный каталог косметики Zontas', cabMarketSub: 'Готовые конфиги и ресурс-паки от авторов',
+    cabNewConfig: 'Создать конфиг', cabConfigSub: 'Соберите свой конфиг и скачайте его для клиента',
+    cabCfgName: 'Название конфига', cabCfgModules: 'Модули', cabCfgDownload: 'Скачать конфиг', cabCfgReset: 'Сбросить',
+    cabCfgSaved: 'Конфиг готов — файл скачан', cabEarnSub: 'Публикуйте конфиги и получайте доход с продаж',
+    cabPromoSub: 'Проверьте промокод и получите скидку',
+    cabPromoAdminSub: 'Управление промокодами и выручкой. Доступно только администраторам.',
+    cabPromoTotal: 'Общая выручка',
+    cabPromoWithPromo: 'Выручка с промокодами',
+    cabPromoNoPromoRevenue: 'Выручка без промокодов',
+    cabPromoSales: 'Продаж',
+    cabPromoCodes: 'Промокоды',
+    cabPromoCodesHint: 'Нажмите «Привязать», чтобы закрепить код за пользователем.',
+    cabPromoOwner: 'Владелец',
+    cabPromoUnbound: 'не привязан',
+    cabPromoBindTitle: 'Привязка промокода',
+    cabPromoBindHint: 'Укажите @username, логин Zontas или UID аккаунта (UUID).',
+    cabPromoBindBtn: 'Привязать',
+    cabPromoBindRow: 'Привязать',
+    cabPromoBindOk: 'Промокод {code} привязан к {owner}',
+    cabPromoBindErr: 'Не удалось привязать промокод',
+    cabPromoBindNeed: 'Укажите код и владельца',
+    cabPromoNone: 'Промокодов пока нет', cabPromoTitle: 'Активировать промокод',
+    cabPromoHint: 'Введите промокод — скидка применится к следующей покупке', cabPromoActive: 'Активные промокоды',
+    cabPromoActiveHint: 'Следите за новостями и ежедневными бонусами, чтобы не пропустить новые промокоды.',
+    cabPromoOk: 'Промокод {code} действителен — скидка {discount}%',
+    cabPromoBad: 'Промокод недействителен или истёк', cabPromoErr: 'Не удалось проверить промокод',
+    cabLauncherSub: 'Скачайте лаунчер для Windows', cabSupportSub: 'Мы на связи и готовы помочь',
+    cabSupTgTitle: 'Telegram-поддержка', cabSupTgText: 'Быстрее всего мы отвечаем в Telegram. Напишите нам по любому вопросу.', cabSupTgBtn: 'Написать в Telegram',
+    cabSupFaqTitle: 'Частые вопросы', cabSupFaqText: 'Ответы на популярные вопросы об оплате, активации и ключах.', cabSupFaqBtn: 'Открыть FAQ',
+    cabSupDocsTitle: 'Документация', cabSupDocsText: 'Узнайте о возможностях клиента и настройке модулей.', cabSupDocsBtn: 'Возможности',
+    cabSupStatusTitle: 'Статус сервисов', cabSupStatusText: 'Следите за обновлениями и состоянием серверов в сообществе.', cabSupStatusBtn: 'Сообщество',
+    cabLoginNeeded: 'Требуется вход', cabLoginNeededText: 'Войдите в аккаунт, чтобы получить доступ к этому разделу.', cabGoLogin: 'Войти в аккаунт',
+    cabBalEmptyText: 'История операций и баланс появятся здесь после входа в аккаунт.', cabEarnEmptyText: 'Публикуйте конфиги и ресурс-паки — статистика продаж и выплаты появятся здесь после входа.'
+  },
+  uk: {
+    dzHome: 'Головна', dzFeatures: 'Переваги', dzProducts: 'Продукти', dzVideos: 'Відеоогляди', dzFaq: 'FAQ', dzCabinet: 'Особистий кабінет',
+    cabGroupMain: 'Меню', cabGroupClient: 'Клієнт',
+    cabTabAccount: 'Акаунт', cabTabBalance: 'Баланс', cabTabDaily: 'Щоденний бонус', cabTabProducts: 'Продукти', cabTabCosmetics: 'Косметика',
+    cabTabMarket: 'Магазин конфігів', cabTabConfig: 'Налаштування конфігів', cabTabEarn: 'Заробіток з Zontas', cabTabPromo: 'Промокоди',
+    cabTabLauncher: 'Завантажити лаунчер', cabTabSupport: 'Підтримка', cabTabAdmin: 'Адмін панель',
+    cabInfoTitle: 'Інформація', cabInfoSub: 'Дані вашого акаунта та підписки',
+    cabSubscription: 'Підписка', cabEmail: 'Пошта', cabCreated: 'Створено', cabHwid: 'HWID', cab2fa: '2FA', cabTgBind: 'Привʼязка до Telegram',
+    cab2faBtn: 'Налаштувати 2FA', cabTgBtn: 'Привʼязати Telegram', cab2faSoon: 'Двофакторний захист зʼявиться в найближчому оновленні',
+    cabNotBound: 'Не привʼязано', cabNotEnabled: 'Не увімкнено', cabNoKey: 'Немає активного ключа', cabBound: 'Привʼязано', cabFree: 'Вільно',
+    cabActive: 'Активний', cabInactive: 'Не активний',
+    cabBalanceSub: 'Поповніть баланс і оплачуйте покупки в ZC', cabDailySub: 'Забирайте щоденну нагороду та промокоди',
+    cabProductsSub: 'Оберіть відповідний термін підписки', cabMoreDetails: 'Детальніше',
+    cabCosmeticsSub: 'Офіційний каталог косметики Zontas', cabMarketSub: 'Готові конфіги та ресурс-паки від авторів',
+    cabNewConfig: 'Створити конфіг', cabConfigSub: 'Зберіть свій конфіг і завантажте його для клієнта',
+    cabCfgName: 'Назва конфігу', cabCfgModules: 'Модулі', cabCfgDownload: 'Завантажити конфіг', cabCfgReset: 'Скинути',
+    cabCfgSaved: 'Конфіг готовий — файл завантажено', cabEarnSub: 'Публікуйте конфіги та отримуйте дохід з продажів',
+    cabPromoSub: 'Перевірте промокод і отримайте знижку',
+    cabPromoAdminSub: 'Керування промокодами та виручкою. Доступно лише адміністраторам.',
+    cabPromoTotal: 'Загальна виручка',
+    cabPromoWithPromo: 'Виручка з промокодами',
+    cabPromoNoPromoRevenue: 'Виручка без промокодів',
+    cabPromoSales: 'Продажів',
+    cabPromoCodes: 'Промокоди',
+    cabPromoCodesHint: 'Натисніть «Прив’язати», щоб закріпити код за користувачем.',
+    cabPromoOwner: 'Власник',
+    cabPromoUnbound: 'не прив’язаний',
+    cabPromoBindTitle: 'Прив’язка промокоду',
+    cabPromoBindHint: 'Вкажіть @username, логін Zontas або UID акаунта (UUID).',
+    cabPromoBindBtn: 'Прив’язати',
+    cabPromoBindRow: 'Прив’язати',
+    cabPromoBindOk: 'Промокод {code} прив’язано до {owner}',
+    cabPromoBindErr: 'Не вдалося прив’язати промокод',
+    cabPromoBindNeed: 'Вкажіть код і власника',
+    cabPromoNone: 'Промокодів поки немає', cabPromoTitle: 'Активувати промокод',
+    cabPromoHint: 'Введіть промокод — знижка застосується до наступної покупки', cabPromoActive: 'Активні промокоди',
+    cabPromoActiveHint: 'Стежте за новинами та щоденними бонусами, щоб не пропустити нові промокоди.',
+    cabPromoOk: 'Промокод {code} дійсний — знижка {discount}%',
+    cabPromoBad: 'Промокод недійсний або минув', cabPromoErr: 'Не вдалося перевірити промокод',
+    cabLauncherSub: 'Завантажте лаунчер для Windows', cabSupportSub: 'Ми на звʼязку та готові допомогти',
+    cabSupTgTitle: 'Telegram-підтримка', cabSupTgText: 'Найшвидше ми відповідаємо в Telegram. Напишіть нам з будь-якого питання.', cabSupTgBtn: 'Написати в Telegram',
+    cabSupFaqTitle: 'Часті питання', cabSupFaqText: 'Відповіді на популярні питання про оплату, активацію та ключі.', cabSupFaqBtn: 'Відкрити FAQ',
+    cabSupDocsTitle: 'Документація', cabSupDocsText: 'Дізнайтеся про можливості клієнта та налаштування модулів.', cabSupDocsBtn: 'Можливості',
+    cabSupStatusTitle: 'Статус сервісів', cabSupStatusText: 'Стежте за оновленнями та станом серверів у спільноті.', cabSupStatusBtn: 'Спільнота',
+    cabLoginNeeded: 'Потрібен вхід', cabLoginNeededText: 'Увійдіть в акаунт, щоб отримати доступ до цього розділу.', cabGoLogin: 'Увійти в акаунт',
+    cabBalEmptyText: 'Історія операцій і баланс зʼявляться тут після входу в акаунт.', cabEarnEmptyText: 'Публікуйте конфіги та ресурс-паки — статистика продажів і виплати зʼявляться тут після входу.'
+  },
+  en: {
+    dzHome: 'Home', dzFeatures: 'Advantages', dzProducts: 'Products', dzVideos: 'Video reviews', dzFaq: 'FAQ', dzCabinet: 'Account',
+    cabGroupMain: 'Menu', cabGroupClient: 'Client',
+    cabTabAccount: 'Account', cabTabBalance: 'Balance', cabTabDaily: 'Daily bonus', cabTabProducts: 'Products', cabTabCosmetics: 'Cosmetics',
+    cabTabMarket: 'Config store', cabTabConfig: 'Config setup', cabTabEarn: 'Earn with Zontas', cabTabPromo: 'Promo codes',
+    cabTabLauncher: 'Download launcher', cabTabSupport: 'Support', cabTabAdmin: 'Admin panel',
+    cabInfoTitle: 'Information', cabInfoSub: 'Your account and subscription details',
+    cabSubscription: 'Subscription', cabEmail: 'Email', cabCreated: 'Created', cabHwid: 'HWID', cab2fa: '2FA', cabTgBind: 'Telegram link',
+    cab2faBtn: 'Set up 2FA', cabTgBtn: 'Link Telegram', cab2faSoon: 'Two-factor protection is coming in an upcoming update',
+    cabNotBound: 'Not linked', cabNotEnabled: 'Disabled', cabNoKey: 'No active key', cabBound: 'Bound', cabFree: 'Free',
+    cabActive: 'Active', cabInactive: 'Inactive',
+    cabBalanceSub: 'Top up and pay for purchases with ZC', cabDailySub: 'Claim your daily reward and promo codes',
+    cabProductsSub: 'Pick the subscription term that fits you', cabMoreDetails: 'Details',
+    cabCosmeticsSub: 'Official Zontas cosmetics catalog', cabMarketSub: 'Ready-made configs and resource packs from creators',
+    cabNewConfig: 'Create config', cabConfigSub: 'Build your own config and download it for the client',
+    cabCfgName: 'Config name', cabCfgModules: 'Modules', cabCfgDownload: 'Download config', cabCfgReset: 'Reset',
+    cabCfgSaved: 'Config ready — file downloaded', cabEarnSub: 'Publish configs and earn from sales',
+    cabPromoSub: 'Check a promo code and get a discount',
+    cabPromoAdminSub: 'Promo codes and revenue control. Administrators only.',
+    cabPromoTotal: 'Total revenue',
+    cabPromoWithPromo: 'Revenue with promo codes',
+    cabPromoNoPromoRevenue: 'Revenue without promo codes',
+    cabPromoSales: 'Sales',
+    cabPromoCodes: 'Promo codes',
+    cabPromoCodesHint: 'Click “Bind” to attach a code to a user.',
+    cabPromoOwner: 'Owner',
+    cabPromoUnbound: 'not bound',
+    cabPromoBindTitle: 'Bind promo code',
+    cabPromoBindHint: 'Enter @username, Zontas login, or account UID (UUID).',
+    cabPromoBindBtn: 'Bind',
+    cabPromoBindRow: 'Bind',
+    cabPromoBindOk: 'Promo code {code} is bound to {owner}',
+    cabPromoBindErr: 'Could not bind the promo code',
+    cabPromoBindNeed: 'Enter both code and owner',
+    cabPromoNone: 'No promo codes yet', cabPromoTitle: 'Redeem promo code',
+    cabPromoHint: 'Enter a promo code — the discount applies to your next purchase', cabPromoActive: 'Active promo codes',
+    cabPromoActiveHint: 'Follow news and daily bonuses so you do not miss new promo codes.',
+    cabPromoOk: 'Promo {code} is valid — {discount}% off',
+    cabPromoBad: 'Promo code is invalid or expired', cabPromoErr: 'Could not check the promo code',
+    cabLauncherSub: 'Download the Windows launcher', cabSupportSub: 'We are online and ready to help',
+    cabSupTgTitle: 'Telegram support', cabSupTgText: 'We reply fastest on Telegram. Message us about anything.', cabSupTgBtn: 'Message on Telegram',
+    cabSupFaqTitle: 'FAQ', cabSupFaqText: 'Answers to common questions about payment, activation and keys.', cabSupFaqBtn: 'Open FAQ',
+    cabSupDocsTitle: 'Documentation', cabSupDocsText: 'Learn about the client features and module setup.', cabSupDocsBtn: 'Features',
+    cabSupStatusTitle: 'Service status', cabSupStatusText: 'Follow updates and server status in the community.', cabSupStatusBtn: 'Community',
+    cabLoginNeeded: 'Sign-in required', cabLoginNeededText: 'Sign in to your account to access this section.', cabGoLogin: 'Sign in',
+    cabBalEmptyText: 'Your balance and transaction history will appear here after you sign in.', cabEarnEmptyText: 'Publish configs and resource packs — sales stats and payouts will appear here after you sign in.'
+  },
+  pl: {
+    dzHome: 'Główna', dzFeatures: 'Zalety', dzProducts: 'Produkty', dzVideos: 'Recenzje wideo', dzFaq: 'FAQ', dzCabinet: 'Konto',
+    cabGroupMain: 'Menu', cabGroupClient: 'Klient',
+    cabTabAccount: 'Konto', cabTabBalance: 'Saldo', cabTabDaily: 'Dzienny bonus', cabTabProducts: 'Produkty', cabTabCosmetics: 'Kosmetyki',
+    cabTabMarket: 'Sklep z konfigami', cabTabConfig: 'Ustawienia konfigów', cabTabEarn: 'Zarabiaj z Zontas', cabTabPromo: 'Kody promocyjne',
+    cabTabLauncher: 'Pobierz launcher', cabTabSupport: 'Wsparcie', cabTabAdmin: 'Panel admina',
+    cabInfoTitle: 'Informacje', cabInfoSub: 'Dane konta i subskrypcji',
+    cabSubscription: 'Subskrypcja', cabEmail: 'E-mail', cabCreated: 'Utworzono', cabHwid: 'HWID', cab2fa: '2FA', cabTgBind: 'Połączenie z Telegram',
+    cab2faBtn: 'Skonfiguruj 2FA', cabTgBtn: 'Połącz Telegram', cab2faSoon: 'Ochrona dwuetapowa pojawi się w najbliższej aktualizacji',
+    cabNotBound: 'Nie połączono', cabNotEnabled: 'Wyłączone', cabNoKey: 'Brak aktywnego klucza', cabBound: 'Połączony', cabFree: 'Wolny',
+    cabActive: 'Aktywny', cabInactive: 'Nieaktywny',
+    cabBalanceSub: 'Doładuj saldo i płać za zakupy w ZC', cabDailySub: 'Odbieraj dzienną nagrodę i kody promocyjne',
+    cabProductsSub: 'Wybierz odpowiedni okres subskrypcji', cabMoreDetails: 'Szczegóły',
+    cabCosmeticsSub: 'Oficjalny katalog kosmetyków Zontas', cabMarketSub: 'Gotowe konfigi i paczki zasobów od twórców',
+    cabNewConfig: 'Utwórz konfig', cabConfigSub: 'Zbuduj własny konfig i pobierz go do klienta',
+    cabCfgName: 'Nazwa konfigu', cabCfgModules: 'Moduły', cabCfgDownload: 'Pobierz konfig', cabCfgReset: 'Resetuj',
+    cabCfgSaved: 'Konfig gotowy — plik pobrany', cabEarnSub: 'Publikuj konfigi i zarabiaj na sprzedaży',
+    cabPromoSub: 'Sprawdź kod promocyjny i odbierz zniżkę',
+    cabPromoAdminSub: 'Zarządzanie kodami promocyjnymi i przychodem. Tylko dla administratorów.',
+    cabPromoTotal: 'Całkowity przychód',
+    cabPromoWithPromo: 'Przychód z kodami',
+    cabPromoNoPromoRevenue: 'Przychód bez kodów',
+    cabPromoSales: 'Sprzedaży',
+    cabPromoCodes: 'Kody promocyjne',
+    cabPromoCodesHint: 'Kliknij „Przypisz”, aby przypisać kod do użytkownika.',
+    cabPromoOwner: 'Właściciel',
+    cabPromoUnbound: 'nieprzypisany',
+    cabPromoBindTitle: 'Przypisz kod promocyjny',
+    cabPromoBindHint: 'Wpisz @username, login Zontas lub UID konta (UUID).',
+    cabPromoBindBtn: 'Przypisz',
+    cabPromoBindRow: 'Przypisz',
+    cabPromoBindOk: 'Kod {code} przypisano do {owner}',
+    cabPromoBindErr: 'Nie udało się przypisać kodu',
+    cabPromoBindNeed: 'Wpisz kod i właściciela',
+    cabPromoNone: 'Brak kodów promocyjnych', cabPromoTitle: 'Aktywuj kod promocyjny',
+    cabPromoHint: 'Wpisz kod — zniżka zostanie zastosowana przy następnym zakupie', cabPromoActive: 'Aktywne kody promocyjne',
+    cabPromoActiveHint: 'Śledź nowości i dzienne bonusy, aby nie przegapić nowych kodów.',
+    cabPromoOk: 'Kod {code} jest ważny — zniżka {discount}%',
+    cabPromoBad: 'Kod jest nieprawidłowy lub wygasł', cabPromoErr: 'Nie udało się sprawdzić kodu',
+    cabLauncherSub: 'Pobierz launcher na Windows', cabSupportSub: 'Jesteśmy online i gotowi pomóc',
+    cabSupTgTitle: 'Wsparcie Telegram', cabSupTgText: 'Najszybciej odpowiadamy na Telegramie. Napisz do nas w każdej sprawie.', cabSupTgBtn: 'Napisz na Telegramie',
+    cabSupFaqTitle: 'Najczęstsze pytania', cabSupFaqText: 'Odpowiedzi na pytania o płatności, aktywację i klucze.', cabSupFaqBtn: 'Otwórz FAQ',
+    cabSupDocsTitle: 'Dokumentacja', cabSupDocsText: 'Poznaj funkcje klienta i konfigurację modułów.', cabSupDocsBtn: 'Funkcje',
+    cabSupStatusTitle: 'Status usług', cabSupStatusText: 'Śledź aktualizacje i status serwerów w społeczności.', cabSupStatusBtn: 'Społeczność',
+    cabLoginNeeded: 'Wymagane logowanie', cabLoginNeededText: 'Zaloguj się do konta, aby uzyskać dostęp do tej sekcji.', cabGoLogin: 'Zaloguj się',
+    cabBalEmptyText: 'Saldo i historia transakcji pojawią się tutaj po zalogowaniu.', cabEarnEmptyText: 'Publikuj konfigi i paczki zasobów — statystyki sprzedaży i wypłaty pojawią się tutaj po zalogowaniu.'
+  }
+};
+Object.keys(ZONTAS_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], ZONTAS_I18N[l]); });
+
+/* cosmetics tab: purchased items first */
+const COS_OWNED_I18N = {
+  uk: { cabCosmeticsSub: 'Куплена косметика та повний каталог Zontas', cosOwnedEmpty: 'У вас ще немає купленої косметики. Перегляньте каталог і придбайте перший предмет.' },
+  ru: { cabCosmeticsSub: 'Купленная косметика и полный каталог Zontas', cosOwnedEmpty: 'У вас пока нет купленной косметики. Посмотрите каталог и приобретите первый предмет.' },
+  en: { cabCosmeticsSub: 'Your purchased cosmetics and the full Zontas catalog', cosOwnedEmpty: 'You have not purchased any cosmetics yet. Browse the catalog and grab your first item.' },
+  pl: { cabCosmeticsSub: 'Twoje kupione kosmetyki i pełny katalog Zontas', cosOwnedEmpty: 'Nie masz jeszcze kupionych kosmetyków. Przejrzyj katalog i zdobądź pierwszy przedmiot.' }
+};
+Object.keys(COS_OWNED_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], COS_OWNED_I18N[l]); });
+
+/* Editable cabinet banner */
+const BANNER_I18N = {
+  uk: {
+    accBannerEdit: 'Змінити банер',
+    accBannerSaved: 'Банер оновлено',
+    accBannerBig: 'Файл завеликий (макс. 8 МБ)',
+    accBannerErr: 'Не вдалося завантажити банер'
+  },
+  ru: {
+    accBannerEdit: 'Изменить баннер',
+    accBannerSaved: 'Баннер обновлён',
+    accBannerBig: 'Файл слишком большой (макс. 8 МБ)',
+    accBannerErr: 'Не удалось загрузить баннер'
+  },
+  en: {
+    accBannerEdit: 'Change banner',
+    accBannerSaved: 'Banner updated',
+    accBannerBig: 'File is too large (max 8 MB)',
+    accBannerErr: 'Could not upload the banner'
+  },
+  pl: {
+    accBannerEdit: 'Zmień baner',
+    accBannerSaved: 'Baner zaktualizowany',
+    accBannerBig: 'Plik jest za duży (do 8 MB)',
+    accBannerErr: 'Nie udało się wgrać banera'
+  }
+};
+Object.keys(BANNER_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], BANNER_I18N[l]); });
+
+
+
 
 /* ============ STATE ============ */
 let lang = localStorage.getItem('zv_lang') || 'ru';
@@ -2551,19 +3321,29 @@ function showMsg(id, key, cls, params = {}) {
 
 /* ============ ROUTER (вкладки) ============ */
 const SECTIONS = { features: 'features', keys: 'keys', pricing: 'pricing', community: 'community', arena: 'arena', configs: 'configs', cosmetics: 'cosmetics', faq: 'faq' };
+const CAB_ALIASES = { cosmetics: 'cosmetics', configs: 'market', config: 'market' };
 function route() {
   const h = (location.hash || '#/').replace(/^#\/?/, '');
-  const view = h === 'cabinet' ? 'cabinet' : h === 'admin' ? 'admin' : 'home';
+  const parts = h.split('/').filter(Boolean);
+  const head = parts[0] || '';
+  let view = head === 'cabinet' ? 'cabinet' : head === 'admin' ? 'admin' : CAB_ALIASES[head] ? 'cabinet' : 'home';
   $('viewHome').classList.toggle('hidden', view !== 'home');
   $('viewCabinet').classList.toggle('hidden', view !== 'cabinet');
   $('viewAdmin').classList.toggle('hidden', view !== 'admin');
-  document.querySelectorAll('.navlink').forEach(a => a.classList.toggle('on', a.getAttribute('href') === `#/${h}`));
-  if (view === 'home' && SECTIONS[h]) {
-    requestAnimationFrame(() => $(SECTIONS[h]).scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  } else {
+  document.body.classList.toggle('in-cab', view === 'cabinet');
+  document.querySelectorAll('.navlink').forEach(a => a.classList.toggle('on', a.getAttribute('href') === `#/${head}`));
+  if (view === 'home' && SECTIONS[head]) {
+    requestAnimationFrame(() => $(SECTIONS[head]).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  } else if (view !== 'cabinet') {
     window.scrollTo(0, 0);
   }
-  if (view === 'cabinet') { loadMyKeys(); $('cabTgNote').classList.toggle('hidden', canBuy()); }
+  if (view === 'cabinet') {
+    loadMyKeys();
+    if (typeof mountCabinetSections === 'function') mountCabinetSections();
+    const wanted = parts[1] || CAB_ALIASES[head] || (typeof cabTab !== 'undefined' ? cabTab : 'account');
+    if (typeof setCabTab === 'function') setCabTab(wanted, { silent: true });
+    if (typeof refreshPromoAccess === 'function') { try { refreshPromoAccess(); } catch {} }
+  }
   if (view === 'admin') openAdmin();
   if (view === 'home') loadArena();
 }
@@ -2693,10 +3473,11 @@ const THEMES = {
   wasp:   { name: 'thWasp',   accent: '#FACC15', rgb: '250, 204, 21',  c2: '#FDE047', bg: '#09090a', top: '#2a2306', b2: 'rgba(250,204,21,.16)',  b3: 'rgba(255,255,255,.05)', sa: 'rgba(36,32,14,.86)', sb: 'rgba(12,12,12,.92)', light: true },
   aurora: { name: 'thAurora', accent: '#A78BFA', rgb: '167, 139, 250', c2: '#34D399', bg: '#070b12', top: '#1c2140', b2: 'rgba(52,211,153,.26)',  b3: 'rgba(167,139,250,.22)', sa: 'rgba(26,32,58,.84)', sb: 'rgba(10,14,24,.9)' },
   ocean:  { name: 'thOcean',  accent: '#64D2FF', rgb: '100, 210, 255', c2: '#5E5CE6', bg: '#050a12', top: '#0f2540', b2: 'rgba(94,92,230,.28)',   b3: 'rgba(100,210,255,.18)', sa: 'rgba(16,34,56,.84)', sb: 'rgba(6,12,22,.9)' },
+  zontas: { name: 'Zontas', accent: '#FF2E3A', rgb: '255, 46, 58', c2: '#FF6B4A', bg: '#08080a', top: '#22090d', b2: 'rgba(255,46,58,.20)', b3: 'rgba(255,107,74,.12)', sa: 'rgba(22,10,12,.9)', sb: 'rgba(8,8,10,.94)' },
 };
 let themeId = 'violet';
 function setTheme(id) {
-  const th = THEMES[id] || THEMES.violet; themeId = THEMES[id] ? id : 'violet';
+  const th = THEMES[id] || THEMES.zontas; themeId = THEMES[id] ? id : 'zontas';
   const r = document.documentElement.style;
   r.setProperty('--accent', th.accent); r.setProperty('--accent-rgb', th.rgb); r.setProperty('--accent2', th.c2);
   r.setProperty('--bg', th.bg); r.setProperty('--wall-top', th.top); r.setProperty('--blob2', th.b2); r.setProperty('--blob3', th.b3);
@@ -2710,7 +3491,7 @@ function setTheme(id) {
 // сумісність зі старою кнопкою кольору
 function setAccent(hex, rgb, c2) {
   const id = Object.keys(THEMES).find(k => THEMES[k].accent === hex && (!c2 || THEMES[k].c2 === c2)) || Object.keys(THEMES).find(k => THEMES[k].accent === hex);
-  setTheme(id || 'violet');
+  setTheme(id || 'zontas');
 }
 function renderThemeGrid() {
   const g = $('themeGrid'); if (!g) return;
@@ -2783,10 +3564,6 @@ function pollInvoice(invoiceId) {
   }, 5000);
 }
 $('copyKeyBtn').onclick = () => copy($('keyOutput').textContent);
-$('funpayBtn').onclick = () => {
-  if (!FUNPAY_URL) return toast(t('funpay_soon'));
-  if (tg && inTg) tg.openLink(FUNPAY_URL); else window.open(FUNPAY_URL, '_blank');
-};
 
 /* ============ ACTIVATION / KEYS / LAUNCHER ============ */
 $('activateBtn').onclick = async () => {
@@ -2825,13 +3602,12 @@ $('activateBtn').onclick = async () => {
 async function loadMyKeys() {
   renderAccount();
   if (!canBuy()) {
-    keysVisible = false; $('myKeysSection').classList.add('hidden'); tgDiagnose();
+    keysVisible = false; $('myKeysSection').classList.add('hidden');
     cosOwned = new Set(); cosKeys = []; cosKey = null; renderCosKey(); renderCosmetics();
     return;
   }
   try {
     const res = await postJson(`${API_BASE}/my-keys`, buyerBody());
-    if (res.status === 401 && inTg) tgDiagnose();
     if (!res.ok) { keysVisible = false; $('myKeysSection').classList.add('hidden'); return; }
     const data = await res.json();
     keysVisible = true;
@@ -2928,6 +3704,7 @@ function renderMyKeys(keys) {
     b.disabled = false;
   });
   tickCountdowns();
+  try { updateCabInfo(); } catch {}
 }
 
 /* ============ РЕЙТИНГ: шахи / карти (привʼязаний до ключа) ============ */
@@ -3090,7 +3867,7 @@ $('launcherBtn').onclick = async () => {
   try {
     const res = await postJson(`${API_BASE}/download`, buyerBody());
     const data = await res.json();
-    if (!res.ok) { showMsg('launcherMsg', data.reason === 'no_license' ? 'launcherNoAccess' : (res.status === 401 ? 'cabTgNote' : 'launcherErr'), 'text-red-400'); return; }
+    if (!res.ok) { showMsg('launcherMsg', data.reason === 'no_license' ? 'launcherNoAccess' : (res.status === 401 ? 'cabLoginNeededText' : 'launcherErr'), 'text-red-400'); return; }
     if (tg && inTg) tg.openLink(data.url); else window.open(data.url, '_blank');
     showMsg('launcherMsg', 'launcherReady', 'accent');
   } catch { showMsg('launcherMsg', 'conn_error', 'text-red-400'); }
@@ -3104,7 +3881,8 @@ const TGD = {
   en: { noInit: 'Telegram sent no login data. Open the site with the bot menu button (Mini App), not a plain link.', noEnv: 'TELEGRAM_BOT_TOKEN is not set on the server (Vercel → Environment Variables).', badSig: 'Telegram signature mismatch: the token in Vercel belongs to bot {env}, but the Mini App was opened from another bot. Use this bot\'s token and redeploy.' },
 };
 async function tgDiagnose(target) {
-  const note = target || $('cabTgNote');
+  const note = target || null;
+  if (!note) return;
   const L = TGD[lang] || TGD.en;
   if (!tg) return; // звичайний браузер — лишаємо стандартну підказку
   if (!tg.initData) { note.textContent = L.noInit; note.classList.remove('hidden'); return; }
@@ -3219,6 +3997,13 @@ async function loadProfile() {
     const { data, error } = await sbc.rpc('zv_my_profile');
     if (error) throw error;
     profile = data || null;
+    // банер може зберігатися окремим RPC (працює, навіть якщо zv_my_profile не повертає це поле)
+    if (!profile || !profile.banner_url) {
+      try {
+        const { data: b } = await sbc.rpc('zv_my_banner');
+        if (b) profile = { ...(profile || {}), banner_url: b };
+      } catch (_) {}
+    }
   } catch (e) { console.warn('[profile]', e); profile = null; }
   renderAccount();
 }
@@ -3238,6 +4023,53 @@ function squareAvatar(file) {
     img.src = url;
   });
 }
+// широка обрізка банера 1280×320 webp (співвідношення як у шапки кабінету)
+function bannerImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const W = 1280, H = 320;
+      const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const sw = W / scale, sh = H / scale;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('encode')), 'image/webp', 0.9);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+    img.src = url;
+  });
+}
+const bannerKey = () => session ? `zv_banner_${session.user.id}` : '';
+const safeBanner = (u) => (typeof u === 'string' && u.startsWith(`${SB_URL}/storage/v1/object/public/avatars/`)) ? u : '';
+$('accBannerEdit').onclick = (e) => {
+  e.stopPropagation();
+  if (session) $('accBannerFile').click();
+};
+$('accBannerFile').onchange = async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file || !session) return;
+  if (file.size > 8 * 1024 * 1024) return toast(t('accBannerBig'));
+  const box = $('accBanner'); box.classList.add('busy');
+  try {
+    const blob = await bannerImage(file);
+    const path = `${session.user.id}/banner.webp`;
+    const { error: upErr } = await sbc.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/webp', cacheControl: '3600' });
+    if (upErr) throw upErr;
+    const { data: pub } = sbc.storage.from('avatars').getPublicUrl(path);
+    const url = `${pub.publicUrl}?v=${Date.now()}`;
+    try { localStorage.setItem(bannerKey(), url); } catch {}
+    try {
+      const { error } = await sbc.rpc('zv_set_banner', { p_url: url });
+      if (error) console.warn('[banner db]', error.message);
+    } catch (err) { console.warn('[banner db]', err); }
+    profile = { ...(profile || {}), banner_url: url };
+    renderAccount(); toast(t('accBannerSaved'));
+  } catch (err) { console.warn('[banner]', err); toast(t('accBannerErr')); }
+  finally { box.classList.remove('busy'); }
+};
 $('accAvatar').onclick = () => { if (session) $('accAvatarFile').click(); };
 $('accAvatarFile').onchange = async (e) => {
   const file = e.target.files && e.target.files[0];
@@ -3267,13 +4099,27 @@ $('accUid').onclick = () => {
 // аватар показуємо тільки з нашого сховища Supabase (не довільні зовнішні адреси)
 const safeAvatar = (u) => (typeof u === 'string' && u.startsWith(`${SB_URL}/storage/v1/object/public/avatars/`)) ? u : '';
 function renderAccount() {
-  $('navLogin').classList.toggle('hidden', !!session);
+  const logged = canBuy();
+  $('navLogin').classList.toggle('hidden', logged);
+  const navCab = $('navCabinet');
+  if (navCab) navCab.classList.toggle('hidden', !logged);
   const av = profile && session ? safeAvatar(profile.avatar_url) : '';
   $('accAvatar').disabled = !session;
   $('accAvatarImg').classList.toggle('hidden', !av);
   $('accAvatarIcon').classList.toggle('hidden', !!av);
   $('accAvatarEdit').classList.toggle('hidden', !session);
   if (av && $('accAvatarImg').getAttribute('src') !== av) $('accAvatarImg').src = av;
+  let localBanner = '';
+  if (session) { try { localBanner = localStorage.getItem(bannerKey()) || ''; } catch {} }
+  const banner = session ? (safeBanner(profile && profile.banner_url) || safeBanner(localBanner)) : '';
+  const bannerBox = $('accBanner');
+  if (bannerBox) {
+    bannerBox.classList.toggle('has-img', !!banner);
+    if (banner) $('accBannerBg').style.backgroundImage = `url("${banner}")`;
+    else $('accBannerBg').style.removeProperty('background-image');
+  }
+  const bannerEdit = $('accBannerEdit');
+  if (bannerEdit) bannerEdit.classList.toggle('hidden', !session);
   $('accName').textContent = session && profile && profile.username ? profile.username : t('accTitle');
   $('accRename').classList.toggle('hidden', !(session && profile));
   if (!session) $('renameBox').classList.add('hidden');
@@ -3291,15 +4137,17 @@ function renderAccount() {
     if (!session) return openAuth('in');
     await sbc.auth.signOut(); toast(t('authLoggedOut'));
   };
-  $('cabTgNote').classList.toggle('hidden', canBuy());
+  const accEmpty = $('cabAccEmpty');
+  if (accEmpty) accEmpty.classList.toggle('hidden', canBuy());
+  try { updateCabInfo(); } catch {}
 }
 if (sbc) {
-  sbc.auth.getSession().then(({ data }) => { session = data.session; renderAccount(); if (session) { loadMyKeys(); loadProfile(); if (location.hash === '#/admin') openAdmin(); } });
+  sbc.auth.getSession().then(({ data }) => { session = data.session; renderAccount(); try { refreshPromoAccess(true); } catch {} if (session) { loadMyKeys(); loadProfile(); if (location.hash === '#/admin') openAdmin(); } });
   sbc.auth.onAuthStateChange((event, sess) => {
     session = sess;
     renderAccount();
     if (event === 'PASSWORD_RECOVERY') { recovery = true; location.hash = '#/cabinet'; openAuth('reset'); }
-    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') { loadMyKeys(); loadProfile(); if (location.hash === '#/admin') openAdmin(); }
+    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') { try { refreshPromoAccess(true); } catch {} loadMyKeys(); loadProfile(); if (location.hash === '#/admin') openAdmin(); }
   });
 }
 
@@ -3742,10 +4590,15 @@ function renderCosmetics() {
     grid.innerHTML = `<p class="text-sm px-2" style="color:var(--muted2)">${esc(t('cosEmpty'))}</p>`;
     return;
   }
-  const list = cosCatalog.filter(c => cosFilter === 'all' || (cosFilter === 'winter' ? c.collection === 'winter' : c.slot === cosFilter));
+  const list = cosCatalog.filter(c =>
+    cosFilter === 'all' ? true :
+    cosFilter === 'owned' ? cosOwned.has(c.id) :
+    cosFilter === 'winter' ? c.collection === 'winter' :
+    c.slot === cosFilter
+  );
   grid.innerHTML = '';
   if (!list.length) {
-    grid.innerHTML = `<p class="text-sm px-2" style="color:var(--muted2)">${esc(t('cosEmpty'))}</p>`;
+    grid.innerHTML = `<p class="text-sm px-2" style="color:var(--muted2)">${esc(cosFilter === 'owned' ? t('cosOwnedEmpty') : t('cosEmpty'))}</p>`;
     return;
   }
   list.forEach(c => {
@@ -3857,11 +4710,12 @@ async function buyCosmetic(c, btn) {
   finally { btn.disabled = false; }
 }
 
-document.querySelectorAll('#cosTabs [data-cos]').forEach(b => b.onclick = () => {
-  cosFilter = b.dataset.cos;
-  document.querySelectorAll('#cosTabs [data-cos]').forEach(x => x.classList.toggle('active', x === b));
+function setCosFilter(f) {
+  cosFilter = f;
+  document.querySelectorAll('#cosTabs [data-cos]').forEach(x => x.classList.toggle('active', x.dataset.cos === f));
   renderCosmetics();
-});
+}
+document.querySelectorAll('#cosTabs [data-cos]').forEach(b => b.onclick = () => setCosFilter(b.dataset.cos));
 
 /* ============ 3D-ОГЛЯД КОСМЕТИКИ ============ */
 let threeLoader = null;
@@ -4231,6 +5085,7 @@ $('admLoginBtn').onclick = async () => {
     if (res.status === 429) { $('admLoginMsg').textContent = t('tooMany'); return; }
     if (!res.ok || !d.token) { $('admLoginMsg').textContent = t('admWrong'); return; }
     adminToken = d.token; sessionStorage.setItem('zv_admin_token', adminToken);
+    try { refreshPromoAccess(true); } catch {}
     $('admPass').value = ''; $('admLoginMsg').textContent = '';
     openAdmin();
   } catch { $('admLoginMsg').textContent = t('conn_error'); }
@@ -4240,6 +5095,8 @@ $('admPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('admLog
 $('admLogout').onclick = () => {
   adminToken = ''; sessionStorage.removeItem('zv_admin_token');
   isAdminRole = false; lastAnalytics = null;
+  if (promoAccess) promoAccess = { admin: false, owner: false, promos: [] };
+  try { refreshPromoAccess(true); } catch {}
   openAdmin();
 };
 $('admRefresh').onclick = () => openAdmin();
@@ -4315,8 +5172,9 @@ function renderAnalytics(d) {
     </div>`;
   let html = d.promos.map(promoCard).join('');
   if (isAdminRole && d.noPromo) html += promoCard({ code: t('noPromo'), discount_percent: 0, owner: '', count: d.noPromo.count, revenue: d.noPromo.revenue });
-  $('promoStats').innerHTML = html || `<p class="text-sm" style="color:var(--muted2)">${t('noPromos')}</p>`;
-  if (isAdminRole) { renderGenTariffs(); renderLicFilter(); }
+  const ps = $('promoStats');
+  if (ps) ps.innerHTML = html || `<p class="text-sm" style="color:var(--muted2)">${t('noPromos')}</p>`;
+  if (isAdminRole) { renderGenTariffs(); renderLicFilter(); try { renderCabPromo(); } catch {} }
 }
 
 /* генератор */
@@ -5183,19 +6041,257 @@ SECTIONS.advent = 'advent';
 loadAdvent();
 (function hookLang() { const orig = applyLang; applyLang = function () { const r = orig.apply(this, arguments); try { renderAdvent(); } catch {} return r; }; })();
 
+
+/* ============ CABINET (Zontas shell) ============ */
+let cabTab = 'account';
+function mountCabinetSections() {
+  const map = { advent: 'cabDailyHost', cosmetics: 'cabCosmeticsHost', configs: 'cabConfigsHost' };
+  Object.keys(map).forEach(id => {
+    const node = $(id), host = $(map[id]);
+    if (node && host && node.parentElement !== host) host.appendChild(node);
+  });
+}
+function setCabTab(tab, opts = {}) {
+  if (tab === 'config' || tab === 'configs') tab = 'market';
+  const pane = document.querySelector(`.dz-pane[data-pane="${tab}"]`);
+  if (!pane) tab = 'account';
+  cabTab = tab;
+  document.querySelectorAll('.dz-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tab));
+  document.querySelectorAll('[data-cab]').forEach(b => b.classList.toggle('active', b.dataset.cab === tab));
+  if (!opts.silent) {
+    const target = tab === 'account' ? '#/cabinet' : `#/cabinet/${tab}`;
+    if (location.hash !== target) history.replaceState(null, '', target);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (tab === 'balance' && canBuy() && !wallet) loadWallet();
+  if (tab === 'products') renderCabProducts();
+  if (tab === 'cosmetics') {
+    if (canBuy()) setCosFilter('owned'); else setCosFilter('all');
+    try { loadCosmetics(); } catch {}
+  }
+  if (tab === 'market') { try { loadConfigs(); } catch {} }
+  if (tab === 'daily') { try { loadAdvent(); } catch {} }
+}
+document.querySelectorAll('[data-cab]').forEach(b => b.onclick = () => setCabTab(b.dataset.cab));
+document.querySelectorAll('[data-cab-login]').forEach(b => b.onclick = () => openAuth('in'));
+
+function updateCabInfo() {
+  if (!$('cabInfoEmail')) return;
+  const email = session && session.user ? session.user.email : '';
+  const created = (profile && profile.created_at) || (session && session.user ? session.user.created_at : null);
+  const tgU = profile && profile.tg_username;
+  const k = (typeof myKeys !== 'undefined' && myKeys && myKeys.length) ? myKeys[0] : null;
+  $('cabInfoEmail').textContent = email || '—';
+  $('cabInfoCreated').textContent = created ? dateStr(created) : '—';
+  $('cabInfoTg').textContent = tgU ? '@' + tgU : t('cabNotBound');
+  $('cabInfo2fa').textContent = t('cabNotEnabled');
+  let sub = t('cabNoKey');
+  if (k) sub = k.forever ? t('keyForever') : (k.expires_at ? tf('keyUntil', { date: dateStr(k.expires_at) }) : tariffLabel(k.tariff_days));
+  $('cabInfoSubValue').textContent = sub;
+  $('cabInfoHwid').textContent = k ? (k.hwid_bound ? t('cabBound') : t('cabFree')) : '—';
+  const active = !!(k && (k.activated_at || k.forever));
+  const pill = $('cabStatusPill');
+  if (pill) { pill.textContent = active ? t('cabActive') : t('cabInactive'); pill.className = 'dz-pill' + (active ? ' ok' : ''); }
+}
+function renderCabProducts() {
+  const g = $('cabProductsGrid'); if (!g) return;
+  g.innerHTML = TARIFFS.map(tr => {
+    const hot = tr.id === 90;
+    const days = typeof tr.id === 'number' && tr.id > 0 ? tr.id : 0;
+    const perDay = days ? (Number(priceOf(tr.id)) / days).toFixed(2) : null;
+    return `<div class="dz-prod${hot ? ' hot' : ''}">
+      ${hot ? `<span class="dz-prod-tag">${t('popular')}</span>` : ''}
+      <h3>${esc(tariffLabel(tr.id))}</h3>
+      <div class="dz-prod-price">${money(priceOf(tr.id), currency)}${perDay ? ` <small>/ ${money(+perDay, currency)}</small>` : ''}</div>
+      <ul>
+        <li>${t('bAll')}</li>
+        <li>${tr.id === 0 ? t('bLife') : t('bUpd')}</li>
+        <li>${t('bSupport')}</li>
+      </ul>
+      <button type="button" data-plan="${tr.id}" class="btn-accent">${t('buy')}</button>
+    </div>`;
+  }).join('');
+  g.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => {
+    const found = TARIFFS.find(x => String(x.id) === b.dataset.plan);
+    if (found) selectedTariff = found;
+    openSheet('checkout');
+  });
+}
+/* ============ PROMO ACCESS / ADMIN REVENUE ============ */
+let promoAccess = { admin: false, owner: false, promos: [] };
+let promoAccessBusy = false, promoAccessAt = 0, promoAccessTimer = 0;
+
+function promoIsAdmin() { return !!(promoAccess.admin || isAdminRole); }
+function promoIsOwner() { return !!(promoIsAdmin() || promoAccess.owner || (lastAnalytics && lastAnalytics.role === 'owner')); }
+
+function renderPromoAccess() {
+  const admin = promoIsAdmin(), owner = promoIsOwner();
+  document.querySelectorAll('[data-cab="promo"]').forEach(b => b.classList.toggle('hidden', !admin));
+  document.querySelectorAll('[data-cab="earn"]').forEach(b => b.classList.toggle('hidden', !owner));
+  if ((cabTab === 'promo' && !admin) || (cabTab === 'earn' && !owner)) setCabTab('account');
+  if (admin) { try { renderCabPromo(); } catch {} }
+}
+
+async function refreshPromoAccess(force) {
+  if (!force && promoAccessBusy) return;
+  if (!force && Date.now() - promoAccessAt < 2500) { renderPromoAccess(); return; }
+  promoAccessBusy = true;
+  let next = null;
+  try {
+    const res = await postJson(`${API_BASE}/my-promo`, authBody());
+    if (res.ok) next = await res.json();
+  } catch {}
+  promoAccessBusy = false;
+  promoAccessAt = Date.now();
+  if (next) promoAccess = { admin: !!next.admin, owner: !!next.owner, promos: next.promos || [] };
+  else if (isAdminRole) promoAccess = { ...promoAccess, admin: true, owner: true };
+  renderPromoAccess();
+  if (promoIsAdmin() && (!lastAnalytics || lastAnalytics.role !== 'admin')) {
+    loadAnalytics().then(() => { try { renderCabPromo(); } catch {} }).catch(() => {});
+  }
+}
+
+function renderCabPromo() {
+  const box = $('cabPromoKpis'), list = $('cabPromoList');
+  if (!box || !list) return;
+  const d = lastAnalytics;
+  if (!d || d.role !== 'admin') {
+    box.innerHTML = '';
+    list.innerHTML = `<p class="text-sm" style="color:var(--muted2)">${t('cabPromoNone')}</p>`;
+    return;
+  }
+  const total = Number(d.total && d.total.revenue) || 0;
+  const count = Number(d.total && d.total.count) || 0;
+  const no = Number(d.noPromo && d.noPromo.revenue) || 0;
+  const noCount = Number(d.noPromo && d.noPromo.count) || 0;
+  const withPromo = Math.max(0, total - no);
+  const promos = d.promos || [];
+  box.innerHTML = [
+    [t('cabPromoTotal'), fmt0(total)],
+    [t('cabPromoWithPromo'), fmt0(withPromo)],
+    [t('cabPromoNoPromoRevenue'), fmt0(no)],
+    [t('cabPromoSales'), String(count)],
+  ].map(([label, val], i) => `<div class="dz-promo-kpi${i === 1 ? ' accent' : ''}"><span>${label}</span><b>${val}</b></div>`).join('');
+
+  const row = (p, noPromo) => `
+    <div class="dz-promo-item">
+      <div class="dz-promo-item-main">
+        <b>${esc(p.code)}${p.discount_percent ? ` · −${esc(p.discount_percent)}%` : ''}</b>
+        <span>${noPromo ? t('cabPromoNoPromoRevenue') : `${t('cabPromoOwner')}: <span class="dz-promo-item-owner">${p.owner ? esc(p.owner) : t('cabPromoUnbound')}</span>`}</span>
+      </div>
+      <div class="dz-promo-item-num"><b>${p.count}</b><span>${fmt(p.revenue)}</span></div>
+      ${noPromo ? '' : `<button type="button" class="btn-ghost px-3 py-2 text-xs shrink-0" data-bind="${esc(p.code)}">${t('cabPromoBindRow')}</button>`}
+    </div>`;
+  let html = promos.map(p => row(p, false)).join('');
+  html += row({ code: t('noPromo'), discount_percent: 0, owner: '', count: noCount, revenue: no }, true);
+  list.innerHTML = html;
+  list.querySelectorAll('[data-bind]').forEach(b => b.onclick = () => {
+    const code = $('cabPromoBindCode'), owner = $('cabPromoBindOwner');
+    if (code) code.value = b.dataset.bind;
+    if (owner) { owner.focus(); owner.select(); }
+  });
+}
+
+$('cabPromoRefresh') && ($('cabPromoRefresh').onclick = async () => {
+  const ok = await loadAnalytics();
+  if (ok) { try { renderCabPromo(); } catch {} }
+});
+$('cabPromoBindBtn') && ($('cabPromoBindBtn').onclick = async () => {
+  const codeEl = $('cabPromoBindCode'), ownerEl = $('cabPromoBindOwner');
+  const msg = $('cabPromoBindMsg'), btn = $('cabPromoBindBtn');
+  const code = (codeEl.value || '').trim().toUpperCase();
+  const owner = (ownerEl.value || '').trim();
+  const setMsg = (txt, bad) => { msg.style.color = bad ? '#ff9a9a' : '#8ef0b3'; msg.textContent = txt; };
+  if (!code || !owner) return setMsg(t('cabPromoBindNeed'), true);
+  btn.disabled = true;
+  try {
+    const res = await postJson(`${API_BASE}/promo-admin`, authBody({ action: 'bind', code, owner }));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || '');
+    setMsg(tf('cabPromoBindOk', { code: data.code || code, owner: data.label || owner }), false);
+    ownerEl.value = '';
+    await loadAnalytics();
+    try { renderCabPromo(); } catch {}
+  } catch { setMsg(t('cabPromoBindErr'), true); }
+  finally { btn.disabled = false; }
+});
+
+/* кабинет сам проверяет доступ к промокодам/заработку после входа */
+(function hookPromoAccess() {
+  const orig = renderAccount;
+  renderAccount = function () {
+    const r = orig.apply(this, arguments);
+    clearTimeout(promoAccessTimer);
+    promoAccessTimer = setTimeout(() => { try { refreshPromoAccess(); } catch {} }, 350);
+    return r;
+  };
+})();
+
+$('cab2faBtn') && ($('cab2faBtn').onclick = () => toast(t('cab2faSoon')));
+$('cabTgBtn') && ($('cabTgBtn').onclick = () => {
+  if (inTg && tg.openTelegramLink) tg.openTelegramLink('https://t.me/zontasvisuals');
+  else window.open('https://t.me/zontasvisuals', '_blank');
+});
+$('cabNewConfigBtn') && ($('cabNewConfigBtn').onclick = () => {
+  setCabTab('earn');
+  setTimeout(() => { if ($('auForm')) $('auForm').classList.remove('hidden'); }, 120);
+});
+$('cabPromoBtn') && ($('cabPromoBtn').onclick = async () => {
+  const code = ($('cabPromoInput').value || '').trim().toUpperCase();
+  const box = $('cabPromoResult');
+  if (!code) { box.className = 'dz-promo-result'; return; }
+  box.className = 'dz-promo-result show';
+  box.textContent = '…';
+  try {
+    const res = await postJson(`${API_BASE}/check-promo`, buyerBody({ code }));
+    const data = await res.json();
+    if (data.valid) {
+      box.className = 'dz-promo-result show ok';
+      box.textContent = tf('cabPromoOk', { code: data.code, discount: data.discount_percent });
+      appliedPromo = data.code; discount = data.discount_percent;
+    } else {
+      box.className = 'dz-promo-result show bad';
+      box.textContent = t('cabPromoBad');
+    }
+  } catch {
+    box.className = 'dz-promo-result show bad';
+    box.textContent = t('cabPromoErr');
+  }
+});
+document.querySelectorAll('#cabCfgGrid .dz-check input').forEach(inp => {
+  inp.onchange = () => inp.closest('.dz-check').classList.toggle('on', inp.checked);
+});
+$('cabCfgDownload') && ($('cabCfgDownload').onclick = () => {
+  const name = ($('cabCfgName').value || 'zontas-config').trim().replace(/[^A-Za-z0-9_-]+/g, '-').slice(0, 40) || 'zontas-config';
+  const mods = {};
+  document.querySelectorAll('#cabCfgGrid input:checked').forEach(i => mods[i.value] = true);
+  const cfg = { name, client: 'Zontas Visuals', version: 1, created: new Date().toISOString(), modules: mods };
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const msg = $('cabCfgMsg'); if (msg) msg.textContent = t('cabCfgSaved');
+});
+$('cabCfgReset') && ($('cabCfgReset').onclick = () => {
+  document.querySelectorAll('#cabCfgGrid input').forEach((inp, i) => { inp.checked = i < 3 || inp.value === 'cosmetics' || inp.value === 'music'; inp.closest('.dz-check').classList.toggle('on', inp.checked); });
+  const msg = $('cabCfgMsg'); if (msg) msg.textContent = '';
+});
+
 /* ============ INIT ============ */
 (function init() {
   let savedTheme = null;
   try { savedTheme = localStorage.getItem('zv_theme'); } catch {}
-  if (savedTheme) setTheme(savedTheme);
+  if (savedTheme) setTheme(savedTheme === 'violet' || savedTheme === 'zontas' ? 'zontas' : savedTheme);
   else {
     const saved = JSON.parse(localStorage.getItem('zv_accent') || 'null');   // стара збережена кнопка кольору
-    if (saved) setAccent(saved.hex, saved.rgb, saved.c2); else setTheme('violet');
+    if (saved) setAccent(saved.hex, saved.rgb, saved.c2); else setTheme('zontas');
   }
   renderStarPicker();
   loadReviewStatus();
   loadStats(); setInterval(loadStats, 60000);
-  loadAnalytics(); // показує посилання «Адмінка», якщо є доступ
+  loadAnalytics().finally(() => { try { refreshPromoAccess(true); } catch {} }); // доступ к админке и промокодам
   loadPrices().finally(() => { try { applyLang(); } catch (e) { console.error(e); } route(); });
 })();
 </script>
