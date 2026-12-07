@@ -46,7 +46,7 @@ export default async function handler(req, res) {
   const currency = PRICE_TABLE[req.body?.currency] ? req.body.currency : 'RUB';
 
   const { data: promos, error: pErr } = await sb
-    .from('promo_codes').select('code, discount_percent, owner_username');
+    .from('promo_codes').select('*');
   if (pErr) return res.status(500).json({ error: pErr.message });
 
   const { data: rawRows, error: rErr } = await sb
@@ -63,7 +63,8 @@ export default async function handler(req, res) {
       promos: promos.map(p => ({
         code: p.code,
         discount_percent: p.discount_percent,
-        owner: p.owner_username,
+        owner: p.owner_label || p.owner_username || (p.owner_uid ? `UID ${p.owner_uid}` : null),
+        owner_uid: p.owner_uid || null,
         ...summarize(rows.filter(r => r.promo_code === p.code)),
       })),
       noPromo: summarize(rows.filter(r => !r.promo_code)),
@@ -74,7 +75,11 @@ export default async function handler(req, res) {
 
   // Владелец промокода видит только свои промокоды
   const username = String(user.username || '').toLowerCase();
-  const own = promos.filter(p => username && String(p.owner_username || '').toLowerCase() === username);
+  const uid = String(user.id || '').startsWith('acc:') ? String(user.id).slice(4) : '';
+  const own = promos.filter(p =>
+    (username && [p.owner_username, p.owner_label].some(n => String(n || '').toLowerCase() === username)) ||
+    (uid && (String(p.owner_uid || '') === uid || String(p.owner_username || '') === uid))
+  );
   if (!own.length) return res.status(403).json({ error: 'Нет доступа' });
 
   const codes = own.map(p => p.code);
