@@ -1981,6 +1981,7 @@
       </div>
       <button id="cryptoBtn" class="btn-accent w-full py-4 mt-6" data-i18n="payCrypto"></button>
       <button id="coinsBtn" class="btn-ghost w-full py-4 mt-2.5 hidden flex items-center justify-center gap-2"><span class="coin">Z</span><span id="coinsLabel"></span></button>
+      <button id="phonepeBtn" class="btn-ghost w-full py-4 mt-2.5" data-i18n="payPhonePe"></button>
       <p id="payTgNote" class="text-xs mt-3 text-center hidden" style="color:var(--muted2)" data-i18n="payTgNote"></p>
       <div id="resultBox" class="hidden mt-6 pt-5" style="border-top:1px solid var(--hair)">
         <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="keyLabel"></div>
@@ -2122,6 +2123,8 @@
 })();
 /* ============ CONFIG ============ */
 const API_BASE = '/api';
+/* Вставь сюда ссылку на оплату PhonePe (payment link / merchant page). Пока пусто — кнопка показывает уведомление. */
+const PHONEPE_URL = '';
 let LAUNCHER_URL = null; /* gated: ссылку выдаёт только сервер после проверки ключа */ // пряме посилання на лаунчер (змінна LAUNCHER_URL у Vercel)
 const TARIFFS = [
   { id: 30 }, { id: 60 }, { id: 90 }, { id: 180 }, { id: 0 }, { id: 'beta' },
@@ -3256,6 +3259,15 @@ const BANNER_I18N = {
 };
 Object.keys(BANNER_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], BANNER_I18N[l]); });
 
+/* PhonePe checkout button */
+const PHONEPE_I18N = {
+  uk: { payPhonePe: 'Оплатити через PhonePe', phonepe_soon: 'Оплата через PhonePe скоро буде доступна' },
+  ru: { payPhonePe: 'Оплатить через PhonePe', phonepe_soon: 'Оплата через PhonePe скоро будет доступна' },
+  en: { payPhonePe: 'Pay with PhonePe', phonepe_soon: 'PhonePe checkout will be available soon' },
+  pl: { payPhonePe: 'Zapłać przez PhonePe', phonepe_soon: 'Płatność przez PhonePe wkrótce' }
+};
+Object.keys(PHONEPE_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], PHONEPE_I18N[l]); });
+
 
 
 
@@ -3538,6 +3550,10 @@ $('cryptoBtn').onclick = async () => {
     pollInvoice(data.invoice_id);
   } catch (e) { toast(e.message || t('pay_error')); }
   finally { btn.disabled = false; btn.textContent = t('payCrypto'); }
+};
+$('phonepeBtn').onclick = () => {
+  if (!PHONEPE_URL) return toast(t('phonepe_soon'));
+  if (tg && inTg) tg.openLink(PHONEPE_URL); else window.open(PHONEPE_URL, '_blank');
 };
 function pollInvoice(invoiceId) {
   const started = Date.now();
@@ -5029,7 +5045,7 @@ async function loadReviewStatus() {
   const form = $('reviewForm'), thanks = $('reviewThanks');
   if (!inTg) { form.classList.add('hidden'); thanks.classList.add('hidden'); return; }
   try {
-    const res = await postJson(`${API_BASE}/review-status`, { initData: tg.initData });
+    const res = await postJson(`${API_BASE}/reviews`, { action: 'status', initData: tg.initData });
     if (!res.ok) { form.classList.add('hidden'); thanks.classList.add('hidden'); return; }
     const d = await res.json();
     form.classList.toggle('hidden', !(d.bought && !d.reviewed));
@@ -6138,7 +6154,7 @@ async function refreshPromoAccess(force) {
   promoAccessBusy = true;
   let next = null;
   try {
-    const res = await postJson(`${API_BASE}/my-promo`, authBody());
+    const res = await postJson(`${API_BASE}/promo-admin`, authBody({ action: 'access' }));
     if (res.ok) next = await res.json();
   } catch {}
   promoAccessBusy = false;
