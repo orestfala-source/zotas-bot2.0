@@ -1981,7 +1981,7 @@
       </div>
       <button id="cryptoBtn" class="btn-accent w-full py-4 mt-6" data-i18n="payCrypto"></button>
       <button id="coinsBtn" class="btn-ghost w-full py-4 mt-2.5 hidden flex items-center justify-center gap-2"><span class="coin">Z</span><span id="coinsLabel"></span></button>
-      <button id="phonepeBtn" class="btn-ghost w-full py-4 mt-2.5" data-i18n="payPhonePe"></button>
+      <button id="funpayBtn" class="btn-ghost w-full py-4 mt-2.5" data-i18n="payFunpay"></button>
       <p id="payTgNote" class="text-xs mt-3 text-center hidden" style="color:var(--muted2)" data-i18n="payTgNote"></p>
       <div id="resultBox" class="hidden mt-6 pt-5" style="border-top:1px solid var(--hair)">
         <div class="text-xs mb-2" style="color:var(--muted)" data-i18n="keyLabel"></div>
@@ -2123,8 +2123,18 @@
 })();
 /* ============ CONFIG ============ */
 const API_BASE = '/api';
-/* Вставь сюда ссылку на оплату PhonePe (payment link / merchant page). Пока пусто — кнопка показывает уведомление. */
-const PHONEPE_URL = '';
+/* FunPay: кнопка в оформлении открывает лот выбранного тарифа. */
+const FUNPAY_LOTS = {
+  30: 'https://funpay.com/uk/lots/offer?id=84404494',
+  60: 'https://funpay.com/uk/lots/offer?id=84404674',
+  90: 'https://funpay.com/uk/lots/offer?id=84404842',
+  180: 'https://funpay.com/uk/lots/offer?id=84405187',
+  0: 'https://funpay.com/uk/lots/offer?id=84405409'
+};
+function funpayUrl(id) {
+  if (id === 'beta') id = 0;
+  return FUNPAY_LOTS[id] || '';
+}
 let LAUNCHER_URL = null; /* gated: ссылку выдаёт только сервер после проверки ключа */ // пряме посилання на лаунчер (змінна LAUNCHER_URL у Vercel)
 const TARIFFS = [
   { id: 30 }, { id: 60 }, { id: 90 }, { id: 180 }, { id: 0 }, { id: 'beta' },
@@ -3259,14 +3269,14 @@ const BANNER_I18N = {
 };
 Object.keys(BANNER_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], BANNER_I18N[l]); });
 
-/* PhonePe checkout button */
-const PHONEPE_I18N = {
-  uk: { payPhonePe: 'Оплатити через PhonePe', phonepe_soon: 'Оплата через PhonePe скоро буде доступна' },
-  ru: { payPhonePe: 'Оплатить через PhonePe', phonepe_soon: 'Оплата через PhonePe скоро будет доступна' },
-  en: { payPhonePe: 'Pay with PhonePe', phonepe_soon: 'PhonePe checkout will be available soon' },
-  pl: { payPhonePe: 'Zapłać przez PhonePe', phonepe_soon: 'Płatność przez PhonePe wkrótce' }
+/* FunPay checkout button */
+const FUNPAY_I18N = {
+  uk: { payFunpay: 'Купити через FunPay', funpay_soon: 'Посилання FunPay не налаштоване' },
+  ru: { payFunpay: 'Купить через FunPay', funpay_soon: 'Ссылка FunPay не настроена' },
+  en: { payFunpay: 'Buy via FunPay', funpay_soon: 'FunPay link is not configured' },
+  pl: { payFunpay: 'Kup przez FunPay', funpay_soon: 'Link FunPay nie jest skonfigurowany' }
 };
-Object.keys(PHONEPE_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], PHONEPE_I18N[l]); });
+Object.keys(FUNPAY_I18N).forEach(l => { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], FUNPAY_I18N[l]); });
 
 
 
@@ -3551,9 +3561,10 @@ $('cryptoBtn').onclick = async () => {
   } catch (e) { toast(e.message || t('pay_error')); }
   finally { btn.disabled = false; btn.textContent = t('payCrypto'); }
 };
-$('phonepeBtn').onclick = () => {
-  if (!PHONEPE_URL) return toast(t('phonepe_soon'));
-  if (tg && inTg) tg.openLink(PHONEPE_URL); else window.open(PHONEPE_URL, '_blank');
+$('funpayBtn').onclick = () => {
+  const url = funpayUrl(selectedTariff && selectedTariff.id);
+  if (!url) return toast(t('funpay_soon'));
+  if (tg && inTg) tg.openLink(url); else window.open(url, '_blank');
 };
 function pollInvoice(invoiceId) {
   const started = Date.now();
