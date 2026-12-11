@@ -7,6 +7,7 @@ import { authorAction } from '../lib/authors.js';
 import { marketAction, launcherPackUrl, launcherModUrl } from '../lib/market.js';
 import { cosmeticAction } from '../lib/cosmetics.js';
 import { adventState, adventOpen } from '../lib/promo.js';
+import { subscriptionState, cardsState, cardsOpen, syncSubscriptionsFromKeys } from '../lib/subscriptions.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -32,6 +33,31 @@ export default async function handler(req, res) {
   if (action) {
     try {
       if (action === 'wallet') return res.json(await walletInfo(buyer));
+      // підписка на акаунт (замість списку ключів)
+      if (action === 'subscription') {
+        await syncSubscriptionsFromKeys(buyer);
+        return res.json(await subscriptionState(buyer));
+      }
+      // щоденні картки: 3 відкриття на день
+      if (action === 'cards') return res.json(await cardsState(buyer));
+      if (action === 'card_open') {
+        if (await limited(req, res, 'cards', 40, 3600)) return;
+        await mergeWallets(buyer);
+        const r = await cardsOpen(buyer);
+        return r && r.ok ? res.json(r) : res.status(400).json(r || { error: 'error' });
+      }
+      // прив'язка ніка Minecraft до акаунта (косметика одягається за ніком)
+      if (action === 'nick_bind') {
+        if (await limited(req, res, 'nick-bind', 30, 3600)) return;
+        if (!buyer.uid) return res.status(401).json({ error: 'need_account' });
+        const nick = String(req.body.nick || '').trim().toLowerCase().slice(0, 16);
+        if (!/^[a-z0-9_]{3,16}$/.test(nick)) return res.status(400).json({ error: 'bad_nick' });
+        const { data: taken } = await sb.from('zv_profiles').select('user_id')
+          .ilike('mc_nick', nick).neq('user_id', buyer.uid).maybeSingle();
+        if (taken) return res.status(409).json({ error: 'nick_taken' });
+        await sb.from('zv_profiles').update({ mc_nick: nick }).eq('user_id', buyer.uid);
+        return res.json({ ok: true, nickname: nick });
+      }
       // адвент-календар (1–25 грудня): стан і відкриття дверцят; нагорода рахується в базі
       if (action === 'advent') return res.json(await adventState(buyer));
       if (action === 'advent_open') {
@@ -64,8 +90,8 @@ export default async function handler(req, res) {
         if (action !== 'my_items' && await limited(req, res, 'market', 60, 3600)) return;
         return await marketAction(action, req.body, buyer, res);
       }
-      if (action === 'cosmetic_owned' || action === 'cosmetic_buy') {
-        if (action === 'cosmetic_buy' && await limited(req, res, 'cosmetic-buy', 30, 3600)) return;
+      if (['cosmetic_owned', 'cosmetic_buy', 'cosmetic_wear'].includes(action)) {
+        if (action !== 'cosmetic_owned' && await limited(req, res, 'cosmetic-buy', 60, 3600)) return;
         return await cosmeticAction(action, req.body, buyer, res);
       }
       if (action.startsWith('author_')) {
@@ -87,6 +113,9 @@ export default async function handler(req, res) {
       await sb.from('licenses').update({ user_id: buyer.uid }).eq('tg_id', buyer.tg.id).is('user_id', null);
     } catch (e) { console.warn('[my-keys] tg link', e); }
   }
+
+  // ключі, куплені поза сайтом, теж дають підписку
+  await syncSubscriptionsFromKeys(buyer);
 
   let q;
   if (buyer.kind === 'account') {
@@ -119,13 +148,15 @@ export default async function handler(req, res) {
 
   const now = Date.now();
   const alive = (data || []).filter(k => !k.expires_at || new Date(k.expires_at).getTime() > now);
+  // прихований license підписки не показуємо як окремий ключ
+  const visible = alive.filter(k => k.source !== 'subscription');
 
   // рейтинг шахи / карти: лаунчер закріплює нік за ключем (licenses.nickname),
   // а рахує рейтинг у zv_chess_rating / zv_card_rating
-  const nickOf = {}, chess = {}, cards = {};
-  if (alive.length) {
+  const nickOf = {}, chess = {}, cardRatings = {};
+  if (visible.length) {
     try {
-      const { data: nn } = await sb.from('licenses').select('key_string, nickname').in('key_string', alive.map(k => k.key_string));
+      const { data: nn } = await sb.from('licenses').select('key_string, nickname').in('key_string', visible.map(k => k.key_string));
       (nn || []).forEach(r => { if (r.nickname) nickOf[r.key_string] = r.nickname; });
       const nicks = [...new Set(Object.values(nickOf))];
       if (nicks.length) {
@@ -134,17 +165,17 @@ export default async function handler(req, res) {
           sb.from('zv_card_rating').select('nick, rating, games, wins').in('nick', nicks),
         ]);
         (c1.data || []).forEach(r => { chess[r.nick] = r; });
-        (c2.data || []).forEach(r => { cards[r.nick] = r; });
+        (c2.data || []).forEach(r => { cardRatings[r.nick] = r; });
       }
     } catch (e) { console.warn('[my-keys] ratings', e); }
   }
   const one = (r) => ({ rating: r?.rating ?? 100, games: r?.games ?? 0, wins: r?.wins ?? 0 });
   const ratingOf = (key) => {
     const nick = nickOf[key];
-    return { nick: nick || null, chess: one(nick && chess[nick]), cards: one(nick && cards[nick]) };
+    return { nick: nick || null, chess: one(nick && chess[nick]), cards: one(nick && cardRatings[nick]) };
   };
 
-  const keys = alive
+  const keys = visible
     .map(k => ({
       rating: ratingOf(k.key_string),
       key: k.key_string,
@@ -157,5 +188,6 @@ export default async function handler(req, res) {
       hwid_reset_at: k.hwid_reset_at || null,
     }));
 
-  res.json({ keys });
+  const [subscription, cards] = await Promise.all([subscriptionState(buyer), cardsState(buyer)]);
+  res.json({ keys, subscription, cards });
 }

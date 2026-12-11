@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { accountFromToken, resolveBuyer } from '../lib/account.js';
 import { hasOtherActiveKey, keySellAmount, redeemKey, mergeWallets } from '../lib/wallet.js';
 import { getSettings } from '../lib/pricing.js';
+import { grantSubscription } from '../lib/subscriptions.js';
 import { limited } from '../lib/security.js';
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -59,6 +60,22 @@ export default async function handler(req, res) {
   const acc = await accountFromToken(req.body?.accessToken);
   if (acc && !lic.user_id) {
     await sb.from('licenses').update({ user_id: acc.uid, email: lic.email || acc.email }).eq('key_string', key).is('user_id', null);
+  }
+  // ключі FanPay продовжують працювати: активація видає/подовжує підписку АКАУНТА.
+  // Ключі, куплені на сайті (invoice_id), уже видали підписку при оплаті — не подвоюємо.
+  if (acc && !lic.invoice_id && (!lic.user_id || String(lic.user_id) === String(acc.uid))) {
+    const raw = Number(lic.tariff_days);
+    const days = lic.channel === 'beta' ? 0
+      : (Number.isFinite(raw) && raw > 0 ? raw : (raw === 0 ? 0 : 30));
+    try {
+      await grantSubscription({
+        uid: acc.uid,
+        channel: lic.channel === 'beta' ? 'beta' : 'stable',
+        days,
+        key,
+        source: 'key',
+      });
+    } catch (e) { console.warn('[activate] subscription', e); }
   }
 
   if (lic.expires_at && new Date(lic.expires_at) < now) {

@@ -1310,7 +1310,9 @@
       </div>
       <div id="cosKeyBox" class="glass-soft p-4 mt-8 hidden items-center gap-3 flex-wrap">
         <span class="text-xs font-semibold" style="color:var(--muted)" data-i18n="cosKeyLabel"></span>
-        <select id="cosKeySel" class="field px-3 py-2 text-sm" style="max-width:280px"></select>
+        <input id="cosNickInput" type="text" maxlength="16" spellcheck="false" placeholder="Nickname" class="field px-3 py-2 text-sm font-mono" style="max-width:200px" />
+        <button id="cosNickBtn" type="button" class="btn-accent px-4 py-2 text-sm" data-i18n="cosNickSave"></button>
+        <select id="cosKeySel" class="hidden"></select>
         <span class="text-xs" style="color:var(--muted2)" data-i18n="cosKeyHint"></span>
       </div>
       <div id="cosGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10"></div>
@@ -2739,6 +2741,75 @@ const EXTRA_ADVENT = {
 };
 Object.keys(EXTRA_ADVENT).forEach(l => Object.assign(I18N[l], EXTRA_ADVENT[l]));
 
+// Картки замість адвент-календаря (перекриває видимі тексти вище)
+const EXTRA_CARDS = {
+  uk: { advEyebrow: 'Щодня · 3 картки', advTitle: 'Картки Zontas',
+    advSub: 'Відкривай 3 картки щодня: монети ZC на баланс, особистий промокод на знижку (діє 24 години) або безкоштовний конфіг від креатора.',
+    advChipCoins: '1–25 ZC', advChipSale: 'промокод −5…20%', advNext: 'нові картки через {t}', advLast: 'картки оновляться опівночі',
+    advToday: 'відкрити', advSoon: 'закрито', advOpen: 'відкрити', advOnBalance: 'на балансі',
+    advProgress: 'Відкрито {n} з 3 сьогодні.', advLoginNote: 'Увійди в акаунт, щоб відкривати картки й забирати подарунки.',
+    advOver: 'На сьогодні картки закінчилися — повертайся завтра.', advErr: 'Не вдалося відкрити картку. Спробуй ще раз.',
+    advDayN: 'Картка', advCardTitle: 'Твоя картка', advCoinsGot: 'монет уже на твоєму балансі',
+    advSaleGot: 'знижка на будь-який тариф', advConfigGot: 'безкоштовний конфіг від креатора',
+    advCopy: 'Скопіювати', advCopied: 'Промокод скопійовано', advApply: 'Застосувати до покупки', advApplied: 'Промокод застосовано — обери тариф', advClose: 'Закрити' },
+  ru: { advEyebrow: 'Каждый день · 3 карточки', advTitle: 'Карточки Zontas',
+    advSub: 'Открывай 3 карточки каждый день: монеты ZC на баланс, личный промокод на скидку (действует 24 часа) или бесплатный конфиг от креатора.',
+    advChipCoins: '1–25 ZC', advChipSale: 'промокод −5…20%', advNext: 'новые карточки через {t}', advLast: 'карточки обновятся в полночь',
+    advToday: 'открыть', advSoon: 'закрыто', advOpen: 'открыть', advOnBalance: 'на балансе',
+    advProgress: 'Открыто {n} из 3 сегодня.', advLoginNote: 'Войди в аккаунт, чтобы открывать карточки и забирать подарки.',
+    advOver: 'На сегодня карточки закончились — возвращайся завтра.', advErr: 'Не удалось открыть карточку. Попробуй ещё раз.',
+    advDayN: 'Карточка', advCardTitle: 'Твоя карточка', advCoinsGot: 'монет уже на твоём балансе',
+    advSaleGot: 'скидка на любой тариф', advConfigGot: 'бесплатный конфиг от креатора',
+    advCopy: 'Скопировать', advCopied: 'Промокод скопирован', advApply: 'Применить к покупке', advApplied: 'Промокод применён — выбери тариф', advClose: 'Закрыть' },
+  en: { advEyebrow: 'Every day · 3 cards', advTitle: 'Zontas cards',
+    advSub: 'Open 3 cards a day: ZC coins on your balance, a personal discount code (valid 24 hours) or a free creator config.',
+    advChipCoins: '1–25 ZC', advChipSale: 'code −5…20%', advNext: 'new cards in {t}', advLast: 'cards refresh at midnight',
+    advToday: 'open', advSoon: 'locked', advOpen: 'open', advOnBalance: 'on balance',
+    advProgress: '{n} of 3 opened today.', advLoginNote: 'Sign in to open cards and collect gifts.',
+    advOver: 'No cards left today — come back tomorrow.', advErr: 'Could not open the card. Try again.',
+    advDayN: 'Card', advCardTitle: 'Your card', advCoinsGot: 'coins are already on your balance',
+    advSaleGot: 'off any plan', advConfigGot: 'free config from a creator',
+    advCopy: 'Copy', advCopied: 'Promo code copied', advApply: 'Apply to purchase', advApplied: 'Promo code applied — pick a plan', advClose: 'Close' },
+  pl: { advEyebrow: 'Codziennie · 3 karty', advTitle: 'Karty Zontas',
+    advSub: 'Otwieraj 3 karty dziennie: monety ZC na saldo, osobisty kod rabatowy (ważny 24 godziny) albo darmowy config od twórcy.',
+    advChipCoins: '1–25 ZC', advChipSale: 'kod −5…20%', advNext: 'nowe karty za {t}', advLast: 'karty odnowią się o północy',
+    advToday: 'otwórz', advSoon: 'zamknięte', advOpen: 'otwórz', advOnBalance: 'na saldzie',
+    advProgress: 'Otwarto {n} z 3 dzisiaj.', advLoginNote: 'Zaloguj się, aby otwierać karty i odbierać prezenty.',
+    advOver: 'Na dziś karty się skończyły — wróć jutro.', advErr: 'Nie udało się otworzyć karty. Spróbuj ponownie.',
+    advDayN: 'Karta', advCardTitle: 'Twoja karta', advCoinsGot: 'monet już na twoim saldzie',
+    advSaleGot: 'zniżki na dowolny plan', advConfigGot: 'darmowy config od twórcy',
+    advCopy: 'Kopiuj', advCopied: 'Kod skopiowany', advApply: 'Użyj przy zakupie', advApplied: 'Kod zastosowany — wybierz plan', advClose: 'Zamknij' },
+};
+Object.keys(EXTRA_CARDS).forEach(l => Object.assign(I18N[l], EXTRA_CARDS[l]));
+
+const EXTRA_COSACC = {
+  uk: { cosWear: 'Одягнути', cosUnwear: 'Зняти', cosWorn: 'одягнуто', cosWornOk: 'Косметику одягнуто ✓', cosUnwornOk: 'Косметику знято', cosFree: 'Отримати безкоштовно',
+    cosNickLabel: 'Твій нік у грі', cosNeedNick: 'Впиши нік Minecraft і натисни «Зберегти», щоб одягати косметику.', cosNeedAccount: 'Косметика прив’язана до акаунта — увійди в акаунт Zontas.', cosNotOwned: 'Спочатку отримай цю косметику.',
+    cosNickSave: 'Зберегти нік', cosNickSaved: 'Нік збережено ✓', cosNickTaken: 'Цей нік уже зайнятий іншим акаунтом.', cosNickBad: 'Нік: 3–16 символів, лише a–z, 0–9 та _.' },
+  ru: { cosWear: 'Надеть', cosUnwear: 'Снять', cosWorn: 'надето', cosWornOk: 'Косметика надета ✓', cosUnwornOk: 'Косметика снята', cosFree: 'Получить бесплатно',
+    cosNickLabel: 'Твой ник в игре', cosNeedNick: 'Впиши ник Minecraft и нажми «Сохранить», чтобы надевать косметику.', cosNeedAccount: 'Косметика привязана к аккаунту — войди в аккаунт Zontas.', cosNotOwned: 'Сначала получи эту косметику.',
+    cosNickSave: 'Сохранить ник', cosNickSaved: 'Ник сохранён ✓', cosNickTaken: 'Этот ник уже занят другим аккаунтом.', cosNickBad: 'Ник: 3–16 символов, только a–z, 0–9 и _.' },
+  en: { cosWear: 'Wear', cosUnwear: 'Remove', cosWorn: 'worn', cosWornOk: 'Cosmetic equipped ✓', cosUnwornOk: 'Cosmetic removed', cosFree: 'Claim for free',
+    cosNickLabel: 'Your in-game nick', cosNeedNick: 'Enter your Minecraft nick and press Save to wear cosmetics.', cosNeedAccount: 'Cosmetics belong to your account — sign in to Zontas.', cosNotOwned: 'Claim this cosmetic first.',
+    cosNickSave: 'Save nick', cosNickSaved: 'Nick saved ✓', cosNickTaken: 'This nick is already taken by another account.', cosNickBad: 'Nick: 3–16 chars, only a–z, 0–9 and _.' },
+  pl: { cosWear: 'Załóż', cosUnwear: 'Zdejmij', cosWorn: 'założone', cosWornOk: 'Kosmetyk założony ✓', cosUnwornOk: 'Kosmetyk zdjęty', cosFree: 'Odbierz za darmo',
+    cosNickLabel: 'Twój nick w grze', cosNeedNick: 'Wpisz nick Minecraft i nacisnij Zapisz, aby zakladac kosmetyki.', cosNeedAccount: 'Kosmetyki należą do konta — zaloguj się do Zontas.', cosNotOwned: 'Najpierw odbierz ten kosmetyk.',
+    cosNickSave: 'Zapisz nick', cosNickSaved: 'Nick zapisany ✓', cosNickTaken: 'Ten nick jest już zajęty przez inne konto.', cosNickBad: 'Nick: 3–16 znaków, tylko a–z, 0–9 i _.' },
+};
+Object.keys(EXTRA_COSACC).forEach(l => Object.assign(I18N[l], EXTRA_COSACC[l]));
+
+const EXTRA_SUB = {
+  uk: { myKeysTitle: 'Твоя підписка', myKeysHint: 'Підписка прив’язана до акаунта — у лаунчері достатньо увійти в акаунт Zontas. Нік прив’язується автоматично при запуску гри.',
+    subNone: 'Підписки немає. Оформи тариф — і лаунчер підхопить її автоматично.', subBuy: 'Оформити підписку', subActive: 'Активна', subKeys: 'Ключі' },
+  ru: { myKeysTitle: 'Твоя подписка', myKeysHint: 'Подписка привязана к аккаунту — в лаунчере достаточно войти в аккаунт Zontas. Ник привязывается автоматически при запуске игры.',
+    subNone: 'Подписки нет. Оформи тариф — и лаунчер подхватит её автоматически.', subBuy: 'Оформить подписку', subActive: 'Активна', subKeys: 'Ключи' },
+  en: { myKeysTitle: 'Your subscription', myKeysHint: 'The subscription is bound to your account — just sign in to Zontas in the launcher. Your nick is bound automatically when the game starts.',
+    subNone: 'No subscription yet. Pick a plan — the launcher will pick it up automatically.', subBuy: 'Get a subscription', subActive: 'Active', subKeys: 'Keys' },
+  pl: { myKeysTitle: 'Twoja subskrypcja', myKeysHint: 'Subskrypcja jest przypisana do konta — w launcherze wystarczy zalogować się do Zontas. Nick jest przypisywany automatycznie przy starcie gry.',
+    subNone: 'Brak subskrypcji. Wybierz plan — launcher odbierze ją automatycznie.', subBuy: 'Kup subskrypcję', subActive: 'Aktywna', subKeys: 'Klucze' },
+};
+Object.keys(EXTRA_SUB).forEach(l => Object.assign(I18N[l], EXTRA_SUB[l]));
+
 const EXTRA4 = {
   uk: { accRename: 'Змінити імʼя', renameLabel: 'Нове імʼя (логін для входу)', renameSave: 'Зберегти', renameHint: '3–16 символів: латиниця, цифри, _. Змінювати можна раз на 7 днів.',
     renameBad: 'Тільки латиниця, цифри і _, від 3 до 16 символів', renameTaken: 'Це імʼя вже зайняте', renameSoon: 'Імʼя можна змінювати раз на 7 днів', renameReserved: 'Це імʼя зарезервоване',
@@ -2887,7 +2958,7 @@ const COS_I18N = {
     cosLow: 'Недостатньо монет ZC — поповни баланс у кабінеті.',
     cosAlready: 'Ця косметика вже куплена для цього ключа.',
     cosKeyLabel: 'Ключ для покупки', cosKeyHint: 'Косметика прив’язується до вибраного ключа.',
-    cosHow: 'Після покупки предмет з’явиться в грі: Cosmetics → Wings / Bodywear / Headwear.',
+    cosHow: 'Після покупки предмет з’явиться в грі автоматично. Одягай і знімай його тут, на сайті — у грі розділ косметики більше не потрібен.',
     cosOfficial: 'Офіційний каталог Zontas · публікує команда',
     cosPreviewBtn: '3D-огляд', cosPreviewHint: 'Потягни, щоб повернути модель',
     cosPreviewClose: 'Закрити', cosPreviewErr: '3D-огляд не завантажився — спробуй пізніше.',
@@ -2903,7 +2974,7 @@ const COS_I18N = {
     cosLow: 'Недостаточно монет ZC — пополни баланс в кабинете.',
     cosAlready: 'Эта косметика уже куплена для этого ключа.',
     cosKeyLabel: 'Ключ для покупки', cosKeyHint: 'Косметика привязывается к выбранному ключу.',
-    cosHow: 'После покупки предмет появится в игре: Cosmetics → Wings / Bodywear / Headwear.',
+    cosHow: 'После покупки предмет появится в игре автоматически. Надевай и снимай его здесь, на сайте — раздел косметики в игре больше не нужен.',
     cosOfficial: 'Официальный каталог Zontas · публикует команда',
     cosPreviewBtn: '3D-обзор', cosPreviewHint: 'Потяни, чтобы повернуть модель',
     cosPreviewClose: 'Закрыть', cosPreviewErr: '3D-обзор не загрузился — попробуй позже.',
@@ -2919,7 +2990,7 @@ const COS_I18N = {
     cosLow: 'Not enough ZC coins — top up your balance in the cabinet.',
     cosAlready: 'This cosmetic is already owned for this key.',
     cosKeyLabel: 'Key for purchase', cosKeyHint: 'The cosmetic is bound to the selected key.',
-    cosHow: 'After purchase the item appears in-game: Cosmetics → Wings / Bodywear / Headwear.',
+    cosHow: 'After purchase the item appears in-game automatically. Wear and remove it here on the site — the in-game cosmetics section is no longer needed.',
     cosOfficial: 'Official Zontas catalog · published by the team',
     cosPreviewBtn: '3D preview', cosPreviewHint: 'Drag to rotate the model',
     cosPreviewClose: 'Close', cosPreviewErr: '3D preview failed to load — try again later.',
@@ -2935,7 +3006,7 @@ const COS_I18N = {
     cosLow: 'Za malo monet ZC — doładuj saldo w panelu.',
     cosAlready: 'Ten kosmetyk jest juz kupiony dla tego klucza.',
     cosKeyLabel: 'Klucz do zakupu', cosKeyHint: 'Kosmetyk zostanie przypisany do wybranego klucza.',
-    cosHow: 'Po zakupie przedmiot pojawi sie w grze: Cosmetics → Wings / Bodywear / Headwear.',
+    cosHow: 'Po zakupie przedmiot pojawi sie w grze automatycznie. Zakladaj i zdejmuj go tutaj, na stronie — sekcja kosmetykow w grze nie jest juz potrzebna.',
     cosOfficial: 'Oficjalny katalog Zontas · publikuje zespół',
     cosPreviewBtn: 'Podgląd 3D', cosPreviewHint: 'Przeciągnij, aby obrócić model',
     cosPreviewClose: 'Zamknij', cosPreviewErr: 'Podgląd 3D nie załadował się — spróbuj później.',
@@ -3630,7 +3701,7 @@ async function loadMyKeys() {
   renderAccount();
   if (!canBuy()) {
     keysVisible = false; $('myKeysSection').classList.add('hidden');
-    cosOwned = new Set(); cosKeys = []; cosKey = null; renderCosKey(); renderCosmetics();
+    cosOwned = new Set(); cosWorn = {}; cosNick = null; renderCosKey(); renderCosmetics();
     return;
   }
   try {
@@ -3641,7 +3712,7 @@ async function loadMyKeys() {
     $('myKeysSection').classList.remove('hidden');
     loadWallet(); loadAuthor(); loadMyItems().then(() => { if (lastConfigs) renderConfigs(lastConfigs); });
     loadMyCosmetics().then(() => renderCosmetics());
-    renderMyKeys(data.keys || []);
+    renderMyKeys(data.keys || [], data.subscription);
   } catch { keysVisible = false; $('myKeysSection').classList.add('hidden'); }
 }
 function keyRing(k) {
@@ -3668,11 +3739,24 @@ setInterval(tickCountdowns, 1000);
 let myKeys = [];
 // ціна скидання HWID = підписка на 30 днів (у монетах)
 const hwidPrice = () => Number((PRICE_TABLE.RUB || {})[30]) || 150;
-function renderMyKeys(keys) {
+function subCardHtml(sub) {
+  const active = sub && sub.active;
+  const left = active ? (sub.forever ? t('keyForever') : tf('keyUntil', { date: dateStr(sub.expires_at) })) : t('subNone');
+  return `<div class="glass-soft p-4">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div>
+        <div class="text-sm font-semibold">${esc(t('myKeysTitle'))}</div>
+        <div class="text-xs mt-1" style="color:var(--muted)">${esc(left)}</div>
+      </div>
+      ${active ? `<span class="kind-pill">${sub.forever ? '∞' : esc(String(sub.days_left ?? 0) + ' ' + t('daysLeft'))}</span>`
+               : `<a href="#/pricing" class="btn-accent px-4 py-2 text-xs">${esc(t('subBuy'))}</a>`}
+    </div>
+  </div>`;
+}
+function renderMyKeys(keys, sub) {
   myKeys = keys; renderRatings();
   const list = $('myKeysList');
-  if (!keys.length) { list.innerHTML = `<p class="text-sm" style="color:var(--muted2)">${t('myKeysEmpty')}</p>`; return; }
-  list.innerHTML = keys.map(k => {
+  const keysHtml = keys.length ? `<div class="text-xs font-semibold mt-2" style="color:var(--muted)">${esc(t('subKeys'))}</div>` + keys.map(k => {
     let status;
     if (!k.activated_at) status = t('keyNotActivated');
     else if (k.forever) status = t('keyForever');
@@ -3694,7 +3778,8 @@ function renderMyKeys(keys) {
           <span class="text-xs" style="color:var(--muted)">🖥 ${esc(t('hwidBound'))}</span>
           <button data-hwid="${esc(k.key)}" class="btn-ghost px-3 py-1.5 text-xs flex items-center gap-1.5">${esc(t('hwidReset'))} · <span class="coin" style="width:16px;height:16px;font-size:9px">Z</span>${coinsFmt(hwidPrice())}</button></div>` : ''}
       </div>`;
-  }).join('');
+  }).join('') : '';
+  list.innerHTML = subCardHtml(sub) + keysHtml;
   list.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
   list.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
     b.disabled = true;
@@ -4540,7 +4625,7 @@ function renderConfigs(list) {
   });
 }
 /* ============ МАРКЕТ КОСМЕТИКИ ============ */
-let cosCatalog = null, cosOwned = new Set(), cosKeys = [], cosKey = null, cosFilter = 'all';
+let cosCatalog = null, cosOwned = new Set(), cosWorn = {}, cosNick = null, cosFilter = 'all';
 const cosMask = (k) => k ? `${String(k).slice(0, 4)}…${String(k).slice(-4)}` : '';
 const cosIcon = (slot) => slot === 'wings' ? '🪽' : slot === 'backpack' ? '🎒' : '🎩';
 function cosIconSvg(slot) {
@@ -4590,25 +4675,48 @@ async function loadCosmetics(force) {
 }
 
 async function loadMyCosmetics() {
-  if (!canBuy()) { cosOwned = new Set(); cosKeys = []; cosKey = null; renderCosKey(); return; }
+  if (!canBuy()) { cosOwned = new Set(); cosWorn = {}; cosNick = null; renderCosKey(); return; }
   try {
-    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'cosmetic_owned', key: cosKey || undefined }));
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'cosmetic_owned' }));
     if (!r.ok) return;
     const d = await r.json();
-    cosKeys = Array.isArray(d.keys) ? d.keys : [];
-    cosKey = d.key || (cosKeys[0] && cosKeys[0].key) || null;
     cosOwned = new Set(Array.isArray(d.ids) ? d.ids : []);
+    cosWorn = d.worn && typeof d.worn === 'object' ? d.worn : {};
+    cosNick = d.nickname || null;
     renderCosKey();
   } catch {}
 }
 
 function renderCosKey() {
-  const box = $('cosKeyBox'), sel = $('cosKeySel');
+  const box = $('cosKeyBox'), sel = $('cosKeySel'), inp = $('cosNickInput');
   if (!box || !sel) return;
-  box.classList.toggle('hidden', !canBuy() || cosKeys.length < 2);
-  sel.innerHTML = cosKeys.map(k => `<option value="${esc(k.key)}"${k.key === cosKey ? ' selected' : ''}>${esc(k.nickname || 'key')} · ${esc(cosMask(k.key))}</option>`).join('');
-  sel.onchange = async () => { cosKey = sel.value; await loadMyCosmetics(); renderCosmetics(); };
+  box.classList.toggle('hidden', !canBuy());
+  sel.style.display = 'none';
+  if (inp) inp.value = cosNick || '';
+  const label = box.querySelector('span[data-i18n="cosKeyLabel"]');
+  if (label) { label.removeAttribute('data-i18n'); label.textContent = t('cosNickLabel'); }
+  const hint = box.querySelector('span[data-i18n="cosKeyHint"]');
+  if (hint) { hint.removeAttribute('data-i18n'); hint.textContent = cosNick ? `✓ ${cosNick}` : t('cosNeedNick'); }
 }
+
+async function bindNick(btn) {
+  if (!canBuy()) return openAuth('in');
+  const nick = String(($('cosNickInput') || {}).value || '').trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,16}$/.test(nick)) return toast(t('cosNickBad'));
+  btn.disabled = true;
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'nick_bind', nick }));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(d.error === 'nick_taken' ? t('cosNickTaken') : t('pay_error')); return; }
+    cosNick = d.nickname || nick;
+    toast(t('cosNickSaved'));
+    renderCosKey();
+  } catch { toast(t('conn_error')); }
+  finally { btn.disabled = false; }
+}
+
+const cosNickBtn = $('cosNickBtn');
+if (cosNickBtn) cosNickBtn.onclick = () => bindNick(cosNickBtn);
 
 function renderCosmetics() {
   const grid = $('cosGrid');
@@ -4693,15 +4801,23 @@ function renderCosmetics() {
     body.append(nrow, desc);
 
     if (owned) {
-      const ok = document.createElement('div');
-      ok.className = 'text-xs mt-auto flex items-center gap-1.5 font-semibold';
+      const worn = cosWorn[c.slot] === c.id;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2 mt-auto';
+      const ok = document.createElement('span');
+      ok.className = 'text-xs flex items-center gap-1.5 font-semibold';
       ok.style.color = 'var(--accent)';
-      ok.textContent = `✓ ${t('cosOwned')}`;
-      body.append(ok);
+      ok.textContent = `✓ ${t('cosOwned')}${worn ? ' · ' + t('cosWorn') : ''}`;
+      const wear = document.createElement('button');
+      wear.className = (worn ? 'btn-ghost' : 'btn-accent') + ' px-4 py-2.5 text-sm font-semibold ml-auto';
+      wear.textContent = worn ? t('cosUnwear') : t('cosWear');
+      wear.onclick = () => wearCosmetic(c, !worn, wear);
+      row.append(ok, wear);
+      body.append(row);
     } else {
       const buy = document.createElement('button');
       buy.className = 'btn-accent px-4 py-2.5 text-sm font-semibold mt-auto';
-      buy.textContent = !canBuy() ? t('cosLogin') : !cosKey ? t('cosNoKeyShort') : `${t('cosBuy')} · ${coinsFmt(c.price)} ZC`;
+      buy.textContent = !canBuy() ? t('cosLogin') : (c.price <= 0 ? t('cosFree') : `${t('cosBuy')} · ${coinsFmt(c.price)} ZC`);
       buy.onclick = () => buyCosmetic(c, buy);
       if (c.buyable === false) { buy.disabled = true; buy.title = t('cosEmpty'); }
       body.append(buy);
@@ -4713,11 +4829,10 @@ function renderCosmetics() {
 
 async function buyCosmetic(c, btn) {
   if (!canBuy()) return openAuth('in');
-  if (!cosKey) return toast(t('cosNoKey'));
   if (!(await askConfirm(`${c.name} — ${coinsFmt(c.price)} ZC?`))) return;
   btn.disabled = true;
   try {
-    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'cosmetic_buy', key: cosKey, id: c.id }));
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'cosmetic_buy', id: c.id }));
     const d = await r.json();
     if (!r.ok) {
       if (d.error === 'not_enough') {
@@ -4725,13 +4840,33 @@ async function buyCosmetic(c, btn) {
         location.hash = '#/cabinet';
         setTimeout(() => $('walTopBox').classList.remove('hidden'), 400);
       } else if (d.error === 'already_bought') toast(t('cosAlready'));
-      else if (d.error === 'not_found') toast(t('cosNoKey'));
+      else if (d.error === 'need_account') toast(t('cosNeedAccount'));
       else toast(t('pay_error'));
       return;
     }
     cosOwned.add(c.id);
     toast(t('cosBought'));
     loadWallet();
+    renderCosmetics();
+  } catch { toast(t('conn_error')); }
+  finally { btn.disabled = false; }
+}
+
+async function wearCosmetic(c, wear, btn) {
+  if (!canBuy()) return openAuth('in');
+  btn.disabled = true;
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'cosmetic_wear', id: wear ? c.id : null, slot: c.slot }));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (d.error === 'bind_nick') { toast(t('cosNeedNick')); location.hash = '#/cabinet'; }
+      else if (d.error === 'not_owned') toast(t('cosNotOwned'));
+      else if (d.error === 'need_account') toast(t('cosNeedAccount'));
+      else toast(t('pay_error'));
+      return;
+    }
+    if (wear) cosWorn[c.slot] = c.id; else delete cosWorn[c.slot];
+    toast(wear ? t('cosWornOk') : t('cosUnwornOk'));
     renderCosmetics();
   } catch { toast(t('conn_error')); }
   finally { btn.disabled = false; }
@@ -5954,88 +6089,101 @@ function countUp(el) {
 })();
 
 /* ============ АДВЕНТ-КАЛЕНДАР (1–25 грудня) ============ */
-const ADV_ORDER = [7, 19, 3, 24, 12, 1, 15, 9, 21, 5, 17, 11, 25, 2, 14, 8, 22, 4, 18, 10, 13, 20, 6, 23, 16];
-let adv = { today: 0, month: 0, opened: {}, loaded: false };
+let cards = { opened: 0, remaining: 3, rewards: [], loaded: false };
 function kyivNow() {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' })
     .formatToParts(new Date()).map(x => [x.type, x.value]));
   return { year: +p.year, month: +p.month, day: +p.day, h: +p.hour, m: +p.minute, s: +p.second };
 }
-function advPhrase(day) { const arr = t('advPhrases'); return Array.isArray(arr) ? arr[(day - 1) % arr.length] : ''; }
-function advRewardText(o) {
-  if (!o) return '';
-  return o.kind === 'coins' ? `+${o.amount} ZC` : `−${o.amount}%`;
+function cardPhrase(n) { const arr = t('advPhrases'); return Array.isArray(arr) && arr.length ? arr[n % arr.length] : ''; }
+function cardRewardText(r) {
+  if (!r) return '';
+  if (r.kind === 'coins') return `+${r.amount} ZC`;
+  if (r.kind === 'discount') return `−${r.amount}%`;
+  if (r.kind === 'config') return '🎁';
+  return '';
+}
+function cardRewardSub(r) {
+  if (!r) return '';
+  if (r.kind === 'coins') return t('advOnBalance');
+  if (r.kind === 'discount') return r.promo_code || '';
+  return r.item_title || r.item_id ? t('advConfigGot') : '';
 }
 function renderAdvent() {
   const sec = $('advent'); if (!sec) return;
-  const k = kyivNow();
-  const month = adv.month || k.month, today = adv.today || k.day;
-  const live = month === 12 && today <= 25;
-  sec.classList.toggle('hidden', !live);
-  if (!live) return;
-  $('advGrid').innerHTML = ADV_ORDER.map(d => {
-    const o = adv.opened[d];
-    const state = o ? 'opened' : d <= today ? 'ready' : 'locked';
-    const back = o ? `<span class="v">${esc(advRewardText(o))}</span><span class="c">${esc(o.kind === 'coins' ? t('advOnBalance') : (o.promo_code || ''))}</span>` : '';
-    return `<button type="button" class="door ${state} ${d === today && !o ? 'today' : ''} ${d === 25 ? 'big' : ''}" data-day="${d}" aria-label="${d}">
-      <span class="f">${d === 25 ? '<span class="bow">⭐</span>' : !o && d > today ? '<span class="bow">🔒</span>' : '<span class="bow">🎀</span>'}<span class="n">${d}</span><span class="s">${d === today && !o ? esc(t('advToday')) : d > today ? esc(t('advSoon')) : !o ? esc(t('advOpen')) : ''}</span></span>
-      <span class="b">${back}</span></button>`;
-  }).join('');
-  $('advGrid').querySelectorAll('.door').forEach(b => b.onclick = () => advClick(+b.dataset.day, b));
-  const left = Object.keys(adv.opened).length;
-  $('advNote').textContent = canBuy() ? tf('advProgress', { n: left }) : t('advLoginNote');
+  sec.classList.remove('hidden');
+  const tiles = [];
+  for (let i = 0; i < 3; i++) {
+    const r = cards.rewards[i];
+    if (r) {
+      tiles.push(`<button type="button" class="door opened" data-card="${i}" aria-label="${i + 1}">
+        <span class="f"><span class="bow">🎁</span><span class="n">${i + 1}</span></span>
+        <span class="b"><span class="v">${esc(cardRewardText(r))}</span><span class="c">${esc(cardRewardSub(r))}</span></span></button>`);
+    } else {
+      const ready = i === cards.rewards.length && cards.remaining > 0;
+      tiles.push(`<button type="button" class="door ${ready ? 'ready today' : 'locked'}" data-card="${i}" aria-label="${i + 1}">
+        <span class="f"><span class="bow">${ready ? '🎴' : '🔒'}</span><span class="n">${i + 1}</span><span class="s">${ready ? esc(t('advToday')) : esc(t('advSoon'))}</span></span>
+        <span class="b"></span></button>`);
+    }
+  }
+  $('advGrid').innerHTML = tiles.join('');
+  $('advGrid').querySelectorAll('[data-card]').forEach(b => b.onclick = () => cardClick(+b.dataset.card, b));
+  $('advNote').textContent = canBuy()
+    ? `${tf('advProgress', { n: cards.rewards.length })}${cards.remaining <= 0 ? ' ' + t('advOver') : ''}`
+    : t('advLoginNote');
   advTick();
 }
 function advTick() {
   const el = $('advNext'); if (!el) return;
   const k = kyivNow();
-  if (k.month !== 12 || k.day >= 25) { el.textContent = '🎄 ' + t('advLast'); return; }
   const sec = 86400 - (k.h * 3600 + k.m * 60 + k.s);
   const p = (n) => String(n).padStart(2, '0');
   el.textContent = '⏳ ' + tf('advNext', { t: `${p(Math.floor(sec / 3600))}:${p(Math.floor(sec % 3600 / 60))}:${p(sec % 60)}` });
 }
-setInterval(() => { const k = kyivNow(); if (adv.today && k.day !== adv.today) { adv.today = k.day; renderAdvent(); } else advTick(); }, 1000);
+setInterval(() => { const k = kyivNow(); if (cards.loaded && cards.day && cards.day !== k.day) loadAdvent(); else advTick(); }, 1000);
 async function loadAdvent() {
-  const k = kyivNow();
-  if (k.month !== 12 || k.day > 25) { renderAdvent(); return; }
-  adv.opened = {};
-  if (canBuy()) {
-    try {
-      const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'advent' }));
-      if (r.ok) { const d = await r.json(); adv.today = d.today; adv.month = d.month; (d.opened || []).forEach(o => { adv.opened[o.day] = o; }); }
-    } catch {}
-  }
-  adv.loaded = true;
+  cards.loaded = true; cards.day = kyivNow().day;
+  if (!canBuy()) { cards = { opened: 0, remaining: 3, rewards: [], loaded: true, day: cards.day }; renderAdvent(); return; }
+  try {
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'cards' }));
+    if (r.ok) {
+      const d = await r.json();
+      cards = { opened: d.opened || 0, remaining: d.remaining ?? 3, rewards: Array.isArray(d.rewards) ? d.rewards : [], loaded: true, day: cards.day };
+    }
+  } catch {}
   renderAdvent();
 }
-async function advClick(day, btn) {
-  if (btn.classList.contains('locked')) { toast(tf('advWait', { d: day })); return; }
-  const o = adv.opened[day];
-  if (o) { advShow(day, o, false); return; }
+async function cardClick(i, btn) {
   if (!canBuy()) { toast(t('advLoginNote')); openAuth('in'); return; }
+  const r0 = cards.rewards[i];
+  if (r0) { advShow(r0, false); return; }
+  if (i !== cards.rewards.length || cards.remaining <= 0) { toast(t('advOver')); return; }
   if (btn.classList.contains('busy')) return;
   btn.classList.add('busy');
   try {
-    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'advent_open', day }));
+    const r = await postJson(`${API_BASE}/my-keys`, buyerBody({ action: 'card_open' }));
     const d = await r.json().catch(() => ({}));
-    if (!r.ok && d.error !== 'already') throw new Error(t(d.error === 'too_early' ? 'advTooEarly' : d.error === 'season_over' ? 'advOver' : 'advErr'));
-    adv.opened[day] = { day, kind: d.kind, amount: d.amount, promo_code: d.promo_code, expires_at: d.expires_at };
-    btn.classList.remove('busy', 'ready', 'today');
-    btn.classList.add('opened');
-    btn.querySelector('.b').innerHTML = `<span class="v">${esc(advRewardText(adv.opened[day]))}</span><span class="c">${esc(d.kind === 'coins' ? t('advOnBalance') : (d.promo_code || ''))}</span>`;
-    setTimeout(() => advShow(day, adv.opened[day], true), 550);
+    if (!r.ok || !d.ok) throw new Error(t(d.error === 'limit' ? 'advOver' : 'advErr'));
+    cards = { opened: d.opened || 0, remaining: d.remaining ?? 0, rewards: Array.isArray(d.rewards) ? d.rewards : [], loaded: true, day: cards.day };
     if (d.kind === 'coins' && typeof loadWallet === 'function') loadWallet();
-    $('advNote').textContent = tf('advProgress', { n: Object.keys(adv.opened).length });
+    renderAdvent();
+    const reward = { kind: d.kind, amount: d.amount, promo_code: d.promo_code, item_id: d.item_id, item_title: d.item_title, expires_at: d.expires_at };
+    setTimeout(() => advShow(reward, true), 450);
   } catch (e) { btn.classList.remove('busy'); toast(e.message || t('advErr')); }
 }
-function advShow(day, o, fresh) {
-  $('advDay').textContent = tf('advDayN', { d: day });
-  $('advPhrase').textContent = advPhrase(day);
-  $('advAxi').src = o.kind === 'coins' ? 'assets/axi/cheer.webp' : 'assets/axi/love.webp';
+function advShow(reward, fresh) {
+  const o = reward || {};
+  $('advDay').textContent = t('advCardTitle');
+  $('advPhrase').textContent = cardPhrase(cards.rewards.length || 0);
+  $('advAxi').src = o.kind === 'discount' ? 'assets/axi/love.webp' : 'assets/axi/cheer.webp';
   const expired = o.expires_at && new Date(o.expires_at).getTime() < Date.now();
-  $('advReward').innerHTML = o.kind === 'coins'
-    ? `<span class="coin" style="width:34px;height:34px;font-size:15px;vertical-align:6px">Z</span> +${o.amount}<small>${esc(t('advCoinsGot'))}</small>`
-    : `−${o.amount}%<small>${esc(t('advSaleGot'))}</small>`;
+  if (o.kind === 'coins') {
+    $('advReward').innerHTML = `<span class="coin" style="width:34px;height:34px;font-size:15px;vertical-align:6px">Z</span> +${o.amount}<small>${esc(t('advCoinsGot'))}</small>`;
+  } else if (o.kind === 'config') {
+    $('advReward').innerHTML = `🎁<small>${esc(t('advConfigGot'))}</small>`;
+  } else {
+    $('advReward').innerHTML = `−${o.amount}%<small>${esc(t('advSaleGot'))}</small>`;
+  }
   $('advCodeBox').classList.toggle('hidden', o.kind !== 'discount');
   if (o.kind === 'discount') {
     $('advCode').textContent = o.promo_code || '';
@@ -6060,14 +6208,14 @@ $('advApply').onclick = () => {
   setTimeout(() => { $('promoBtn').click(); toast(t('advApplied')); }, 400);
 };
 SECTIONS.advent = 'advent';
+SECTIONS.cards = 'advent';
 (function hookAuth() {
   const orig = renderAccount;
   let tm;
   renderAccount = function () { const r = orig.apply(this, arguments); clearTimeout(tm); tm = setTimeout(loadAdvent, 300); return r; };
 })();
 loadAdvent();
-(function hookLang() { const orig = applyLang; applyLang = function () { const r = orig.apply(this, arguments); try { renderAdvent(); } catch {} return r; }; })();
-
+(function hookLang() { const orig = applyLang; applyLang = function () { const r = orig.apply(this, arguments); try { renderAdvent(); } catch {} try { renderCosKey(); } catch {} return r; }; })();
 
 /* ============ CABINET (Zontas shell) ============ */
 let cabTab = 'account';
