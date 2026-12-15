@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0812" />
+  <meta name="theme-color" content="#050507" />
   <title>Zontas Visuals</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1017,6 +1017,7 @@
     #themePop .theme-card { background: rgba(255,255,255,.04); }
 
   </style>
+  <link rel="stylesheet" href="theme-mythoria.css?v=1" />
 </head>
 <body class="min-h-screen pb-10">
   <div class="wallpaper"><i></i><i></i><i></i><b class="wp-beam"></b><b class="wp-grid"></b></div>
@@ -6458,10 +6459,10 @@ $('cabCfgReset') && ($('cabCfgReset').onclick = () => {
 (function init() {
   let savedTheme = null;
   try { savedTheme = localStorage.getItem('zv_theme'); } catch {}
-  if (savedTheme) setTheme(savedTheme === 'violet' || savedTheme === 'zontas' ? 'zontas' : savedTheme);
+  if (savedTheme) setTheme(savedTheme);
   else {
     const saved = JSON.parse(localStorage.getItem('zv_accent') || 'null');   // стара збережена кнопка кольору
-    if (saved) setAccent(saved.hex, saved.rgb, saved.c2); else setTheme('zontas');
+    if (saved) setAccent(saved.hex, saved.rgb, saved.c2); else setTheme('violet');
   }
   renderStarPicker();
   loadReviewStatus();
